@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CurveBlend Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #171717;
+        color: #ddd;
+        font:
+          15px Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1100px;
+        margin: auto;
+        padding: 24px;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        background: #10151d;
+        border: 1px solid #444;
+        border-radius: 8px;
+        touch-action: none;
+      }
+      section {
+        background: #222;
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 16px;
+      }
+      button,
+      select {
+        background: #252525;
+        color: #ddd;
+        border: 1px solid #555;
+        border-radius: 24px;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+      button:disabled,
+      select:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: #eee;
+        margin: 12px 0 20px;
+      }
+      input[type="checkbox"] {
+        accent-color: #ddd;
+      }
+      .buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        border-top: 1px solid #444;
+        padding-top: 20px;
+        margin-top: 20px;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      #status {
+        font-size: 13px;
+        color: #aaa;
+      }
+      h2 {
+        margin: 0 0 12px;
+      }
+      label {
+        font-weight: 500;
+      }
+      .hint {
+        color: #aaa;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h2>CurveBlend Studio</h2>
+        <span id="status">Connecting…</span>
+      </header>
+      <canvas id="canvas" width="1000" height="600"></canvas>
+      <section>
+        <div class="row" style="margin-bottom: 16px;">
+          <label for="point">Control Point</label
+          ><select id="point"></select>
+        </div>
+        <div class="row">
+          <label for="px">Position X</label><output id="vx">0.000</output>
+        </div>
+        <input id="px" type="range" min="-0.5" max="1.5" step="0.001" />
+        <div class="row">
+          <label for="py">Position Y</label><output id="vy">0.000</output>
+        </div>
+        <input id="py" type="range" min="-0.5" max="1.5" step="0.001" /><label
+          ><input id="grid" type="checkbox" checked /> Show render grid</label
+        >
+        <div class="buttons">
+          <button data-preset="curve">Curved preset</button
+          ><button data-preset="keystone">Keystone preset</button
+          ><button data-preset="arc">Arc preset</button
+          ><button data-preset="reset">Reset all</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        c = $("canvas"),
+        ctx = c.getContext("2d");
+      let cols = 0,
+        rows = 0,
+        points = [],
+        selected = 0,
+        drag = -1,
+        busy = false,
+        ready = false,
+        loading = false;
+      const pending = new Map();
+      const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
+      const X = (x) => 180 + x * 640,
+        Y = (y) => 480 - y * 360;
+      function status(s) {
+        $("status").textContent = s;
+      }
+      async function api(path, data) {
+        const r = await fetch(
+          path,
+          data === undefined
+            ? { cache: "no-store" }
+            : {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+              },
+        );
+        if (!r.ok) throw Error("HTTP " + r.status);
+        return r.json();
+      }
+      function controls() {
+        const p = points[selected];
+        if (!p) return;
+        $("point").value = selected;
+        $("px").value = p.x;
+        $("py").value = p.y;
+        $("vx").value = p.x.toFixed(3);
+        $("vy").value = p.y.toFixed(3);
+      }
+      function get(x, y, k) {
+        if (x < 0) return 2 * get(0, y, k) - get(1, y, k);
+        if (x >= cols) return 2 * get(cols - 1, y, k) - get(cols - 2, y, k);
+        if (y < 0) return 2 * get(x, 0, k) - get(x, 1, k);
+        if (y >= rows) return 2 * get(x, rows - 1, k) - get(x, rows - 2, k);
+        return points[y * cols + x][k];
+      }
+      function cr(a, b, c, d, t) {
+        return (
+          0.5 *
+          (2 * b +
+            (-a + c) * t +
+            (2 * a - 5 * b + 4 * c - d) * t * t +
+            (-a + 3 * b - 3 * c + d) * t * t * t)
+        );
+      }
+      function sample(u, v) {
+        let gx = u * (cols - 1),
+          gy = v * (rows - 1),
+          x = Math.min(cols - 2, Math.floor(gx)),
+          y = Math.min(rows - 2, Math.floor(gy));
+        return Object.fromEntries(
+          ["x", "y"].map((k) => [
+            k,
+            cr(
+              ...[-1, 0, 1, 2].map((j) =>
+                cr(...[-1, 0, 1, 2].map((i) => get(x + i, y + j, k)), gx - x),
+              ),
+              gy - y,
+            ),
+          ]),
+        );
+      }
+      function line(ps, color, width = 1) {
+        ctx.beginPath();
+        ps.forEach((p, i) =>
+          i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)),
+        );
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "#566170";
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(X(0), Y(1), 640, 360);
+        ctx.setLineDash([]);
+        if (!points.length) return;
+        if ($("grid").checked) {
+          for (let j = 0; j <= 32; j++) {
+            line(
+              Array.from({ length: 65 }, (_, i) => sample(j / 32, i / 64)),
+              "#39546c",
+            );
+            line(
+              Array.from({ length: 65 }, (_, i) => sample(i / 64, j / 32)),
+              "#39546c",
+            );
+          }
+        }
+        for (let j = 0; j < rows; j++)
+          line(
+            Array.from({ length: 65 }, (_, i) =>
+              sample(i / 64, j / (rows - 1)),
+            ),
+            "#81b9e6",
+            1.5,
+          );
+        for (let j = 0; j < cols; j++)
+          line(
+            Array.from({ length: 65 }, (_, i) =>
+              sample(j / (cols - 1), i / 64),
+            ),
+            "#81b9e6",
+            1.5,
+          );
+        points.forEach((p, i) => {
+          ctx.beginPath();
+          ctx.arc(X(p.x), Y(p.y), i === selected ? 8 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = i === selected ? "#ffbf62" : "#eee";
+          ctx.fill();
+          ctx.font = "13px Arial";
+          ctx.fillText(i, X(p.x) + 10, Y(p.y) - 9);
+        });
+      }
+      function setPoint(i, x, y) {
+        if (!ready || loading || !points[i]) return;
+        points[i] = { x: clamp(x), y: clamp(y) };
+        pending.set(i, { type: "warp.update", pointIndex: i, ...points[i] });
+        controls();
+        draw();
+      }
+      async function flush() {
+        if (busy || loading || !pending.size) return;
+        busy = true;
+        const [i, data] = pending.entries().next().value;
+        pending.delete(i);
+        try {
+          await api("/api/warp/update", data);
+          status(pending.size ? "Sending…" : "Commands queued");
+        } catch (e) {
+          if (!pending.has(i)) pending.set(i, data);
+          status("Update failed — retrying");
+        } finally {
+          busy = false;
+        }
+      }
+      setInterval(flush, 33);
+      async function load() {
+        if (busy || pending.size || drag >= 0 || loading) return;
+        loading = true;
+        try {
+          const s = await api("/api/warp");
+          if (
+            !Number.isInteger(s.columns) ||
+            !Number.isInteger(s.rows) ||
+            s.columns < 2 ||
+            s.rows < 2 ||
+            !Array.isArray(s.points) ||
+            s.points.length !== s.columns * s.rows ||
+            !s.points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
+          )
+            throw Error("Invalid grid");
+          cols = s.columns;
+          rows = s.rows;
+          points = s.points;
+          selected = 0;
+          $("point").replaceChildren(
+            ...points.map((_, i) => new Option("Point " + i, i)),
+          );
+          ready = true;
+          controls();
+          draw();
+          status("Unity connected");
+        } catch (e) {
+          status("Load failed: " + e.message);
+        } finally {
+          loading = false;
+        }
+      }
+      $("point").onchange = (e) => {
+        selected = Number(e.target.value);
+        controls();
+        draw();
+      };
+      $("px").oninput = (e) => {
+        if (points[selected])
+          setPoint(selected, +e.target.value, points[selected].y);
+      };
+      $("py").oninput = (e) => {
+        if (points[selected])
+          setPoint(selected, points[selected].x, +e.target.value);
+      };
+      $("grid").onchange = draw;
+      function pos(e) {
+        let r = c.getBoundingClientRect();
+        return [
+          ((e.clientX - r.left) * c.width) / r.width,
+          ((e.clientY - r.top) * c.height) / r.height,
+        ];
+      }
+      c.onpointerdown = (e) => {
+        if (!ready || loading) return;
+        let [x, y] = pos(e),
+          best = 20;
+        drag = -1;
+        points.forEach((p, i) => {
+          let d = Math.hypot(x - X(p.x), y - Y(p.y));
+          if (d < best) {
+            best = d;
+            drag = i;
+          }
+        });
+        if (drag >= 0) {
+          selected = drag;
+          c.setPointerCapture(e.pointerId);
+          controls();
+          draw();
+        }
+      };
+      c.onpointermove = (e) => {
+        if (drag < 0) return;
+        let [x, y] = pos(e);
+        setPoint(drag, (x - 180) / 640, (480 - y) / 360);
+      };
+      c.onpointerup =
+        c.onpointercancel =
+        c.onlostpointercapture =
+          () => {
+            drag = -1;
+            flush();
+          };
+      document.querySelectorAll("[data-preset]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (!ready || loading || drag >= 0) return;
+            const mode = b.dataset.preset;
+            for (let i = 0; i < points.length; i++) {
+              let u = (i % cols) / (cols - 1),
+                v = Math.floor(i / cols) / (rows - 1),
+                x = u,
+                y = v;
+              if (mode === "curve")
+                y = v + (1 - 2 * v) * Math.sin(u * Math.PI) * 0.15;
+              if (mode === "keystone") x = 0.15 * v + u * (1 - 0.3 * v);
+              if (mode === "arc") y = v - 0.13 * Math.sin(u * Math.PI);
+              points[i] = { x, y };
+              pending.set(i, { type: "warp.update", pointIndex: i, x, y });
+            }
+            controls();
+            draw();
+            flush();
+          }),
+      );
+      load();
+    </script>
+  </body>
+</html>

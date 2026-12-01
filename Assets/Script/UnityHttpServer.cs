@@ -190,6 +190,58 @@ public class UnityHttpServer : MonoBehaviour
                 "application/json"
             );
         }
+        else if (method == "GET" && (path.StartsWith("/css/") || path.StartsWith("/js/")))
+        {
+            string folder = path.StartsWith("/css/")
+                ? "css"
+                : "js";
+
+            string name = path.Substring(folder.Length + 2);
+
+            string ext = folder == "css"
+                ? ".css"
+                : ".js";
+
+            if (string.IsNullOrEmpty(name) ||
+                name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                name.Contains("/") ||
+                name.Contains("\\") ||
+                !name.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
+            {
+                SendResponse(context, "Not found", "text/plain", 404);
+                return;
+            }
+
+            string filePath = Path.Combine(
+                Path.GetDirectoryName(htmlPath),
+                folder,
+                name
+            );
+
+            if (!File.Exists(filePath))
+            {
+                SendResponse(
+                    context,
+                    "File not found",
+                    "text/plain",
+                    404
+                );
+
+                return;
+            }
+
+            string contentType = folder == "css"
+                ? "text/css"
+                : "application/javascript";
+
+            SendResponse(
+                context,
+                File.ReadAllText(filePath),
+                contentType
+            );
+
+            return;
+        }
         else if (method == "POST" &&
                  path == "/api/warp/update")
         {

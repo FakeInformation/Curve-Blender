@@ -1,148 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>CurveBlend Studio</title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #171717;
-      color: #ddd;
-      font:
-        15px Arial,
-        sans-serif;
-    }
-
     main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 24px;
-    }
-
-    header,
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      max-width: 1100px !important;
     }
 
     canvas {
       width: 100%;
       display: block;
       background: #10151d;
-      border: 1px solid #444;
-      border-radius: 8px;
       touch-action: none;
-    }
-
-    section {
-      background: #222;
-      padding: 18px;
-      border-radius: 10px;
-      margin-top: 16px;
-    }
-
-    button,
-    select {
-      background: #252525;
-      color: #ddd;
-      border: 1px solid #555;
-      border-radius: 24px;
-      padding: 10px 18px;
-      cursor: pointer;
-    }
-
-    button:disabled,
-    select:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: #eee;
-      margin: 12px 0 20px;
-    }
-
-    input[type="checkbox"] {
-      accent-color: #ddd;
-    }
-
-    .buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      border-top: 1px solid #444;
-      padding-top: 20px;
-      margin-top: 20px;
-    }
-
-    output {
-      font-variant-numeric: tabular-nums;
-    }
-
-    #status {
-      font-size: 13px;
-      color: #aaa;
-    }
-
-    h2 {
-      margin: 0 0 12px;
-    }
-
-    label {
-      font-weight: 500;
-    }
-
-    .hint {
-      color: #aaa;
-      font-size: 13px;
-    }
-
-    input[type="number"] {
-      width: 100px;
-      background: #252525;
-      color: #ddd;
-      border: 1px solid #555;
-      border-radius: 6px;
-      padding: 7px 10px;
-      text-align: right;
-      font: inherit;
-      font-variant-numeric: tabular-nums;
     }
 
     [hidden] {
       display: none !important;
     }
 
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin: 16px 0;
-    }
-
-    .tabs button[aria-selected="true"] {
-      background: #425d78;
-      border-color: #83b5df;
-    }
-
-    .media-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 16px 0;
-    }
-
-    #mediaList {
-      width: 100%;
-      border-radius: 8px;
+    #vx,
+    #vy {
+      width: 110px;
     }
 
     #mediaMessage {
@@ -151,53 +33,62 @@
   </style>
 </head>
 
-<body>
-  <main>
-    <header>
-      <h2>CurveBlend Studio</h2>
-      <span id="status">Connecting…</span>
+<body class="bg-dark text-light">
+  <main class="container py-4">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h2 class="h4 mb-0">CurveBlend Studio</h2>
+      <span id="status" class="small text-body-secondary">Connecting…</span>
     </header>
-    <nav class="tabs" role="tablist" aria-label="Controller">
-      <button id="videoTab" role="tab" aria-controls="videoPanel" aria-selected="false">Video Manager</button>
-      <button id="warpTab" role="tab" aria-controls="warpPanel" aria-selected="true">Geometry Warp</button>
+    <nav class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Controller">
+      <button id="videoTab" class="nav-link" role="tab" aria-controls="videoPanel" aria-selected="false">Video
+        Manager</button>
+      <button id="warpTab" class="nav-link active" role="tab" aria-controls="warpPanel" aria-selected="true">Geometry
+        Warp</button>
     </nav>
     <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab">
-      <canvas id="canvas" width="1000" height="600"></canvas>
-      <section>
-        <div class="row" style="margin-bottom: 16px">
-          <label for="point">Control Point</label><select id="point"></select>
+      <canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
+      <section class="card card-body mt-3">
+        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+          <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
         </div>
-        <div class="row">
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <label for="px">Position X</label>
-          <input id="vx" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
+          <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
         </div>
 
-        <input id="px" type="range" min="-0.5" max="1.5" step="0.001">
+        <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
 
-        <div class="row">
+        <div class="d-flex align-items-center justify-content-between gap-3">
           <label for="py">Position Y</label>
-          <input id="vy" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
+          <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
         </div>
 
-        <input id="py" type="range" min="-0.5" max="1.5" step="0.001">
-        <label><input id="grid" type="checkbox" checked /> Show render grid</label>
-        <div class="buttons">
-          <button data-preset="curve">Curved preset</button><button data-preset="keystone">Keystone
-            preset</button><button data-preset="arc">Arc preset</button><button data-preset="reset">Reset all</button>
+        <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
+        <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
+        <div class="d-grid gap-2 border-top pt-3 mt-3" style="grid-template-columns: repeat(2,minmax(0,1fr))">
+          <button class="btn btn-outline-light" data-preset="curve">Curved preset</button><button
+            class="btn btn-outline-light" data-preset="keystone">Keystone preset</button><button
+            class="btn btn-outline-light" data-preset="arc">Arc preset</button><button class="btn btn-outline-light"
+            data-preset="reset">Reset all</button>
         </div>
       </section>
     </div>
-    <section id="videoPanel" role="tabpanel" aria-labelledby="videoTab" hidden>
-      <h2>Video Manager</h2>
-      <p class="hint">Upload to StreamingAssets/video</p>
-      <input id="videoFile" type="file" accept=".mp4,.mov,.webm,.m4v" />
-      <div class="media-actions"><button id="uploadVideo">Upload video</button><button id="refreshVideos">Refresh
-          list</button></div>
-      <progress id="uploadProgress" max="100" value="0" style="width:100%"></progress>
-      <p id="mediaMessage" role="status"></p>
-      <select id="mediaList" size="6" aria-label="Uploaded videos"></select>
+    <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab" hidden>
+      <h2 class="h5">Select video</h2>
+      <div class="d-flex align-items-center gap-2 my-3">
+        <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v">
+        <button id="uploadVideo" class="btn btn-primary flex-shrink-0">Upload video</button>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"
+        aria-valuenow="0" id="progressTrack">
+        <div id="uploadProgress" class="progress-bar" style="width:0%">0%</div>
+      </div>
+      <p id="mediaMessage" class="small mt-2" role="status"></p>
+      <label for="mediaList" class="form-label">Uploaded videos</label><select id="mediaList" class="form-select"
+        size="6"></select>
     </section>
   </main>
+  <script src="/js/bootstrap.bundle.min.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
       c = $("canvas"),
@@ -513,40 +404,22 @@
     );
 
     function switchTab(video) {
-      $("warpPanel").hidden = video;
-      $("videoPanel").hidden = !video;
-      $("warpTab").setAttribute("aria-selected", String(!video));
-      $("videoTab").setAttribute("aria-selected", String(video));
-      if (video) refreshVideos();
+      $("warpPanel").hidden = video; $("videoPanel").hidden = !video;
+      for (const [id, active] of [["warpTab", !video], ["videoTab", video]]) {
+        $(id).classList.toggle("active", active); $(id).setAttribute("aria-selected", String(active));
+      }
     }
     $("warpTab").onclick = () => switchTab(false);
     $("videoTab").onclick = () => switchTab(true);
-    async function refreshVideos() {
-      try {
-        const data = await api("/api/video/list");
-        $("mediaList").replaceChildren(...data.files.map(name => new Option(name, name)));
-      } catch (e) { $("mediaMessage").textContent = "List failed: " + e.message; }
-    }
-    $("refreshVideos").onclick = refreshVideos;
+
+    function progress(n) { n = Math.round(n); $("uploadProgress").style.width = n + "%"; $("uploadProgress").textContent = n + "%"; $("progressTrack").setAttribute("aria-valuenow", n); }
     $("uploadVideo").onclick = () => {
-      const file = $("videoFile").files[0];
-      if (!file) { $("mediaMessage").textContent = "Select a video first."; return; }
-      const xhr = new XMLHttpRequest();
-      $("uploadVideo").disabled = true;
-      $("uploadProgress").value = 0;
-      $("mediaMessage").textContent = "Uploading…";
-      xhr.open("POST", "/api/video/upload?name=" + encodeURIComponent(file.name));
-      xhr.setRequestHeader("Content-Type", "application/octet-stream");
-      xhr.upload.onprogress = e => {
-        if (e.lengthComputable) $("uploadProgress").value = 100 * e.loaded / e.total;
-      };
-      xhr.onload = () => {
-        $("mediaMessage").textContent = xhr.responseText;
-        if (xhr.status === 201) { $("uploadProgress").value = 100; $("videoFile").value = ""; refreshVideos(); }
-      };
-      xhr.onerror = () => { $("mediaMessage").textContent = "Connection failed."; };
-      xhr.onloadend = () => { $("uploadVideo").disabled = false; };
-      xhr.send(file);
+      const file = $("videoFile").files[0]; if (!file) { $("mediaMessage").textContent = "Select a video first."; return; }
+      const xhr = new XMLHttpRequest(); progress(0); $("uploadVideo").disabled = true;
+      xhr.open("POST", "/api/video/upload?name=" + encodeURIComponent(file.name)); xhr.setRequestHeader("Content-Type", "application/octet-stream");
+      xhr.upload.onprogress = e => { if (e.lengthComputable) progress(100 * e.loaded / e.total); };
+      xhr.onload = () => { $("mediaMessage").textContent = xhr.responseText; if (xhr.status === 201) { progress(100); $("videoFile").value = ""; } };
+      xhr.onerror = () => { $("mediaMessage").textContent = "Connection failed"; }; xhr.onloadend = () => { $("uploadVideo").disabled = false; }; xhr.send(file);
     };
     load();
   </script>

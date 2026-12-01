@@ -154,7 +154,7 @@ VideoPlayer:
   m_TargetMaterialProperty: <noninit>
   m_RenderMode: 2
   m_AspectRatio: 2
-  m_DataSource: 0
+  m_DataSource: 1
   m_TimeUpdateMode: 2
   m_PlaybackSpeed: 1
   m_AudioOutputMode: 2
@@ -445,7 +445,7 @@ GameObject:
   - component: {fileID: 1018785289}
   - component: {fileID: 1018785290}
   m_Layer: 0
-  m_Name: HTTPServer
+  m_Name: HTTP Server
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -478,9 +478,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f609ae1c676cbf47809020297dc9fc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnityHttpServer
-  host: 192.168.0.205
+  host: 192.168.1.154
   port: 8080
   geometryWarp: {fileID: 720794106}
+  videoPlayer: {fileID: 418571509}
+  maxUploadMB: 2048
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

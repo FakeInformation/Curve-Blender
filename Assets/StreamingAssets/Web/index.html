@@ -89,6 +89,24 @@
         color: #aaa;
         font-size: 13px;
       }
+      input[type="number"] {
+        width: 100px;
+        background: #252525;
+        color: #ddd;
+        border: 1px solid #555;
+        border-radius: 6px;
+        padding: 7px 10px;
+        text-align: right;
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+      }
+    
+      [hidden] { display: none !important; }
+      .tabs { display:flex; gap:10px; margin:16px 0; }
+      .tabs button[aria-selected="true"] { background:#425d78; border-color:#83b5df; }
+      .media-actions { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
+      #mediaList { width:100%; border-radius:8px; }
+      #mediaMessage { overflow-wrap:anywhere; }
     </style>
   </head>
   <body>
@@ -97,22 +115,34 @@
         <h2>CurveBlend Studio</h2>
         <span id="status">Connecting…</span>
       </header>
+      <nav class="tabs" role="tablist" aria-label="Controller">
+        <button id="warpTab" role="tab" aria-controls="warpPanel" aria-selected="true">Geometry Warp</button>
+      </nav>
+      <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab">
       <canvas id="canvas" width="1000" height="600"></canvas>
       <section>
-        <div class="row" style="margin-bottom: 16px;">
+        <div class="row" style="margin-bottom: 16px">
           <label for="point">Control Point</label
           ><select id="point"></select>
         </div>
         <div class="row">
-          <label for="px">Position X</label><output id="vx">0.000</output>
+            <label for="px">Position X</label>
+            <input id="vx" type="number"
+                  min="-0.5" max="1.5"
+                  step="0.001" value="0.000">
         </div>
-        <input id="px" type="range" min="-0.5" max="1.5" step="0.001" />
+
+        <input id="px" type="range" min="-0.5" max="1.5" step="0.001">
+
         <div class="row">
-          <label for="py">Position Y</label><output id="vy">0.000</output>
+            <label for="py">Position Y</label>
+            <input id="vy" type="number"
+                  min="-0.5" max="1.5"
+                  step="0.001" value="0.000">
         </div>
-        <input id="py" type="range" min="-0.5" max="1.5" step="0.001" /><label
-          ><input id="grid" type="checkbox" checked /> Show render grid</label
-        >
+
+        <input id="py" type="range" min="-0.5" max="1.5" step="0.001">
+        <label><input id="grid" type="checkbox" checked /> Show render grid</label>
         <div class="buttons">
           <button data-preset="curve">Curved preset</button
           ><button data-preset="keystone">Keystone preset</button
@@ -120,6 +150,7 @@
           ><button data-preset="reset">Reset all</button>
         </div>
       </section>
+      </div>
     </main>
     <script>
       const $ = (id) => document.getElementById(id),
@@ -137,9 +168,11 @@
       const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
       const X = (x) => 180 + x * 640,
         Y = (y) => 480 - y * 360;
+
       function status(s) {
         $("status").textContent = s;
       }
+
       async function api(path, data) {
         const r = await fetch(
           path,
@@ -154,6 +187,7 @@
         if (!r.ok) throw Error("HTTP " + r.status);
         return r.json();
       }
+
       function controls() {
         const p = points[selected];
         if (!p) return;
@@ -163,6 +197,7 @@
         $("vx").value = p.x.toFixed(3);
         $("vy").value = p.y.toFixed(3);
       }
+
       function get(x, y, k) {
         if (x < 0) return 2 * get(0, y, k) - get(1, y, k);
         if (x >= cols) return 2 * get(cols - 1, y, k) - get(cols - 2, y, k);
@@ -170,6 +205,7 @@
         if (y >= rows) return 2 * get(x, rows - 1, k) - get(x, rows - 2, k);
         return points[y * cols + x][k];
       }
+
       function cr(a, b, c, d, t) {
         return (
           0.5 *
@@ -179,6 +215,7 @@
             (-a + 3 * b - 3 * c + d) * t * t * t)
         );
       }
+
       function sample(u, v) {
         let gx = u * (cols - 1),
           gy = v * (rows - 1),
@@ -196,6 +233,7 @@
           ]),
         );
       }
+
       function line(ps, color, width = 1) {
         ctx.beginPath();
         ps.forEach((p, i) =>
@@ -205,6 +243,7 @@
         ctx.lineWidth = width;
         ctx.stroke();
       }
+
       function draw() {
         ctx.clearRect(0, 0, c.width, c.height);
         ctx.strokeStyle = "#566170";
@@ -249,6 +288,7 @@
           ctx.fillText(i, X(p.x) + 10, Y(p.y) - 9);
         });
       }
+
       function setPoint(i, x, y) {
         if (!ready || loading || !points[i]) return;
         points[i] = { x: clamp(x), y: clamp(y) };
@@ -256,6 +296,42 @@
         controls();
         draw();
       }
+
+      for (const axis of ["x", "y"]) {
+        const field = $("v" + axis);
+
+        function commit() {
+          const p = points[selected];
+
+          if (!p) return;
+
+          const value = field.valueAsNumber;
+
+          if (ready && !loading && Number.isFinite(value)) {
+            const n = Math.round(clamp(value) * 1000) / 1000;
+
+            setPoint(selected, axis === "x" ? n : p.x, axis === "y" ? n : p.y);
+          } else {
+            controls();
+          }
+        }
+
+        field.addEventListener("change", commit);
+
+        field.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            field.blur();
+          }
+
+          if (e.key === "Escape") {
+            e.preventDefault();
+            controls();
+            field.blur();
+          }
+        });
+      }
+
       async function flush() {
         if (busy || loading || !pending.size) return;
         busy = true;
@@ -271,7 +347,9 @@
           busy = false;
         }
       }
+
       setInterval(flush, 33);
+
       async function load() {
         if (busy || pending.size || drag >= 0 || loading) return;
         loading = true;
@@ -297,27 +375,32 @@
           ready = true;
           controls();
           draw();
-          status("Unity connected");
+          status("Unity Connected");
         } catch (e) {
           status("Load failed: " + e.message);
         } finally {
           loading = false;
         }
       }
+
       $("point").onchange = (e) => {
         selected = Number(e.target.value);
         controls();
         draw();
       };
+
       $("px").oninput = (e) => {
         if (points[selected])
           setPoint(selected, +e.target.value, points[selected].y);
       };
+
       $("py").oninput = (e) => {
         if (points[selected])
           setPoint(selected, points[selected].x, +e.target.value);
       };
+
       $("grid").onchange = draw;
+
       function pos(e) {
         let r = c.getBoundingClientRect();
         return [
@@ -325,6 +408,7 @@
           ((e.clientY - r.top) * c.height) / r.height,
         ];
       }
+
       c.onpointerdown = (e) => {
         if (!ready || loading) return;
         let [x, y] = pos(e),
@@ -344,11 +428,13 @@
           draw();
         }
       };
+
       c.onpointermove = (e) => {
         if (drag < 0) return;
         let [x, y] = pos(e);
         setPoint(drag, (x - 180) / 640, (480 - y) / 360);
       };
+
       c.onpointerup =
         c.onpointercancel =
         c.onlostpointercapture =
@@ -356,6 +442,7 @@
             drag = -1;
             flush();
           };
+
       document.querySelectorAll("[data-preset]").forEach(
         (b) =>
           (b.onclick = () => {
@@ -378,6 +465,7 @@
             flush();
           }),
       );
+
       load();
     </script>
   </body>

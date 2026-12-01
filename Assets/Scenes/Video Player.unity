@@ -238,7 +238,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 0
-  m_Antialiasing: 0
+  m_Antialiasing: 1
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -372,8 +372,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GeometryWarp
   columns: 5
   rows: 5
-  resolutionX: 64
-  resolutionY: 64
+  resolutionX: 128
+  resolutionY: 128
   width: 16
   height: 9
   controlPoints: []

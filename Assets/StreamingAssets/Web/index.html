@@ -30,6 +30,29 @@
     #mediaMessage {
       overflow-wrap: anywhere;
     }
+
+    .gallery-btn,
+    .playback-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .playback-btn {
+      width: 48px;
+      height: 48px;
+    }
+
+    .gallery-btn svg,
+    .playback-btn svg {
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -40,12 +63,12 @@
       <span id="status" class="small text-body-secondary">Connecting…</span>
     </header>
     <nav class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Controller">
-      <button id="videoTab" class="nav-link" role="tab" aria-controls="videoPanel" aria-selected="false">Video
+      <button id="videoTab" class="nav-link active" role="tab" aria-controls="videoPanel" aria-selected="true">Video
         Manager</button>
-      <button id="warpTab" class="nav-link active" role="tab" aria-controls="warpPanel" aria-selected="true">Geometry
+      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false">Geometry
         Warp</button>
     </nav>
-    <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab">
+    <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab" hidden>
       <canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
       <section class="card card-body mt-3">
         <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
@@ -73,20 +96,58 @@
         </div>
       </section>
     </div>
-    <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab" hidden>
-      <h2 class="h5">Select video</h2>
+
+    <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab">
+      <h5>Select video</h5>
       <div class="d-flex align-items-center gap-2 my-3">
-        <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v">
+        <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v"
+          aria-label="Select video" style="min-width:0">
         <button id="uploadVideo" class="btn btn-primary flex-shrink-0">Upload video</button>
       </div>
       <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"
-        aria-valuenow="0" id="progressTrack">
+        aria-valuenow="0" id="progressTrack" hidden>
         <div id="uploadProgress" class="progress-bar" style="width:0%">0%</div>
       </div>
       <p id="mediaMessage" class="small mt-2" role="status"></p>
-      <label for="mediaList" class="form-label">Uploaded videos</label><select id="mediaList" class="form-select"
-        size="6"></select>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="h5 mb-0">Video Library</h3><span id="videoCount" class="small text-body-secondary"></span>
+      </div>
+      <div id="mediaList" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"></div>
+      <p id="autoStatus" class="small mt-2"></p>
+
+      <hr>
+
+      <h2 class="h5">Playback</h2>
+      <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2"><video id="preview" muted playsinline
+          preload="metadata" style="object-fit:contain"></video></div>
+      <input type="checkbox" id="syncPreview" checked hidden>
+      <p id="previewStatus" hidden></p>
+      <p class="text-break text-center mb-3"><span id="playingName"></span> <span id="playStatus"
+          class="text-body-secondary" role="status"></span></p>
+      <div class="d-flex justify-content-center gap-2 mb-3"><button id="play" class="btn btn-success playback-btn"
+          title="Play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 3L21 12L6 21Z" />
+          </svg></button><button id="pause" class="btn btn-outline-light playback-btn" title="Pause"
+          aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="3" width="5" height="18" rx="1" />
+            <rect x="14" y="3" width="5" height="18" rx="1" />
+          </svg></button><button id="stop" class="btn btn-outline-danger playback-btn" title="Stop"
+          aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="1" />
+          </svg></button></div>
+      <label for="seek" class="form-label"><span id="timeLabel"></span></label>
+      <input id="seek" class="form-range" type="range" min="0" max="1" step="0.1" disabled>
+      <label for="volume" class="form-label">Volume <span id="volumeLabel">100%</span></label>
+      <input id="volume" class="form-range" type="range" min="0" max="1" step="0.01" value="1">
+      <div class="form-check form-switch">
+        <input id="loop" class="form-check-input" type="checkbox">
+        <label for="loop" class="form-check-label">Loop</label>
+      </div>
+      <div class="form-check form-switch"><input id="mute" class="form-check-input" type="checkbox">
+        <label for="mute"class="form-check-label">Mute</label>
+        </div>
     </section>
+    
   </main>
   <script src="/js/bootstrap.bundle.min.js"></script>
   <script>
@@ -408,20 +469,98 @@
       for (const [id, active] of [["warpTab", !video], ["videoTab", video]]) {
         $(id).classList.toggle("active", active); $(id).setAttribute("aria-selected", String(active));
       }
+      if (video) refreshVideos(); else { for (const v of $("mediaList").querySelectorAll("video")) v.pause(); draw(); }
     }
     $("warpTab").onclick = () => switchTab(false);
     $("videoTab").onclick = () => switchTab(true);
-
+    let galleryFiles = [], galleryLoading = false;
+    function updateCards(s) {
+      for (const card of $("mediaList").querySelectorAll(".card")) {
+        const active = card.dataset.name === s?.name;
+        const auto = card.dataset.name === s?.autoFile;
+        card.classList.toggle("border-primary", active);
+        const button = card.querySelector(".auto-video");
+        button.title = auto ? "Disable Auto Play" : "Set Auto Play";
+        button.setAttribute("aria-label", button.title);
+        button.classList.toggle("btn-info", auto);
+        button.classList.toggle("btn-outline-info", !auto);
+        button.setAttribute("aria-pressed", String(auto));
+        card.querySelector(".delete-video").disabled = active;
+      }
+    }
+    function renderGallery(files) {
+      const root = $("mediaList");
+      for (const v of root.querySelectorAll("video")) { v.pause(); v.removeAttribute("src"); v.load(); }
+      root.replaceChildren();
+      $("videoCount").textContent = files.length + " videos";
+      for (const name of files) {
+        const col = document.createElement("div"); col.className = "col";
+        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex gap-2"><button class="btn btn-success btn-sm flex-grow-1 gallery-btn play-video" type="button" title="Play on Unity" aria-label="Play on Unity"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button class="btn btn-outline-info btn-sm gallery-btn auto-video" type="button" title="Set Auto Play" aria-label="Set Auto Play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0"/></svg></button><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
+        const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
+        card.dataset.name = name; col.querySelector(".video-name").textContent = name;
+        v.onloadedmetadata = () => { duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
+        v.onerror = () => { duration.textContent = "Browser preview unavailable"; };
+        v.onplay = () => { for (const other of root.querySelectorAll("video")) if (other !== v) other.pause(); };
+        v.src = "/api/video/stream?name=" + encodeURIComponent(name);
+        col.querySelector(".auto-video").onclick = async () => {
+          await command("auto", { name, enabled: latestPlayback?.autoFile !== name });
+          await playback();
+        };
+        col.querySelector(".delete-video").onclick = async () => {
+          if (!confirm("Delete " + name + "?")) return;
+          v.pause(); v.removeAttribute("src"); v.load();
+          await command("delete", { name });
+          setTimeout(() => { refreshVideos(); playback(); }, 800);
+          setTimeout(() => { if (v.isConnected && !v.getAttribute("src")) v.src = "/api/video/stream?name=" + encodeURIComponent(name); }, 1800);
+        };
+        col.querySelector(".play-video").onclick = async () => { v.pause(); try { await api("/api/video/control", { action: "select", name }); await api("/api/video/control", { action: "play" }); } catch (e) { $("mediaMessage").textContent = e.message; } };
+        root.append(col);
+      }
+      if (!files.length) { const empty = document.createElement("p"); empty.className = "col text-body-secondary"; empty.textContent = "No videos in StreamingAssets/video"; root.append(empty); }
+      updateCards(latestPlayback);
+    }
+    async function refreshVideos() {
+      if (galleryLoading) return; galleryLoading = true;
+      try { const data = await api("/api/video/list"); const files = data.files; if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) { galleryFiles = files; renderGallery(files); } }
+      catch (e) { $("mediaMessage").textContent = e.message; }
+      finally { galleryLoading = false; }
+    }
     function progress(n) { n = Math.round(n); $("uploadProgress").style.width = n + "%"; $("uploadProgress").textContent = n + "%"; $("progressTrack").setAttribute("aria-valuenow", n); }
     $("uploadVideo").onclick = () => {
       const file = $("videoFile").files[0]; if (!file) { $("mediaMessage").textContent = "Select a video first."; return; }
-      const xhr = new XMLHttpRequest(); progress(0); $("uploadVideo").disabled = true;
+      const xhr = new XMLHttpRequest(); progress(0); $("progressTrack").hidden = false; $("mediaMessage").textContent = "Uploading…"; $("uploadVideo").disabled = true; $("videoFile").disabled = true;
       xhr.open("POST", "/api/video/upload?name=" + encodeURIComponent(file.name)); xhr.setRequestHeader("Content-Type", "application/octet-stream");
       xhr.upload.onprogress = e => { if (e.lengthComputable) progress(100 * e.loaded / e.total); };
-      xhr.onload = () => { $("mediaMessage").textContent = xhr.responseText; if (xhr.status === 201) { progress(100); $("videoFile").value = ""; } };
-      xhr.onerror = () => { $("mediaMessage").textContent = "Connection failed"; }; xhr.onloadend = () => { $("uploadVideo").disabled = false; }; xhr.send(file);
+      xhr.onload = () => { $("mediaMessage").textContent = xhr.responseText; if (xhr.status === 201) { progress(100); $("videoFile").value = ""; refreshVideos(); } };
+      xhr.onerror = () => { $("mediaMessage").textContent = "Connection failed"; }; xhr.onloadend = () => { $("progressTrack").hidden = true; $("uploadVideo").disabled = false; $("videoFile").disabled = false; }; xhr.send(file);
     };
-    load();
+    async function command(action, extra = {}) { try { await api("/api/video/control", { action, ...extra }); } catch (e) { $("mediaMessage").textContent = e.message; } }
+    for (const action of ["play", "pause", "stop"]) $(action).onclick = () => command(action);
+    for (const action of ["loop", "mute"]) $(action).onchange = () => command(action, { enabled: $(action).checked });
+    for (const action of ["seek", "volume"]) $(action).onchange = () => command(action, { value: Number($(action).value) });
+    $("volume").oninput = () => $("volumeLabel").textContent = Math.round($("volume").value * 100) + "%";
+    const preview = $("preview");
+    let previewName = "", latestPlayback = null;
+    function syncVideo(s) {
+      latestPlayback = s;
+      if (!$("syncPreview").checked || !s.name) { preview.pause(); if (previewName) { preview.removeAttribute("src"); preview.load(); previewName = ""; } return; }
+      if (previewName !== s.name) { previewName = s.name; preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name); preview.load(); }
+      if (preview.readyState < 1) return;
+      const target = Number(s.time) || 0;
+      if (Math.abs(preview.currentTime - target) > 0.45 && !preview.seeking) { try { preview.currentTime = target; } catch (e) { } }
+      if (s.status === "Playing") { if (preview.paused) preview.play().catch(() => $("previewStatus").textContent = "Preview blocked: click video to retry."); }
+      else preview.pause();
+    }
+    preview.onloadedmetadata = () => { if (latestPlayback) syncVideo(latestPlayback); };
+    preview.onplaying = () => $("previewStatus").textContent = "Following Unity (muted)";
+    preview.onerror = () => $("previewStatus").textContent = "Preview unavailable: check browser codec support.";
+    preview.onclick = () => { if (latestPlayback) syncVideo(latestPlayback); };
+    $("syncPreview").onchange = () => { if (latestPlayback) syncVideo(latestPlayback); };
+    document.addEventListener("click", () => { if ($("videoPanel").hidden) preview.pause(); });
+    let polling = false;
+    function fmt(n) { n = Math.max(0, Math.floor(n || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
+    async function playback() { if (polling || $("videoPanel").hidden) return; polling = true; try { const s = await api("/api/video/status"); syncVideo(s); updateCards(s); $("playingName").textContent = s.name || "No video selected"; $("playStatus").textContent = "(" + s.status + (s.error ? " — " + s.error : "") + ")"; $("autoStatus").textContent = "Auto Play: " + (s.autoFile || "Off"); $("timeLabel").textContent = fmt(s.time) + " / " + fmt(s.duration); $("seek").disabled = !s.seekable; if (document.activeElement !== $("seek")) { $("seek").max = s.duration || 1; $("seek").value = s.time || 0; } if (document.activeElement !== $("volume")) { $("volume").value = s.volume; $("volumeLabel").textContent = Math.round(s.volume * 100) + "%"; } $("loop").checked = s.loop; $("mute").checked = s.mute; } catch (e) { preview.pause(); $("playStatus").textContent = "(" + e.message + ")"; } finally { polling = false; } }
+    switchTab(true); playback(); setInterval(playback, 1000); setInterval(() => { if (!$("videoPanel").hidden) refreshVideos(); }, 5000); load();
   </script>
 </body>
 

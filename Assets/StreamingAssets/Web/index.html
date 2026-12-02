@@ -136,6 +136,21 @@
     </section>
 
     <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab" hidden>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <label for="gridSize">Control Grid Size</label>
+          <div id="pointCount" class="small text-body-secondary"></div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <label class="form-check-label">
+            <input id="preserveGrid" class="form-check-input me-1" type="checkbox" checked>
+            Preserve geometry
+          </label>
+
+          <select id="gridSize" class="form-select w-auto" disabled></select>
+        </div>
+      </div>
 
       <canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
 
@@ -323,6 +338,9 @@
       pending.set(i, { type: "warp.update", pointIndex: i, ...points[i] });
       controls();
       draw();
+
+      activePreset = null;
+      updatePresetButtons();
     }
 
     for (const axis of ["x", "y"]) {
@@ -397,10 +415,13 @@
         rows = s.rows;
         points = s.points;
         selected = 0;
+
         $("point").replaceChildren(
           ...points.map((_, i) => new Option("Point " + i, i)),
         );
+
         ready = true;
+        syncGridSize();
         controls();
         draw();
         status("Unity Connected");
@@ -408,8 +429,76 @@
         status("Load failed: " + e.message);
       } finally {
         loading = false;
+        $("gridSize").disabled = !ready;
       }
     }
+
+    for (let n = 2; n <= 17; n++) {
+      $("gridSize").add(
+        new Option(`${n} × ${n}`, `${n},${n}`)
+      );
+    }
+
+    function syncGridSize() {
+      const value = `${cols},${rows}`;
+
+      if (![...$("gridSize").options]
+        .some(o => o.value === value)) {
+
+        $("gridSize").add(
+          new Option(`${cols} × ${rows}`, value)
+        );
+      }
+
+      $("gridSize").value = value;
+
+      $("pointCount").textContent = `${points.length} Control Points`;
+    }
+
+    $("gridSize").onchange = async () => {
+      const [columns, newRows] = $("gridSize").value.split(",").map(Number);
+      if (!ready || loading || busy || pending.size || drag >= 0) {
+        syncGridSize();
+        status("Wait for pending warp updates, then retry");
+        return;
+      }
+
+      if (!$("preserveGrid").checked && !confirm("Reset geometry while changing grid size?")) {
+        syncGridSize(); return;
+      }
+      
+      loading = true;
+      $("gridSize").disabled = true;
+      const requestId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+      try {
+        status("Resizing grid…");
+        await api("/api/warp/update", {type:"warp.resize", columns, rows:newRows,
+          preserve:$("preserveGrid").checked, requestId});
+        let s;
+        for (let attempt = 0; attempt < 100; attempt++) {
+          s = await api("/api/warp");
+          if (s.resizeId === requestId && s.columns === columns && s.rows === newRows &&
+              Array.isArray(s.points) && s.points.length === columns * newRows &&
+              s.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) break;
+          s = null;
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (!s) throw Error("Resize not confirmed by Unity");
+        cols = s.columns; rows = s.rows; points = s.points;
+        selected = 0; activePreset = null;
+        $("point").replaceChildren(...points.map((_, i) => new Option("Point " + i, i)));
+        $("warpStrength").value = 100;
+        $("warpStrengthValue").textContent = "100%";
+        updatePresetButtons(); syncGridSize(); controls(); draw();
+        status("Unity Connected");
+      } catch (e) {
+        ready = false;
+        status("Resize failed: " + e.message + " — reload page to resync");
+      } finally {
+        loading = false;
+        $("gridSize").disabled = !ready;
+      }
+    };
 
     $("point").onchange = (e) => {
       selected = Number(e.target.value);
@@ -688,8 +777,7 @@
         activePreset = mode;
       }
 
-      const strength =
-        Number($("warpStrength").value) / 100;
+      const strength = Number($("warpStrength").value) / 100;
 
       for (let i = 0; i < points.length; i++) {
 

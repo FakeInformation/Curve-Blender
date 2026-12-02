@@ -81,6 +81,44 @@ public class GeometryWarp : MonoBehaviour
         dirty = true;
     }
 
+    public void ResizeGrid(int newColumns, int newRows, bool preserve = true)
+    {
+        newColumns = Mathf.Clamp(newColumns, 2, 17);
+        newRows = Mathf.Clamp(newRows, 2, 17);
+
+        if (newColumns == columns && newRows == rows)
+            return;
+
+        var next = new Vector2[newColumns * newRows];
+
+        bool canPreserve = preserve &&
+            columns >= 2 && rows >= 2 &&
+            controlPoints != null &&
+            controlPoints.Length == columns * rows;
+
+        for (int y = 0; y < newRows; y++)
+            for (int x = 0; x < newColumns; x++)
+            {
+                float u = x / (float)(newColumns - 1);
+                float v = y / (float)(newRows - 1);
+
+                Vector2 p = canPreserve
+                    ? SampleSurface(u, v)
+                    : new Vector2(u, v);
+
+                next[y * newColumns + x] = new Vector2(
+                    Mathf.Clamp(p.x, -0.5f, 1.5f),
+                    Mathf.Clamp(p.y, -0.5f, 1.5f)
+                );
+            }
+
+        columns = newColumns;
+        rows = newRows;
+        controlPoints = next;
+
+        dirty = true;
+    }
+
     private void BuildMesh()
     {
         int stride = resolutionX + 1;

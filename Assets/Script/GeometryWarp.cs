@@ -19,9 +19,21 @@ public class GeometryWarp : MonoBehaviour
     [Range(1, 128)]
     public int resolutionY = 64;
 
-    [Header("Output Size")]
-    public float width = 16f;
-    public float height = 9f;
+    [Header("Output Size (Pixels)")]
+    [Min(1)]
+    public int outputWidth = 1920;
+
+    [Min(1)]
+    public int outputHeight = 1080;
+
+    [Min(1f)]
+    public float pixelsPerUnit = 120f;
+
+    public float width =>
+        outputWidth / Mathf.Max(1f, pixelsPerUnit);
+
+    public float height =>
+        outputHeight / Mathf.Max(1f, pixelsPerUnit);
 
     [Header("Normalized Control Points")]
     public Vector2[] controlPoints;
@@ -77,6 +89,14 @@ public class GeometryWarp : MonoBehaviour
                 );
             }
         }
+
+        dirty = true;
+    }
+
+    public void SetOutputSize(int pixelWidth, int pixelHeight)
+    {
+        outputWidth = Mathf.Max(1, pixelWidth);
+        outputHeight = Mathf.Max(1, pixelHeight);
 
         dirty = true;
     }

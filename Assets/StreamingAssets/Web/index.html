@@ -140,28 +140,40 @@
       <canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
 
       <section class="card card-body mt-3">
-        <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-          <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
-        </div>
-        <div class="d-flex align-items-center justify-content-between gap-3">
-          <label for="px">Position X</label>
-          <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-        </div>
-
-        <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
-
-        <div class="d-flex align-items-center justify-content-between gap-3">
-          <label for="py">Position Y</label>
-          <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-        </div>
-
-        <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
         <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
-        <div class="d-grid gap-2 border-top pt-3 mt-3" style="grid-template-columns: repeat(2,minmax(0,1fr))">
-          <button class="btn btn-outline-light" data-preset="curve">Curved preset</button>
-          <button class="btn btn-outline-light" data-preset="keystone">Keystone preset</button>
-          <button class="btn btn-outline-light" data-preset="arc">Arc preset</button>
-          <button class="btn btn-outline-light" data-preset="reset">Reset all</button>
+        <div class="border-top pt-3 mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label for="warpStrength">Warp Strength</label>
+            <output id="warpStrengthValue">100%</output>
+          </div>
+
+          <input type="range" class="form-range" id="warpStrength" min="0" max="200" step="1" value="100">
+
+          <div id="warpPresets"></div>
+
+          <button type="button" class="btn btn-outline-danger w-100 mt-3" data-preset="reset">
+            Reset All
+          </button>
+        </div>
+
+        <div class="border-top pt-3 mt-3">
+          <div class="d-flex align-items-center justify-content-between gap-3 my-3">
+            <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <label for="px">Position X</label>
+            <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
+          </div>
+
+          <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
+
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <label for="py">Position Y</label>
+            <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
+          </div>
+
+          <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
         </div>
       </section>
     </div>
@@ -430,6 +442,7 @@
       let [x, y] = pos(e),
         best = 20;
       drag = -1;
+
       points.forEach((p, i) => {
         let d = Math.hypot(x - X(p.x), y - Y(p.y));
         if (d < best) {
@@ -437,6 +450,7 @@
           drag = i;
         }
       });
+
       if (drag >= 0) {
         selected = drag;
         c.setPointerCapture(e.pointerId);
@@ -456,28 +470,273 @@
       flush();
     };
 
-    document.querySelectorAll("[data-preset]").forEach(
-      (b) =>
-      (b.onclick = () => {
-        if (!ready || loading || drag >= 0) return;
-        const mode = b.dataset.preset;
-        for (let i = 0; i < points.length; i++) {
-          let u = (i % cols) / (cols - 1),
-            v = Math.floor(i / cols) / (rows - 1),
-            x = u,
-            y = v;
-          if (mode === "curve")
-            y = v + (1 - 2 * v) * Math.sin(u * Math.PI) * 0.15;
-          if (mode === "keystone") x = 0.15 * v + u * (1 - 0.3 * v);
-          if (mode === "arc") y = v - 0.13 * Math.sin(u * Math.PI);
-          points[i] = { x, y };
-          pending.set(i, { type: "warp.update", pointIndex: i, x, y });
+    let activePreset = null;
+
+    const presetGroups = [
+      {
+        name: "Curvature",
+        items: [
+          ["curve", "Curved In"],
+          ["curveOut", "Curved Out"],
+          ["curveVertical", "Vertical Curve"],
+          ["barrel", "Barrel"],
+          ["pincushion", "Pincushion"]
+        ]
+      },
+      {
+        name: "Keystone",
+        items: [
+          ["keystone", "Keystone Top"],
+          ["keystoneBottom", "Keystone Bottom"],
+          ["keystoneLeft", "Keystone Left"],
+          ["keystoneRight", "Keystone Right"]
+        ]
+      },
+      {
+        name: "Arc & Wave",
+        items: [
+          ["arcUp", "Arc Up"],
+          ["arc", "Arc Down"],
+          ["waveX", "Wave X"],
+          ["waveY", "Wave Y"]
+        ]
+      },
+      {
+        name: "Transform",
+        items: [
+          ["skewX", "Skew X"],
+          ["skewY", "Skew Y"],
+          ["twist", "Twist"],
+          ["perspective", "Perspective"]
+        ]
+      }
+    ];
+
+    function createPresetButtons() {
+      $("warpPresets").innerHTML = presetGroups.map(group => `
+        <div class="small text-secondary mt-3 mb-2">
+          ${group.name}
+        </div>
+
+        <div class="d-grid gap-2"
+            style="grid-template-columns: repeat(2,minmax(0,1fr))">
+
+          ${group.items.map(([id, label]) => `
+            <button type="button"
+                    class="btn btn-outline-light"
+                    data-preset="${id}">
+              ${label}
+            </button>
+          `).join("")}
+
+        </div>
+      `).join("");
+    }
+
+    createPresetButtons();
+
+    function calculatePreset(mode, u, v) {
+
+      const dx = u - 0.5;
+      const dy = v - 0.5;
+      const r2 = dx * dx + dy * dy;
+
+      let x = u;
+      let y = v;
+
+      switch (mode) {
+
+        // Curvature
+
+        case "curve":
+          y = v + (1 - 2 * v) *
+            Math.sin(u * Math.PI) * 0.15;
+          break;
+
+        case "curveOut":
+          y = v - (1 - 2 * v) *
+            Math.sin(u * Math.PI) * 0.15;
+          break;
+
+        case "curveVertical":
+          x = u + (1 - 2 * u) *
+            Math.sin(v * Math.PI) * 0.15;
+          break;
+
+        case "barrel": {
+          const factor = 1 - 0.6 * r2;
+
+          x = 0.5 + dx * factor;
+          y = 0.5 + dy * factor;
+          break;
         }
-        controls();
-        draw();
-        flush();
-      }),
-    );
+
+        case "pincushion": {
+          const factor = 1 + 0.6 * r2;
+
+          x = 0.5 + dx * factor;
+          y = 0.5 + dy * factor;
+          break;
+        }
+
+        // Keystone
+
+        case "keystone":
+          x = 0.15 * v + u * (1 - 0.3 * v);
+          break;
+
+        case "keystoneBottom":
+          x = 0.15 * (1 - v) +
+            u * (0.7 + 0.3 * v);
+          break;
+
+        case "keystoneLeft":
+          y = 0.15 * (1 - u) +
+            v * (0.7 + 0.3 * u);
+          break;
+
+        case "keystoneRight":
+          y = 0.15 * u + v * (1 - 0.3 * u);
+          break;
+
+        // Arc & Wave
+
+        case "arcUp":
+          y = v + Math.sin(u * Math.PI) * 0.13;
+          break;
+
+        case "arc":
+          y = v - Math.sin(u * Math.PI) * 0.13;
+          break;
+
+        case "waveX":
+          x = u + Math.sin(v * Math.PI * 2) * 0.1;
+          break;
+
+        case "waveY":
+          y = v + Math.sin(u * Math.PI * 2) * 0.1;
+          break;
+
+        // Transform
+
+        case "skewX":
+          x = u + dy * 0.3;
+          break;
+
+        case "skewY":
+          y = v + dx * 0.3;
+          break;
+
+        case "twist": {
+          const angle = 0.65 * (1 - 2 * r2);
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+
+          x = 0.5 + dx * cos - dy * sin;
+          y = 0.5 + dx * sin + dy * cos;
+          break;
+        }
+
+        case "perspective": {
+          const depth = 1 + dx * 0.4 + dy * 0.25;
+
+          x = 0.5 + dx / depth;
+          y = 0.5 + dy / depth;
+          break;
+        }
+
+        case "reset":
+          x = u;
+          y = v;
+          break;
+      }
+
+      return { x, y };
+    }
+
+    function updatePresetButtons() {
+
+      document.querySelectorAll(
+        "#warpPresets [data-preset]"
+      ).forEach(button => {
+
+        const active =
+          button.dataset.preset === activePreset;
+
+        button.classList.toggle("btn-primary", active);
+        button.classList.toggle("btn-outline-light", !active);
+
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      $("warpStrength").disabled = !activePreset;
+    }
+
+    function applyPreset(mode) {
+
+      if (!ready || loading || drag >= 0) return;
+
+      if (mode === "reset") {
+
+        activePreset = null;
+
+        $("warpStrength").value = 100;
+        $("warpStrengthValue").textContent = "100%";
+
+      } else {
+
+        activePreset = mode;
+      }
+
+      const strength =
+        Number($("warpStrength").value) / 100;
+
+      for (let i = 0; i < points.length; i++) {
+
+        const u = (i % cols) / (cols - 1);
+        const v = Math.floor(i / cols) / (rows - 1);
+
+        const p = calculatePreset(mode, u, v);
+
+        const x = clamp(u + (p.x - u) * strength);
+        const y = clamp(v + (p.y - v) * strength);
+
+        points[i] = { x, y };
+
+        pending.set(i, {
+          type: "warp.update",
+          pointIndex: i,
+          x,
+          y
+        });
+      }
+
+      updatePresetButtons();
+
+      controls();
+      draw();
+      flush();
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(button => {
+
+      button.addEventListener("click", () => {
+        applyPreset(button.dataset.preset);
+      });
+
+    });
+
+    $("warpStrength").addEventListener("input", () => {
+
+      $("warpStrengthValue").textContent =
+        $("warpStrength").value + "%";
+
+      if (activePreset) {
+        applyPreset(activePreset);
+      }
+    });
+
+    updatePresetButtons();
 
     function updateAutoStatus() {
       const autoFile = latestPlayback?.autoFile;
@@ -578,17 +837,16 @@
 
         if (!hasVideos) {
           $("preview").pause();
-        } 
-        
-        if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) 
-        { 
-          galleryFiles = files; renderGallery(files); 
+        }
+
+        if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) {
+          galleryFiles = files; renderGallery(files);
         }
       }
       catch (e) { $("mediaMessage").textContent = e.message; }
-      finally { 
-        galleryLoading = false; 
-        updateAutoStatus(); 
+      finally {
+        galleryLoading = false;
+        updateAutoStatus();
       }
     }
 

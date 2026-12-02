@@ -79,11 +79,13 @@
       </div>
       <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"
         aria-valuenow="0" id="progressTrack" hidden>
-        <div id="uploadProgress" class="progress-bar bg-success" style="width:0%">0%</div>
+        <div id="uploadProgress" class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+          style="width:0%">0%</div>
       </div>
       <p id="mediaMessage" class="small mt-2" role="status"></p>
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h3 class="h5 mb-0">Video Library</h3><span id="videoCount" class="small text-body-secondary"></span>
+        <h3 class="h5 mb-0">Video Library</h3>
+        <span id="videoCount" class="small text-body-secondary"></span>
       </div>
       <div id="mediaList" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"></div>
       <p id="autoStatus" class="mt-2" hidden></p>
@@ -96,19 +98,26 @@
         </div>
         <input type="checkbox" id="syncPreview" checked hidden>
         <p id="previewStatus" hidden></p>
-        <p class="text-break text-center mb-3"><span id="playingName"></span> <span id="playStatus"
-            class="text-body-secondary" role="status"></span></p>
-        <div class="d-flex justify-content-center gap-2 mb-3"><button id="play" class="btn btn-success playback-btn"
-            title="Play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <p class="text-break text-center mb-3"><span id="playingName"></span>
+          <span id="playStatus" class="text-body-secondary" role="status"></span>
+        </p>
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <button id="play" class="btn btn-success playback-btn" title="Play" aria-label="Play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M6 3L21 12L6 21Z" />
-            </svg></button><button id="pause" class="btn btn-outline-light playback-btn" title="Pause"
-            aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            </svg>
+          </button>
+          <button id="pause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="5" y="3" width="5" height="18" rx="1" />
               <rect x="14" y="3" width="5" height="18" rx="1" />
-            </svg></button><button id="stop" class="btn btn-outline-danger playback-btn" title="Stop"
-            aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            </svg>
+          </button>
+          <button id="stop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="1" />
-            </svg></button>
+            </svg>
+          </button>
         </div>
         <label for="seek" class="form-label"><span id="timeLabel"></span></label>
         <input id="seek" class="form-range" type="range" min="0" max="1" step="0.1" disabled>
@@ -163,6 +172,7 @@
     const $ = (id) => document.getElementById(id),
       c = $("canvas"),
       ctx = c.getContext("2d");
+
     let cols = 0,
       rows = 0,
       points = [],
@@ -173,8 +183,7 @@
       loading = false;
     const pending = new Map();
     const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
-    const X = (x) => 180 + x * 640,
-      Y = (y) => 480 - y * 360;
+    const X = (x) => 180 + x * 640, Y = (y) => 480 - y * 360;
 
     function status(s) {
       $("status").textContent = s;
@@ -442,13 +451,10 @@
       setPoint(drag, (x - 180) / 640, (480 - y) / 360);
     };
 
-    c.onpointerup =
-      c.onpointercancel =
-      c.onlostpointercapture =
-      () => {
-        drag = -1;
-        flush();
-      };
+    c.onpointerup = c.onpointercancel = c.onlostpointercapture = () => {
+      drag = -1;
+      flush();
+    };
 
     document.querySelectorAll("[data-preset]").forEach(
       (b) =>
@@ -473,6 +479,19 @@
       }),
     );
 
+    function updateAutoStatus() {
+      const autoFile = latestPlayback?.autoFile;
+
+      const hasAutoFile =
+        !!autoFile && galleryFiles.includes(autoFile);
+
+      $("autoStatus").hidden = !hasAutoFile;
+
+      $("autoStatus").textContent = hasAutoFile
+        ? "Auto Play: " + autoFile
+        : "";
+    }
+
     function switchTab(video) {
       $("warpPanel").hidden = video;
       $("videoPanel").hidden = !video;
@@ -490,6 +509,7 @@
 
     $("warpTab").onclick = () => switchTab(false);
     $("videoTab").onclick = () => switchTab(true);
+
     let galleryFiles = [], galleryLoading = false;
 
     function updateCards(s) {
@@ -558,10 +578,18 @@
 
         if (!hasVideos) {
           $("preview").pause();
-        } if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) { galleryFiles = files; renderGallery(files); }
+        } 
+        
+        if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) 
+        { 
+          galleryFiles = files; renderGallery(files); 
+        }
       }
       catch (e) { $("mediaMessage").textContent = e.message; }
-      finally { galleryLoading = false; }
+      finally { 
+        galleryLoading = false; 
+        updateAutoStatus(); 
+      }
     }
 
     function progress(n) {
@@ -603,7 +631,12 @@
       xhr.send(file);
     };
 
-    async function command(action, extra = {}) { try { await api("/api/video/control", { action, ...extra }); } catch (e) { $("mediaMessage").textContent = e.message; } }
+    async function command(action, extra = {}) {
+      try {
+        await api("/api/video/control", { action, ...extra });
+      }
+      catch (e) { $("mediaMessage").textContent = e.message; }
+    }
 
     for (const action of ["play", "pause", "stop"])
       $(action).onclick = () => command(action);
@@ -653,7 +686,7 @@
         updateCards(s);
         $("playingName").textContent = s.name || "No video selected";
         $("playStatus").textContent = "(" + s.status + (s.error ? " — " + s.error : "") + ")";
-        $("autoStatus").textContent = "Auto Play: " + (s.autoFile || "Off");
+        updateAutoStatus();
         $("timeLabel").textContent = fmt(s.time) + " / " + fmt(s.duration);
         $("seek").disabled = !s.seekable;
         if (document.activeElement !== $("seek")) {
@@ -669,7 +702,10 @@
     switchTab(true);
     playback();
     setInterval(playback, 1000);
-    setInterval(() => { if (!$("videoPanel").hidden) refreshVideos(); }, 5000);
+    setInterval(() => {
+      if (!$("videoPanel").hidden)
+        refreshVideos();
+    }, 5000);
     load();
 
   </script>

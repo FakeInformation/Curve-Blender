@@ -427,7 +427,6 @@ public class GeometryWarp : MonoBehaviour
 
     private Vector2 GetPoint(int x, int y)
     {
-        // Linear extrapolation at grid boundaries.
         if (x < 0)
             return 2f * GetPoint(0, y)
                 - GetPoint(1, y);

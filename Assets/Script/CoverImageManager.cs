@@ -64,7 +64,11 @@ public class CoverImageManager : MonoBehaviour
         config.items = Array.FindAll(config.items, x => x.name != name);
         Save(JsonUtility.ToJson(config));
     }
-    void Publish() { ConfigJson = JsonUtility.ToJson(config); StatusJson = JsonUtility.ToJson(new State { mode = mode, name = shown }); }
+    void Publish()
+    {
+        ConfigJson = JsonUtility.ToJson(config);
+        StatusJson = JsonUtility.ToJson(new State { mode = mode, name = shown });
+    }
     public void BeginVideo() { mode = "Video"; shown = ""; ReleaseImage(); Publish(); }
     public void EndVideo() { Idle(config.returnToCover); }
     public void Idle(bool allow)
@@ -93,8 +97,16 @@ public class CoverImageManager : MonoBehaviour
             Publish();
         }
     }
-    void ReleaseImage() { if (image != null) Destroy(image); image = null; }
-    void Clear() { if (targetTexture == null) return; var old = RenderTexture.active; try { RenderTexture.active = targetTexture; GL.Clear(true, true, Color.black); } finally { RenderTexture.active = old; } }
+    void ReleaseImage()
+    {
+        if (image != null) Destroy(image);
+        image = null;
+    }
+    void Clear()
+    {
+        if (targetTexture == null) return;
+        var old = RenderTexture.active; try { RenderTexture.active = targetTexture; GL.Clear(true, true, Color.black); } finally { RenderTexture.active = old; }
+    }
     void ShowNext()
     {
         ReleaseImage(); shown = "";
@@ -143,10 +155,19 @@ public class CoverImageManager : MonoBehaviour
         {
             float ratio = (float)targetTexture.width / targetTexture.height / ((float)image.width / image.height);
             Vector2 scale = ratio > 1 ? new Vector2(ratio, 1) : new Vector2(1, 1 / ratio);
-            // Draw contained image into the shared output with black letterboxing.
             Clear();
             var old = RenderTexture.active;
-            try { RenderTexture.active = targetTexture; GL.PushMatrix(); try { GL.LoadPixelMatrix(0, targetTexture.width, targetTexture.height, 0); float w = targetTexture.width / scale.x, h = targetTexture.height / scale.y; Graphics.DrawTexture(new Rect((targetTexture.width - w) / 2, (targetTexture.height - h) / 2, w, h), image); } finally { GL.PopMatrix(); } } finally { RenderTexture.active = old; }
+            try
+            {
+                RenderTexture.active = targetTexture; GL.PushMatrix();
+                try
+                {
+                    GL.LoadPixelMatrix(0, targetTexture.width, targetTexture.height, 0); float w = targetTexture.width / scale.x, h = targetTexture.height / scale.y;
+                    Graphics.DrawTexture(new Rect((targetTexture.width - w) / 2, (targetTexture.height - h) / 2, w, h), image);
+                }
+                finally { GL.PopMatrix(); }
+            }
+            finally { RenderTexture.active = old; }
         }
         else if (mode == "Black") Clear();
     }

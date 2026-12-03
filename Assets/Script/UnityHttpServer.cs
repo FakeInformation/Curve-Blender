@@ -37,7 +37,13 @@ public class UnityHttpServer : MonoBehaviour
     private bool playWhenReady;
     private float volume = 1;
     private bool mute;
-    [Serializable] private class VideoJob { public string action, name; public float value; public bool enabled; }
+    [Serializable] private class VideoJob 
+    { 
+        public string action, name; 
+        public float value; 
+        public bool enabled; 
+    }
+    
     [Serializable] private class VideoList { public string[] files; }
     [Serializable] private class Playback { public string name, autoFile, status, error; public double time, duration; public float volume; public bool loop, mute, seekable; }
     private string htmlPath;

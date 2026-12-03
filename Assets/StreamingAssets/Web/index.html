@@ -1421,8 +1421,13 @@
         return;
       }
       latestPlayback = s;
-      if (!$("syncPreview").checked || !s.name) { preview.pause(); if (previewName) { preview.removeAttribute("src"); preview.load(); previewName = ""; } return; }
-      if (previewName !== s.name) { previewName = s.name; preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name); preview.load(); }
+      if (!$("syncPreview").checked || !s.name) { preview.pause(); if (previewName) { preview.removeAttribute("src"); 
+      preview.load(); 
+      previewName = ""; } return; }
+      if (previewName !== s.name) {
+        previewName = s.name;
+        preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name); preview.load();
+      }
       if (preview.readyState < 1) return;
       const target = Number(s.time) || 0;
       if (Math.abs(preview.currentTime - target) > 0.45 && !preview.seeking) { try { preview.currentTime = target; } catch (e) { } }

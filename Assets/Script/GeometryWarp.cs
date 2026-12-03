@@ -1,4 +1,5 @@
-
+using System;
+using System.IO;
 using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter))]
@@ -29,11 +30,9 @@ public class GeometryWarp : MonoBehaviour
     [Min(1f)]
     public float pixelsPerUnit = 120f;
 
-    public float width =>
-        outputWidth / Mathf.Max(1f, pixelsPerUnit);
+    public float width => outputWidth / Mathf.Max(1f, pixelsPerUnit);
 
-    public float height =>
-        outputHeight / Mathf.Max(1f, pixelsPerUnit);
+    public float height => outputHeight / Mathf.Max(1f, pixelsPerUnit);
 
     [Header("Normalized Control Points")]
     public Vector2[] controlPoints;
@@ -44,9 +43,41 @@ public class GeometryWarp : MonoBehaviour
     private int[] triangles;
     private bool dirty;
 
+    [Header("Auto Save")]
+    public bool autoSave = true;
+
+    [Min(0.1f)]
+    public float autoSaveDelay = 0.5f;
+
+    private bool savePending;
+    private float saveTime;
+
+    private string SavePath => Path.Combine(
+        Application.persistentDataPath,
+        "geometry-warp.json"
+    );
+
+    [Serializable]
+    private class GeometryWarpConfig
+    {
+        public int columns;
+        public int rows;
+
+        public int resolutionX;
+        public int resolutionY;
+
+        public int outputWidth;
+        public int outputHeight;
+        public float pixelsPerUnit;
+
+        public Vector2[] controlPoints;
+    }
+
     void Awake()
     {
         Initialize();
+
+        LoadGeometryWarp();
     }
 
     void LateUpdate()
@@ -55,6 +86,17 @@ public class GeometryWarp : MonoBehaviour
         {
             UpdateMesh();
             dirty = false;
+
+            ScheduleWarpSave();
+        }
+
+        if (autoSave &&
+            savePending &&
+            Time.unscaledTime >= saveTime)
+        {
+            SaveGeometryWarp();
+
+            saveTime = Time.unscaledTime + autoSaveDelay;
         }
     }
 
@@ -91,6 +133,129 @@ public class GeometryWarp : MonoBehaviour
         }
 
         dirty = true;
+    }
+
+    public void SaveGeometryWarp()
+    {
+        try
+        {
+            GeometryWarpConfig config = new GeometryWarpConfig
+            {
+                columns = columns,
+                rows = rows,
+
+                resolutionX = resolutionX,
+                resolutionY = resolutionY,
+
+                outputWidth = outputWidth,
+                outputHeight = outputHeight,
+                pixelsPerUnit = pixelsPerUnit,
+
+                controlPoints = controlPoints
+            };
+
+            string json = JsonUtility.ToJson(config, true);
+
+            Directory.CreateDirectory(
+                Application.persistentDataPath
+            );
+
+            File.WriteAllText(SavePath, json);
+
+            savePending = false;
+
+            Debug.Log("Geometry Warp saved: " + SavePath);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(
+                "Save Geometry Warp failed: " + e.Message
+            );
+        }
+    }
+
+    public bool LoadGeometryWarp()
+    {
+        try
+        {
+            if (!File.Exists(SavePath))
+                return false;
+
+            string json = File.ReadAllText(SavePath);
+
+            GeometryWarpConfig config =
+                JsonUtility.FromJson<GeometryWarpConfig>(json);
+
+            if (config == null ||
+                config.columns < 2 ||
+                config.columns > 17 ||
+                config.rows < 2 ||
+                config.rows > 17 ||
+                config.resolutionX < 1 ||
+                config.resolutionX > 128 ||
+                config.resolutionY < 1 ||
+                config.resolutionY > 128 ||
+                config.outputWidth <= 0 ||
+                config.outputHeight <= 0 ||
+                config.pixelsPerUnit < 1f ||
+                float.IsNaN(config.pixelsPerUnit) ||
+                float.IsInfinity(config.pixelsPerUnit) ||
+                config.controlPoints == null ||
+                config.controlPoints.Length !=
+                    config.columns * config.rows)
+            {
+                return false;
+            }
+
+            foreach (Vector2 p in config.controlPoints)
+            {
+                if (float.IsNaN(p.x) ||
+                    float.IsNaN(p.y) ||
+                    float.IsInfinity(p.x) ||
+                    float.IsInfinity(p.y))
+                {
+                    return false;
+                }
+            }
+
+            columns = config.columns;
+            rows = config.rows;
+
+            resolutionX = config.resolutionX;
+            resolutionY = config.resolutionY;
+
+            outputWidth = config.outputWidth;
+            outputHeight = config.outputHeight;
+            pixelsPerUnit = config.pixelsPerUnit;
+
+            controlPoints = config.controlPoints;
+
+            BuildMesh();
+
+            savePending = false;
+
+            Debug.Log("Geometry Warp loaded: " + SavePath);
+
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning(
+                "Load Geometry Warp failed: " + e.Message
+            );
+
+            return false;
+        }
+    }
+
+    public void ScheduleWarpSave()
+    {
+        if (!autoSave)
+            return;
+
+        savePending = true;
+
+        saveTime = Time.unscaledTime + autoSaveDelay;
     }
 
     public void SetOutputSize(int pixelWidth, int pixelHeight)
@@ -187,8 +352,7 @@ public class GeometryWarp : MonoBehaviour
         dirty = false;
     }
 
-    public void SetControlPoint(
-        int index, float x, float y)
+    public void SetControlPoint(int index, float x, float y)
     {
         if (controlPoints == null ||
             index < 0 ||
@@ -283,9 +447,7 @@ public class GeometryWarp : MonoBehaviour
         return controlPoints[y * columns + x];
     }
 
-    private static Vector2 CatmullRom(
-        Vector2 a, Vector2 b,
-        Vector2 c, Vector2 d, float t)
+    private static Vector2 CatmullRom(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float t)
     {
         float t2 = t * t;
         float t3 = t2 * t;
@@ -326,6 +488,14 @@ public class GeometryWarp : MonoBehaviour
     public void ResetWarp()
     {
         ResetControlPoints();
+    }
+
+    void OnApplicationQuit()
+    {
+        if (autoSave)
+        {
+            SaveGeometryWarp();
+        }
     }
 
     void OnDestroy()

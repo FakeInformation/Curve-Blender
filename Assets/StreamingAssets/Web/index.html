@@ -53,6 +53,44 @@
       height: 22px;
       pointer-events: none;
     }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .status-dot.connected {
+      background-color: #20c997;
+      box-shadow: 0 0 6px rgba(32, 201, 151, .5);
+    }
+
+    .status-dot.disconnected {
+      background-color: #dc3545;
+    }
+
+    .status-dot.connecting {
+      background-color: #ffc107;
+    }
+
+    .status-dot.connected {
+      animation: statusPulse 2s infinite;
+    }
+
+    @keyframes statusPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(32, 201, 151, .5);
+      }
+
+      50% {
+        box-shadow: 0 0 0 5px rgba(32, 201, 151, 0);
+      }
+    }
   </style>
 </head>
 
@@ -93,7 +131,6 @@
         <h5>Cover Playlist</h5>
         <div id="coverPlaylist"></div>
         <p id="coverTotal" class="small text-secondary mt-2"></p>
-        <button id="coverSave" class="btn btn-success">Save Cover Settings</button>
         <p id="coverMessage" class="small mt-2" role="status"></p>
       </div>
 
@@ -241,8 +278,21 @@
     const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
     const X = (x) => 180 + x * 640, Y = (y) => 480 - y * 360;
 
-    function status(s) {
-      $("status").textContent = s;
+    function status(message) {
+      const el = $("status");
+
+      let state = "connecting";
+
+      if (message === "Unity Connected") {
+        state = "connected";
+      } else if (/disconnect|offline|error|failed/i.test(message)) {
+        state = "disconnected";
+      }
+
+      const dot = document.createElement("span");
+      dot.className = `status-dot ${state}`;
+
+      el.replaceChildren(dot, document.createTextNode(message));
     }
 
     async function api(path, data) {
@@ -878,10 +928,20 @@
     function renderCover() {
       $("coverLibrary").replaceChildren(); $("coverPlaylist").replaceChildren();
       for (const name of coverFiles) {
-        const col = document.createElement("div"); col.className = "col";
-        const card = document.createElement("div"); card.className = "card card-body p-2";
-        const img = document.createElement("img"); img.src = coverUrl(name); img.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
-        const label = document.createElement("div"); label.className = "small text-break"; label.textContent = name;
+        const col = document.createElement("div");
+        col.className = "col";
+
+        const card = document.createElement("div");
+        card.className = "card card-body p-2";
+
+        const img = document.createElement("img");
+        img.src = coverUrl(name);
+        img.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
+
+        const label = document.createElement("div");
+        label.className = "small text-break";
+        label.textContent = name;
+
         const add = document.createElement("button");
 
         add.className = "btn btn-success btn-sm gallery-btn flex-grow-1";
@@ -900,10 +960,16 @@
         `;
 
         add.onclick = () => {
-          coverItems.push({ name, seconds: 10 });
+          coverItems.push({
+            name,
+            seconds: 10
+          });
+
           renderCover();
+
+          scheduleCoverSave();
         };
-        
+
         const del = document.createElement("button");
 
         del.className = "btn btn-outline-danger btn-sm gallery-btn";
@@ -940,6 +1006,8 @@
 
             await loadCoverFiles();
 
+            scheduleCoverSave();
+
           } catch (e) {
             $("coverMessage").textContent = e.message;
           }
@@ -956,20 +1024,106 @@
 
         $("coverLibrary").append(col);
       }
+
       coverItems.forEach((item, i) => {
-        const row = document.createElement("div"); row.className = "d-flex align-items-center gap-2 border rounded p-2 mb-2 flex-wrap";
-        const img = document.createElement("img"); img.src = coverUrl(item.name); img.style.cssText = "width:80px;height:45px;object-fit:contain;background:black";
-        const label = document.createElement("span"); label.className = "flex-grow-1 text-break"; label.textContent = (i + 1) + ". " + item.name;
-        const seconds = document.createElement("input"); seconds.type = "number"; seconds.min = 1; seconds.max = 86400; seconds.step = 1; seconds.value = item.seconds; seconds.className = "form-control"; seconds.style.width = "85px"; seconds.setAttribute("aria-label", "Duration in seconds"); seconds.oninput = () => { item.seconds = Number(seconds.value); coverTotal(); };
+        const row = document.createElement("div");
+        row.className = "d-flex align-items-center gap-2 border rounded p-2 mb-2 flex-wrap";
+
+        const img = document.createElement("img");
+        img.src = coverUrl(item.name);
+        img.style.cssText = "width:80px;height:45px;object-fit:contain;background:black";
+
+        const label = document.createElement("span");
+        label.className = "flex-grow-1 text-break";
+        label.textContent = (i + 1) + ". " + item.name;
+
+        const seconds = document.createElement("input");
+        seconds.type = "number"; seconds.min = 1;
+        seconds.max = 86400;
+        seconds.step = 1;
+        seconds.value = item.seconds;
+        seconds.className = "form-control";
+        seconds.style.width = "85px";
+        seconds.setAttribute("aria-label", "Duration in seconds");
+        seconds.oninput = () => {
+          item.seconds = Number(seconds.value);
+          coverTotal();
+
+          scheduleCoverSave();
+        };
         row.append(img, label, seconds, document.createTextNode("sec"));
-        for (const [title, fn, disabled] of [["↑", () => { [coverItems[i - 1], coverItems[i]] = [coverItems[i], coverItems[i - 1]]; }, i === 0], ["↓", () => { [coverItems[i + 1], coverItems[i]] = [coverItems[i], coverItems[i + 1]]; }, i === coverItems.length - 1], ["Remove", () => coverItems.splice(i, 1), false]]) { const b = document.createElement("button"); b.className = "btn btn-outline-light btn-sm"; b.textContent = title; b.disabled = disabled; b.onclick = () => { fn(); renderCover(); }; row.append(b); }
+        for (const [title, fn, disabled] of [["↑", () => { [coverItems[i - 1], coverItems[i]] = [coverItems[i], coverItems[i - 1]]; }, i === 0], ["↓", () => { [coverItems[i + 1], coverItems[i]] = [coverItems[i], coverItems[i + 1]]; }, i === coverItems.length - 1], ["Remove", () => coverItems.splice(i, 1), false]]) {
+          const b = document.createElement("button");
+          b.className = "btn btn-outline-light btn-sm";
+          b.textContent = title; b.disabled = disabled;
+          b.onclick = () => {
+
+            fn();
+
+            renderCover();
+
+            scheduleCoverSave();
+          }; row.append(b);
+        }
         $("coverPlaylist").append(row);
       }); coverTotal();
     }
 
+    function updateCoverSettings() {
+
+      const enabled = $("coverEnabled");
+      const loop = $("coverLoop");
+      const returnCover = $("coverReturn");
+
+      if (!enabled.checked) {
+
+        loop.checked = false;
+        returnCover.checked = false;
+
+        loop.disabled = true;
+        returnCover.disabled = true;
+
+        return;
+      }
+
+      if (loop.checked) {
+        returnCover.checked = false;
+      }
+
+      loop.disabled = returnCover.checked;
+      returnCover.disabled = loop.checked;
+    }
+
+    [
+      "coverEnabled",
+      "coverLoop",
+      "coverReturn"
+    ].forEach(id => {
+
+      $(id).addEventListener("change", () => {
+
+        updateCoverSettings();
+
+        scheduleCoverSave();
+      });
+
+    });
+
     async function waitCover(get, check) { for (let i = 0; i < 40; i++) { const s = await get(); if (check(s)) return s; await new Promise(r => setTimeout(r, 100)); } throw Error("Unity did not confirm the change"); }
     async function loadCoverFiles() { coverFiles = (await api("/api/cover/list")).files; renderCover(); }
-    async function loadCover() { try { if (!coverLoaded) { const s = await api("/api/cover/config"); $("coverEnabled").checked = s.enabled; $("coverLoop").checked = s.loop; $("coverReturn").checked = s.returnToCover; coverItems = s.items || []; coverLoaded = true; } await loadCoverFiles(); } catch (e) { $("coverMessage").textContent = e.message; } }
+
+    async function loadCover() {
+      try {
+        if (!coverLoaded) {
+          const s = await api("/api/cover/config");
+          $("coverEnabled").checked = s.enabled;
+          $("coverLoop").checked = s.loop;
+          $("coverReturn").checked = s.returnToCover;
+          updateCoverSettings();
+          coverItems = s.items || []; coverLoaded = true;
+        } await loadCoverFiles();
+      } catch (e) { $("coverMessage").textContent = e.message; }
+    }
 
     $("coverUpload").onclick = async () => {
       const files = [...$("coverFile").files];
@@ -981,7 +1135,88 @@
         } $("coverFile").value = ""; $("coverMessage").textContent = "Upload complete";
       } catch (e) { $("coverMessage").textContent = e.message; } finally { $("coverUpload").disabled = false; await loadCoverFiles(); }
     };
-    $("coverSave").onclick = async () => { if (!coverLoaded) return; const s = { enabled: $("coverEnabled").checked, loop: $("coverLoop").checked, returnToCover: $("coverReturn").checked, items: coverItems.map(x => ({ name: x.name, seconds: Number(x.seconds) })) }; if (s.items.length > 200 || s.items.some(x => !Number.isFinite(x.seconds) || x.seconds < 1 || x.seconds > 86400)) { $("coverMessage").textContent = "Use 1–86400 seconds and at most 200 playlist entries"; return; } $("coverSave").disabled = true; try { await api("/api/cover/config", s); await waitCover(() => api("/api/cover/config"), x => x.enabled === s.enabled && x.loop === s.loop && x.returnToCover === s.returnToCover && JSON.stringify(x.items) === JSON.stringify(s.items)); $("coverMessage").textContent = "Settings saved"; } catch (e) { $("coverMessage").textContent = e.message; } finally { $("coverSave").disabled = false; } };
+
+    let coverSaveTimer = null;
+    let coverSaving = false;
+    let coverSavePending = false;
+
+    function scheduleCoverSave() {
+
+      if (!coverLoaded) return;
+
+      coverSavePending = true;
+
+      clearTimeout(coverSaveTimer);
+
+      $("coverMessage").textContent = "Saving...";
+
+      coverSaveTimer = setTimeout(saveCoverSettings, 500);
+    }
+
+    async function saveCoverSettings() {
+
+      if (!coverLoaded || coverSaving || !coverSavePending)
+        return;
+
+      coverSaving = true;
+      coverSavePending = false;
+
+      updateCoverSettings();
+
+      const s = {
+        enabled: $("coverEnabled").checked,
+        loop: $("coverLoop").checked,
+        returnToCover: $("coverReturn").checked,
+
+        items: coverItems.map(x => ({
+          name: x.name,
+          seconds: Number(x.seconds)
+        }))
+      };
+
+      try {
+
+        if (
+          s.items.length > 200 ||
+          s.items.some(x =>
+            !Number.isFinite(x.seconds) ||
+            x.seconds < 1 ||
+            x.seconds > 86400
+          )
+        ) {
+          throw new Error(
+            "Use 1–86400 seconds and at most 200 images"
+          );
+        }
+
+        await api("/api/cover/config", s);
+
+        await waitCover(
+          () => api("/api/cover/config"),
+          x =>
+            x.enabled === s.enabled &&
+            x.loop === s.loop &&
+            x.returnToCover === s.returnToCover &&
+            JSON.stringify(x.items) === JSON.stringify(s.items)
+        );
+
+        $("coverMessage").textContent =
+          coverSavePending ? "Saving..." : "All changes saved";
+
+      } catch (e) {
+
+        $("coverMessage").textContent =
+          "Save failed: " + e.message;
+
+      } finally {
+
+        coverSaving = false;
+
+        if (coverSavePending) {
+          scheduleCoverSave();
+        }
+      }
+    }
 
     function switchTab(tab) {
 

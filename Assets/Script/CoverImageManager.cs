@@ -18,12 +18,21 @@ public class CoverImageManager : MonoBehaviour
     int index;
     float next;
     bool initialized, returnAllowed = true;
-    public static bool ValidName(string name) {
+    public event Action OnCoverFinished;
+    private bool coverFinished = false;
+    public bool HasCover =>
+    config.enabled &&
+    config.items != null &&
+    config.items.Length > 0;
+
+    public static bool ValidName(string name)
+    {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 180 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains("/") || name.Contains("\\") || name.Contains(":")) return false;
         string ext = Path.GetExtension(name).ToLowerInvariant();
         return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
     }
-    public void Init(VideoPlayer player) {
+    public void Init(VideoPlayer player)
+    {
         if (targetTexture == null && player != null) targetTexture = player.targetTexture;
         Folder = Path.Combine(Application.streamingAssetsPath, "cover");
         Directory.CreateDirectory(Folder);
@@ -31,64 +40,115 @@ public class CoverImageManager : MonoBehaviour
         try { if (File.Exists(configPath)) config = Parse(File.ReadAllText(configPath)); } catch (Exception e) { Debug.LogWarning(e.Message); }
         initialized = true; Publish(); Idle(true);
     }
-    Settings Parse(string json) {
+    Settings Parse(string json)
+    {
         var s = JsonUtility.FromJson<Settings>(json);
         if (s == null || s.items == null || s.items.Length > 200) throw new IOException("Invalid cover settings");
-        foreach (var item in s.items) {
+        foreach (var item in s.items)
+        {
             if (item == null || !ValidName(item.name) || float.IsNaN(item.seconds) || float.IsInfinity(item.seconds)) throw new IOException("Invalid cover item");
             item.seconds = Mathf.Clamp(item.seconds, 1, 86400);
         }
         return s;
     }
-    public void Save(string json) {
+    public void Save(string json)
+    {
         var s = Parse(json);
         File.WriteAllText(configPath, JsonUtility.ToJson(s, true)); config = s; Publish();
         if (mode != "Video") Idle(returnAllowed);
     }
-    public void Delete(string name) {
+    public void Delete(string name)
+    {
         if (!ValidName(name)) throw new IOException("Invalid image name");
-        File.Delete(Path.Combine(Folder,name));
+        File.Delete(Path.Combine(Folder, name));
         config.items = Array.FindAll(config.items, x => x.name != name);
         Save(JsonUtility.ToJson(config));
     }
     void Publish() { ConfigJson = JsonUtility.ToJson(config); StatusJson = JsonUtility.ToJson(new State { mode = mode, name = shown }); }
     public void BeginVideo() { mode = "Video"; shown = ""; ReleaseImage(); Publish(); }
     public void EndVideo() { Idle(config.returnToCover); }
-    public void Idle(bool allow) {
-        returnAllowed = allow; index = 0; ReleaseImage(); shown = "";
-        mode = allow && config.enabled && config.items.Length > 0 ? "Cover" : "Black";
-        if (mode == "Cover") ShowNext(); else { Clear(); Publish(); }
+    public void Idle(bool allow)
+    {
+        coverFinished = false;
+
+        returnAllowed = allow;
+        index = 0;
+
+        ReleaseImage();
+
+        shown = "";
+
+        mode = allow && config.enabled &&
+            config.items.Length > 0
+            ? "Cover"
+            : "Black";
+
+        if (mode == "Cover")
+        {
+            ShowNext();
+        }
+        else
+        {
+            Clear();
+            Publish();
+        }
     }
     void ReleaseImage() { if (image != null) Destroy(image); image = null; }
-    void Clear() { if (targetTexture == null) return; var old = RenderTexture.active; try { RenderTexture.active = targetTexture; GL.Clear(true,true,Color.black); } finally { RenderTexture.active = old; } }
-    void ShowNext() {
+    void Clear() { if (targetTexture == null) return; var old = RenderTexture.active; try { RenderTexture.active = targetTexture; GL.Clear(true, true, Color.black); } finally { RenderTexture.active = old; } }
+    void ShowNext()
+    {
         ReleaseImage(); shown = "";
-        while (index < config.items.Length) {
+        while (index < config.items.Length)
+        {
             var item = config.items[index++];
-            try {
-                var path = Path.Combine(Folder,item.name);
+            try
+            {
+                var path = Path.Combine(Folder, item.name);
                 if (!File.Exists(path)) continue;
-                image = new Texture2D(2,2,TextureFormat.RGBA32,false);
+                image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 if (!image.LoadImage(File.ReadAllBytes(path))) { ReleaseImage(); continue; }
                 shown = item.name; next = Time.unscaledTime + item.seconds; Publish(); return;
-            } catch (Exception e) { ReleaseImage(); Debug.LogWarning(e.Message); }
+            }
+            catch (Exception e) { ReleaseImage(); Debug.LogWarning(e.Message); }
         }
         mode = "Black"; Clear(); Publish();
     }
-    void LateUpdate() {
+    void LateUpdate()
+    {
         if (!initialized || mode == "Video") return;
-        if (mode == "Cover" && Time.unscaledTime >= next) {
-            if (index < config.items.Length) ShowNext();
-            else if (config.loop) { index = 0; ShowNext(); }
+        if (mode == "Cover" && Time.unscaledTime >= next)
+        {
+            if (index < config.items.Length)
+            {
+                ShowNext();
+            }
+            else if (config.loop)
+            {
+                index = 0;
+                coverFinished = false;
+
+                ShowNext();
+            }
+            else if (!coverFinished)
+            {
+                coverFinished = true;
+
+                OnCoverFinished?.Invoke();
+
+                if (mode == "Video")
+                    return;
+            }
         }
-        if (mode == "Cover" && image != null && targetTexture != null) {
+        if (mode == "Cover" && image != null && targetTexture != null)
+        {
             float ratio = (float)targetTexture.width / targetTexture.height / ((float)image.width / image.height);
-            Vector2 scale = ratio > 1 ? new Vector2(ratio,1) : new Vector2(1,1/ratio);
+            Vector2 scale = ratio > 1 ? new Vector2(ratio, 1) : new Vector2(1, 1 / ratio);
             // Draw contained image into the shared output with black letterboxing.
             Clear();
             var old = RenderTexture.active;
-            try { RenderTexture.active = targetTexture; GL.PushMatrix(); try { GL.LoadPixelMatrix(0,targetTexture.width,targetTexture.height,0); float w=targetTexture.width/scale.x,h=targetTexture.height/scale.y; Graphics.DrawTexture(new Rect((targetTexture.width-w)/2,(targetTexture.height-h)/2,w,h),image); } finally { GL.PopMatrix(); } } finally { RenderTexture.active=old; }
-        } else if (mode == "Black") Clear();
+            try { RenderTexture.active = targetTexture; GL.PushMatrix(); try { GL.LoadPixelMatrix(0, targetTexture.width, targetTexture.height, 0); float w = targetTexture.width / scale.x, h = targetTexture.height / scale.y; Graphics.DrawTexture(new Rect((targetTexture.width - w) / 2, (targetTexture.height - h) / 2, w, h), image); } finally { GL.PopMatrix(); } } finally { RenderTexture.active = old; }
+        }
+        else if (mode == "Black") Clear();
     }
     void OnDestroy() { ReleaseImage(); }
 }

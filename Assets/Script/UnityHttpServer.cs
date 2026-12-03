@@ -97,6 +97,7 @@ public class UnityHttpServer : MonoBehaviour
             coverImageManager = gameObject.AddComponent<CoverImageManager>();
 
         coverImageManager.Init(videoPlayer);
+        coverImageManager.OnCoverFinished += PlayAutoVideo;
 
         coverFolder = coverImageManager.Folder;
 
@@ -143,7 +144,14 @@ public class UnityHttpServer : MonoBehaviour
             {
                 autoFile = File.ReadAllText(configPath);
 
-                if (ValidVideo(autoFile) && File.Exists(Path.Combine(videoPath, autoFile))) SelectVideo(autoFile, true);
+                if (ValidVideo(autoFile) &&
+                    File.Exists(Path.Combine(videoPath, autoFile)))
+                {
+                    if (!coverImageManager.HasCover)
+                    {
+                        PlayAutoVideo();
+                    }
+                }
             }
         }
 
@@ -586,6 +594,55 @@ public class UnityHttpServer : MonoBehaviour
         SendResponse(c, "Not found", "text/plain", 404);
     }
 
+    private void PlayAutoVideo()
+    {
+        if (videoPlayer == null)
+            return;
+
+        string file = autoFile;
+
+        // ตรวจสอบไฟล์ Auto Play
+        if (string.IsNullOrWhiteSpace(file) ||
+            !ValidVideo(file) ||
+            !File.Exists(Path.Combine(videoPath, file)))
+        {
+            file = "";
+
+            string[] files = Directory.GetFiles(videoPath);
+
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+            foreach (string path in files)
+            {
+                string name = Path.GetFileName(path);
+
+                if (ValidVideo(name))
+                {
+                    file = name;
+                    break;
+                }
+            }
+        }
+
+        if (string.IsNullOrEmpty(file))
+        {
+            Debug.LogWarning("[Cover] No video available");
+            return;
+        }
+
+        try
+        {
+            Debug.Log("[Cover] Auto playing: " + file);
+
+            SelectVideo(file, true);
+        }
+        catch (Exception e)
+        {
+            videoError = e.Message;
+
+            Debug.LogError("[Cover] " + e.Message);
+        }
+    }
     private void SelectVideo(string name, bool play)
     {
         if (!ValidVideo(name) ||

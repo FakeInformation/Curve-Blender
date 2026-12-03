@@ -258,8 +258,8 @@
         </div>
       </section>
     </section>
-
   </main>
+
   <script src="/js/bootstrap.bundle.min.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
@@ -1109,7 +1109,14 @@
 
     });
 
-    async function waitCover(get, check) { for (let i = 0; i < 40; i++) { const s = await get(); if (check(s)) return s; await new Promise(r => setTimeout(r, 100)); } throw Error("Unity did not confirm the change"); }
+    async function waitCover(get, check) {
+      for (let i = 0; i < 40; i++) {
+        const s = await get();
+        if (check(s)) return s;
+        await new Promise(r => setTimeout(r, 100));
+      } throw Error("Unity did not confirm the change");
+    }
+
     async function loadCoverFiles() { coverFiles = (await api("/api/cover/list")).files; renderCover(); }
 
     async function loadCover() {
@@ -1154,7 +1161,6 @@
     }
 
     async function saveCoverSettings() {
-
       if (!coverLoaded || coverSaving || !coverSavePending)
         return;
 
@@ -1175,7 +1181,6 @@
       };
 
       try {
-
         if (
           s.items.length > 200 ||
           s.items.some(x =>
@@ -1219,7 +1224,6 @@
     }
 
     function switchTab(tab) {
-
       for (const id of ["cover", "video", "warp"]) {
 
         const active = id === tab;
@@ -1272,7 +1276,7 @@
       for (const card of $("mediaList").querySelectorAll(".card")) {
         const active = card.dataset.name === s?.name;
         const auto = card.dataset.name === s?.autoFile;
-        card.classList.toggle("border-primary", active);
+        card.classList.toggle("border-danger", active);
         const button = card.querySelector(".auto-video");
         button.title = auto ? "Disable Auto Play" : "Set Auto Play";
         button.setAttribute("aria-label", button.title);
@@ -1289,7 +1293,8 @@
       root.replaceChildren();
       $("videoCount").textContent = files.length + " videos";
       for (const name of files) {
-        const col = document.createElement("div"); col.className = "col";
+        const col = document.createElement("div");
+        col.className = "col";
         col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex gap-2"><button class="btn btn-success btn-sm flex-grow-1 gallery-btn play-video" type="button" title="Play on Unity" aria-label="Play on Unity"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button class="btn btn-outline-info btn-sm gallery-btn auto-video" type="button" title="Set Auto Play" aria-label="Set Auto Play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0"/></svg></button><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
         const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
         card.dataset.name = name; col.querySelector(".video-name").textContent = name;
@@ -1308,7 +1313,12 @@
           setTimeout(() => { refreshVideos(); playback(); }, 800);
           setTimeout(() => { if (v.isConnected && !v.getAttribute("src")) v.src = "/api/video/stream?name=" + encodeURIComponent(name); }, 1800);
         };
-        col.querySelector(".play-video").onclick = async () => { v.pause(); try { await api("/api/video/control", { action: "select", name }); await api("/api/video/control", { action: "play" }); } catch (e) { $("mediaMessage").textContent = e.message; } };
+        col.querySelector(".play-video").onclick = async () => {
+          v.pause(); try {
+            await api("/api/video/control", { action: "select", name });
+            await api("/api/video/control", { action: "play" });
+          } catch (e) { $("mediaMessage").textContent = e.message; }
+        };
         root.append(col);
       }
 

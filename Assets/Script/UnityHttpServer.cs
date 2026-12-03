@@ -23,6 +23,12 @@ public class UnityHttpServer : MonoBehaviour
 
     public VideoPlayer videoPlayer;
     public int maxUploadMB = 2048;
+
+    public CoverImageManager coverImageManager;
+    private readonly ConcurrentQueue<Action> coverJobs = new ConcurrentQueue<Action>();
+    private string coverFolder;
+    private volatile string coverError = "";
+
     private string videoPath, configPath;
     private long uploadLimit;
     private volatile string videoState = "{}";
@@ -83,19 +89,64 @@ public class UnityHttpServer : MonoBehaviour
         configPath = Path.Combine(Application.persistentDataPath, "video-autoplay.txt");
         uploadLimit = Math.Max(1, maxUploadMB) * 1024L * 1024L;
         Directory.CreateDirectory(videoPath);
+
+        if (coverImageManager == null)
+            coverImageManager = GetComponent<CoverImageManager>();
+
+        if (coverImageManager == null)
+            coverImageManager = gameObject.AddComponent<CoverImageManager>();
+
+        coverImageManager.Init(videoPlayer);
+
+        coverFolder = coverImageManager.Folder;
+
         if (videoPlayer != null)
         {
             videoPlayer.playOnAwake = false;
             videoPlayer.Stop();
             videoPlayer.source = VideoSource.Url;
-            videoPlayer.errorReceived += (vp, error) => { videoError = error; playWhenReady = false; };
-            videoPlayer.prepareCompleted += vp => { ApplyAudio(); if (playWhenReady) vp.Play(); };
+            videoPlayer.errorReceived += (vp, error) =>
+            {
+                videoError = error;
+                playWhenReady = false;
+
+                vp.Stop();
+
+                coverImageManager.EndVideo();
+            };
+
+            videoPlayer.prepareCompleted += vp =>
+            {
+                ApplyAudio();
+
+                if (playWhenReady)
+                {
+                    coverImageManager.BeginVideo();
+
+                    vp.Play();
+                }
+            };
+
+            videoPlayer.loopPointReached += vp =>
+            {
+                if (!vp.isLooping)
+                {
+                    playWhenReady = false;
+
+                    vp.Stop();
+
+                    coverImageManager.EndVideo();
+                }
+            };
+
             if (File.Exists(configPath))
             {
                 autoFile = File.ReadAllText(configPath);
+
                 if (ValidVideo(autoFile) && File.Exists(Path.Combine(videoPath, autoFile))) SelectVideo(autoFile, true);
             }
         }
+
         PublishVideo();
         UpdateWarpState();
         StartServer();
@@ -166,40 +217,46 @@ public class UnityHttpServer : MonoBehaviour
         }
     }
 
-    private void HandleRequest(
-        HttpListenerContext context)
+    private void HandleRequest(HttpListenerContext context)
     {
         string path = context.Request.Url.AbsolutePath;
         string method = context.Request.HttpMethod;
 
-        // Add this branch in HandleRequest, before the existing GET / branch.
+        if (path.StartsWith("/api/cover/", StringComparison.Ordinal)) { HandleCover(context, path, method); return; }
+
         if (method == "GET" && (path.StartsWith("/css/", StringComparison.Ordinal) || path.StartsWith("/js/", StringComparison.Ordinal)))
         {
             string folder = path.StartsWith("/css/", StringComparison.Ordinal) ? "css" : "js";
             string name = path.Substring(folder.Length + 2);
             string ext = folder == "css" ? ".css" : ".js";
+
             if (string.IsNullOrEmpty(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains("/") || name.Contains("\\") || !name.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
             {
                 SendResponse(context, "Not found", "text/plain", 404);
                 return;
             }
+
             string file = Path.Combine(Path.GetDirectoryName(htmlPath), folder, name);
+
             if (!File.Exists(file))
             {
                 SendResponse(context, "Not found", "text/plain", 404);
                 return;
             }
+
             SendResponse(context, File.ReadAllText(file), folder == "css" ? "text/css" : "application/javascript");
+
             return;
         }
 
         if ((method == "GET" || method == "HEAD") && path == "/api/video/stream")
         {
-            // Separate worker so video delivery does not block control requests.
             ThreadPool.QueueUserWorkItem(_ => { try { StreamVideo(context); } catch { try { context.Response.Abort(); } catch { } } });
             return;
         }
+
         if (path.StartsWith("/api/video/", StringComparison.Ordinal)) { HandleVideo(context, path, method); return; }
+
         if (method == "GET" && path == "/")
         {
             if (!File.Exists(htmlPath))
@@ -219,8 +276,7 @@ public class UnityHttpServer : MonoBehaviour
                 "text/html"
             );
         }
-        else if (method == "GET" &&
-                 path == "/api/status")
+        else if (method == "GET" && path == "/api/status")
         {
             SendResponse(
                 context,
@@ -228,8 +284,7 @@ public class UnityHttpServer : MonoBehaviour
                 "application/json"
             );
         }
-        else if (method == "GET" &&
-                 path == "/api/warp")
+        else if (method == "GET" && path == "/api/warp")
         {
             SendResponse(
                 context,
@@ -237,8 +292,7 @@ public class UnityHttpServer : MonoBehaviour
                 "application/json"
             );
         }
-        else if (method == "POST" &&
-                 path == "/api/warp/update")
+        else if (method == "POST" && path == "/api/warp/update")
         {
             long length = context.Request.ContentLength64;
 
@@ -282,8 +336,8 @@ public class UnityHttpServer : MonoBehaviour
                 202
             );
         }
-        else if (method == "POST" &&
-                 path == "/api/warp/reset")
+
+        else if (method == "POST" && path == "/api/warp/reset")
         {
             if (!(context.Request.ContentType ?? "")
                 .StartsWith(
@@ -310,6 +364,7 @@ public class UnityHttpServer : MonoBehaviour
                 202
             );
         }
+
         else
         {
             SendResponse(
@@ -323,16 +378,22 @@ public class UnityHttpServer : MonoBehaviour
 
     void Update()
     {
+        for (int i = 0; i < 16 && coverJobs.TryDequeue(out Action action); i++)
+        {
+            try { action(); coverError = ""; }
+            catch (Exception e) { coverError = e.Message; }
+        }
+
         for (int i = 0; i < 32 && videoJobs.TryDequeue(out VideoJob job); i++)
         {
-            try { ExecuteVideo(job); } catch (Exception e) { videoError = e.Message; }
+            try { ExecuteVideo(job); }
+            catch (Exception e) { videoError = e.Message; }
         }
         PublishVideo();
         bool changed = false;
         int processed = 0;
 
-        while (processed < 256 &&
-               commands.TryDequeue(out string json))
+        while (processed < 256 && commands.TryDequeue(out string json))
         {
             processed++;
 
@@ -398,7 +459,6 @@ public class UnityHttpServer : MonoBehaviour
             UpdateWarpState();
     }
 
-
     private void StreamVideo(HttpListenerContext c)
     {
         string name = c.Request.QueryString["name"];
@@ -438,6 +498,7 @@ public class UnityHttpServer : MonoBehaviour
         string ext = Path.GetExtension(name).ToLowerInvariant();
         return ext == ".mp4" || ext == ".mov" || ext == ".webm" || ext == ".m4v";
     }
+
     private void HandleVideo(HttpListenerContext c, string path, string method)
     {
         if (method == "GET" && path == "/api/video/status") { SendResponse(c, videoState, "application/json"); return; }
@@ -482,11 +543,72 @@ public class UnityHttpServer : MonoBehaviour
         }
         SendResponse(c, "Not found", "text/plain", 404);
     }
+
+    private void HandleCover(HttpListenerContext c, string path, string method)
+    {
+        string name = c.Request.QueryString["name"];
+        if (method == "GET" && path == "/api/cover/config") { SendResponse(c, coverImageManager.ConfigJson, "application/json"); return; }
+        if (method == "GET" && path == "/api/cover/status") { SendResponse(c, coverImageManager.StatusJson, "application/json"); return; }
+        if (method == "GET" && path == "/api/cover/error") { SendResponse(c, coverError, "text/plain"); return; }
+        if (method == "GET" && path == "/api/cover/list")
+        {
+            var names = new System.Collections.Generic.List<string>();
+            foreach (string f in Directory.GetFiles(coverFolder)) if (CoverImageManager.ValidName(Path.GetFileName(f))) names.Add(Path.GetFileName(f));
+            names.Sort(); SendResponse(c, JsonUtility.ToJson(new VideoList { files = names.ToArray() }), "application/json"); return;
+        }
+        if (method == "GET" && path == "/api/cover/image" && CoverImageManager.ValidName(name))
+        {
+            string file = Path.Combine(coverFolder, name);
+            if (!File.Exists(file)) { SendResponse(c, "Not found", "text/plain", 404); return; }
+            byte[] bytes = File.ReadAllBytes(file); c.Response.ContentType = Path.GetExtension(name).ToLowerInvariant() == ".png" ? "image/png" : "image/jpeg";
+            c.Response.Headers["Cache-Control"] = "no-store"; c.Response.ContentLength64 = bytes.Length; try { c.Response.OutputStream.Write(bytes, 0, bytes.Length); } finally { c.Response.Close(); }
+            return;
+        }
+        if (method == "POST" && path == "/api/cover/upload" && CoverImageManager.ValidName(name))
+        {
+            long size = c.Request.ContentLength64;
+            if (size <= 0 || size > 20 * 1024 * 1024 || c.Request.ContentType != "application/octet-stream") { SendResponse(c, "Invalid upload (max 20 MB)", "text/plain", 400); return; }
+            string file = Path.Combine(coverFolder, name), temp = Path.Combine(coverFolder, Guid.NewGuid().ToString("N") + ".part");
+            if (File.Exists(file)) { SendResponse(c, "File already exists", "text/plain", 409); return; }
+            try { using (var f = File.Create(temp)) { c.Request.InputStream.CopyTo(f); if (f.Length != size) throw new IOException("Incomplete upload"); } File.Move(temp, file); SendResponse(c, "Uploaded", "text/plain", 201); } finally { if (File.Exists(temp)) File.Delete(temp); }
+            return;
+        }
+        if (method == "POST" && path == "/api/cover/config")
+        {
+            if (c.Request.ContentLength64 <= 0 || c.Request.ContentLength64 > 131072 || !(c.Request.ContentType ?? "").StartsWith("application/json")) { SendResponse(c, "Invalid request", "text/plain", 400); return; }
+            string json; using (var reader = new StreamReader(c.Request.InputStream, c.Request.ContentEncoding)) json = reader.ReadToEnd();
+            coverJobs.Enqueue(() => coverImageManager.Save(json)); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
+        }
+        if (method == "POST" && path == "/api/cover/delete" && CoverImageManager.ValidName(name))
+        {
+            coverJobs.Enqueue(() => coverImageManager.Delete(name)); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
+        }
+        SendResponse(c, "Not found", "text/plain", 404);
+    }
+
     private void SelectVideo(string name, bool play)
     {
-        if (!ValidVideo(name) || !File.Exists(Path.Combine(videoPath, name))) throw new IOException("Video not found");
-        videoPlayer.Stop(); current = name; playWhenReady = play;
-        videoPlayer.url = new Uri(Path.Combine(videoPath, name)).AbsoluteUri;
+        if (!ValidVideo(name) ||
+            !File.Exists(Path.Combine(videoPath, name)))
+        {
+            throw new IOException("Video not found");
+        }
+
+        videoPlayer.Stop();
+
+        current = name;
+        playWhenReady = play;
+
+        // เพิ่มใหม่
+        if (play)
+            coverImageManager.BeginVideo();
+        else
+            coverImageManager.Idle(true);
+
+        videoPlayer.url = new Uri(
+            Path.Combine(videoPath, name)
+        ).AbsoluteUri;
+
         videoPlayer.Prepare();
     }
     private void ApplyAudio()
@@ -507,9 +629,29 @@ public class UnityHttpServer : MonoBehaviour
         switch (j.action)
         {
             case "select": SelectVideo(j.name, false); break;
-            case "play": if (current == "") throw new IOException("Select video first"); playWhenReady = true; if (videoPlayer.isPrepared) videoPlayer.Play(); else videoPlayer.Prepare(); break;
+            case "play":
+                if (current == "") throw new IOException("Select video first");
+
+                coverImageManager.BeginVideo();
+
+                playWhenReady = true;
+
+                if (videoPlayer.isPrepared)
+                    videoPlayer.Play();
+                else
+                    videoPlayer.Prepare();
+
+                break;
             case "pause": playWhenReady = false; videoPlayer.Pause(); break;
-            case "stop": playWhenReady = false; videoPlayer.Stop(); break;
+            case "stop":
+
+                playWhenReady = false;
+
+                videoPlayer.Stop();
+
+                coverImageManager.EndVideo();
+
+                break;
             case "seek": if (videoPlayer.isPrepared && videoPlayer.canSetTime && !float.IsNaN(j.value) && !float.IsInfinity(j.value)) videoPlayer.time = Math.Max(0, Math.Min(videoPlayer.length, j.value)); break;
             case "loop": videoPlayer.isLooping = j.enabled; break;
             case "volume": if (!float.IsNaN(j.value) && !float.IsInfinity(j.value)) { volume = Mathf.Clamp01(j.value); ApplyAudio(); } break;

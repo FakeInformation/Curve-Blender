@@ -64,11 +64,40 @@
     </header>
 
     <nav class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Controller">
-      <button id="videoTab" class="nav-link active" role="tab" aria-controls="videoPanel" aria-selected="true">Video
-        Manager</button>
-      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false">Geometry
-        Warp</button>
+      <button id="coverTab" class="nav-link active" role="tab" aria-controls="coverPanel" aria-selected="true">
+        Cover Image
+      </button>
+      <button id="videoTab" class="nav-link active" role="tab" aria-controls="videoPanel" aria-selected="false">
+        Video Manager
+      </button>
+      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false">
+        Geometry Warp
+      </button>
     </nav>
+
+    <section id="coverPanel" class="card card-body" role="tabpanel" aria-labelledby="coverTab">
+      <h5>Cover Settings</h5>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverEnabled"><label
+          for="coverEnabled">Enable Cover Image</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverLoop"><label
+          for="coverLoop">Loop Cover Images</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverReturn"><label
+          for="coverReturn">Return to Cover Image after video ends</label></div>
+
+      <div class="border-top pt-3 mt-3">
+        <h5>Image Library</h5>
+        <div class="d-flex gap-2 mb-3"><input id="coverFile" type="file" accept=".jpg,.jpeg,.png" multiple
+            class="form-control"><button id="coverUpload" class="btn btn-primary">Upload</button></div>
+        <div id="coverLibrary" class="row row-cols-2 row-cols-md-3 g-2"></div>
+        <hr>
+        <h5>Cover Playlist</h5>
+        <div id="coverPlaylist"></div>
+        <p id="coverTotal" class="small text-secondary mt-2"></p>
+        <button id="coverSave" class="btn btn-success">Save Cover Settings</button>
+        <p id="coverMessage" class="small mt-2" role="status"></p>
+      </div>
+
+    </section>
 
     <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab">
       <h5>Select video</h5>
@@ -135,7 +164,7 @@
 
     </section>
 
-    <div id="warpPanel" role="tabpanel" aria-labelledby="warpTab" hidden>
+    <section id="warpPanel" class="card card-body" role="tabpanel" aria-labelledby="warpTab">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
           <label for="gridSize">Control Grid Size</label>
@@ -191,7 +220,7 @@
           <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
         </div>
       </section>
-    </div>
+    </section>
 
   </main>
   <script src="/js/bootstrap.bundle.min.js"></script>
@@ -466,20 +495,22 @@
       if (!$("preserveGrid").checked && !confirm("Reset geometry while changing grid size?")) {
         syncGridSize(); return;
       }
-      
+
       loading = true;
       $("gridSize").disabled = true;
       const requestId = Date.now().toString(36) + Math.random().toString(36).slice(2);
       try {
         status("Resizing grid…");
-        await api("/api/warp/update", {type:"warp.resize", columns, rows:newRows,
-          preserve:$("preserveGrid").checked, requestId});
+        await api("/api/warp/update", {
+          type: "warp.resize", columns, rows: newRows,
+          preserve: $("preserveGrid").checked, requestId
+        });
         let s;
         for (let attempt = 0; attempt < 100; attempt++) {
           s = await api("/api/warp");
           if (s.resizeId === requestId && s.columns === columns && s.rows === newRows &&
-              Array.isArray(s.points) && s.points.length === columns * newRows &&
-              s.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) break;
+            Array.isArray(s.points) && s.points.length === columns * newRows &&
+            s.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) break;
           s = null;
           await new Promise(resolve => setTimeout(resolve, 100));
         }
@@ -839,23 +870,166 @@
         : "";
     }
 
-    function switchTab(video) {
-      $("warpPanel").hidden = video;
-      $("videoPanel").hidden = !video;
-      for (const [id, active] of [["warpTab", !video], ["videoTab", video]]) {
-        $(id).classList.toggle("active", active);
-        $(id).setAttribute("aria-selected", String(active));
+    let coverItems = [], coverFiles = [], coverLoaded = false;
+    const coverUrl = name => "/api/cover/image?name=" + encodeURIComponent(name);
+
+    function coverTotal() { $("coverTotal").textContent = coverItems.length + " images / " + coverItems.reduce((a, x) => a + (Number(x.seconds) || 0), 0) + " seconds"; }
+
+    function renderCover() {
+      $("coverLibrary").replaceChildren(); $("coverPlaylist").replaceChildren();
+      for (const name of coverFiles) {
+        const col = document.createElement("div"); col.className = "col";
+        const card = document.createElement("div"); card.className = "card card-body p-2";
+        const img = document.createElement("img"); img.src = coverUrl(name); img.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
+        const label = document.createElement("div"); label.className = "small text-break"; label.textContent = name;
+        const add = document.createElement("button");
+
+        add.className = "btn btn-success btn-sm gallery-btn flex-grow-1";
+        add.title = "Add to playlist";
+        add.setAttribute("aria-label", "Add to playlist");
+
+        add.innerHTML = `
+          <svg viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        `;
+
+        add.onclick = () => {
+          coverItems.push({ name, seconds: 10 });
+          renderCover();
+        };
+        
+        const del = document.createElement("button");
+
+        del.className = "btn btn-outline-danger btn-sm gallery-btn";
+        del.title = "Delete file";
+        del.setAttribute("aria-label", "Delete file");
+
+        del.innerHTML = `
+          <svg viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+          </svg>
+        `;
+
+        del.onclick = async () => {
+          if (!confirm("Delete " + name + "?")) return;
+
+          try {
+            await api(
+              "/api/cover/delete?name=" + encodeURIComponent(name),
+              {}
+            );
+
+            coverItems = coverItems.filter(x => x.name !== name);
+
+            await waitCover(
+              () => api("/api/cover/list"),
+              x => !x.files.includes(name)
+            );
+
+            await loadCoverFiles();
+
+          } catch (e) {
+            $("coverMessage").textContent = e.message;
+          }
+        };
+        const actions = document.createElement("div");
+
+        actions.className = "d-flex gap-2 mt-2";
+
+        actions.append(add, del);
+
+        card.append(img, label, actions);
+
+        col.append(card);
+
+        $("coverLibrary").append(col);
       }
-      if (video) refreshVideos();
-      else {
-        for (const v of $("mediaList").querySelectorAll("video"))
+      coverItems.forEach((item, i) => {
+        const row = document.createElement("div"); row.className = "d-flex align-items-center gap-2 border rounded p-2 mb-2 flex-wrap";
+        const img = document.createElement("img"); img.src = coverUrl(item.name); img.style.cssText = "width:80px;height:45px;object-fit:contain;background:black";
+        const label = document.createElement("span"); label.className = "flex-grow-1 text-break"; label.textContent = (i + 1) + ". " + item.name;
+        const seconds = document.createElement("input"); seconds.type = "number"; seconds.min = 1; seconds.max = 86400; seconds.step = 1; seconds.value = item.seconds; seconds.className = "form-control"; seconds.style.width = "85px"; seconds.setAttribute("aria-label", "Duration in seconds"); seconds.oninput = () => { item.seconds = Number(seconds.value); coverTotal(); };
+        row.append(img, label, seconds, document.createTextNode("sec"));
+        for (const [title, fn, disabled] of [["↑", () => { [coverItems[i - 1], coverItems[i]] = [coverItems[i], coverItems[i - 1]]; }, i === 0], ["↓", () => { [coverItems[i + 1], coverItems[i]] = [coverItems[i], coverItems[i + 1]]; }, i === coverItems.length - 1], ["Remove", () => coverItems.splice(i, 1), false]]) { const b = document.createElement("button"); b.className = "btn btn-outline-light btn-sm"; b.textContent = title; b.disabled = disabled; b.onclick = () => { fn(); renderCover(); }; row.append(b); }
+        $("coverPlaylist").append(row);
+      }); coverTotal();
+    }
+
+    async function waitCover(get, check) { for (let i = 0; i < 40; i++) { const s = await get(); if (check(s)) return s; await new Promise(r => setTimeout(r, 100)); } throw Error("Unity did not confirm the change"); }
+    async function loadCoverFiles() { coverFiles = (await api("/api/cover/list")).files; renderCover(); }
+    async function loadCover() { try { if (!coverLoaded) { const s = await api("/api/cover/config"); $("coverEnabled").checked = s.enabled; $("coverLoop").checked = s.loop; $("coverReturn").checked = s.returnToCover; coverItems = s.items || []; coverLoaded = true; } await loadCoverFiles(); } catch (e) { $("coverMessage").textContent = e.message; } }
+
+    $("coverUpload").onclick = async () => {
+      const files = [...$("coverFile").files];
+      $("coverUpload").disabled = true;
+      try {
+        for (const f of files) {
+          const r = await fetch("/api/cover/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f });
+          if (!r.ok) throw Error(await r.text());
+        } $("coverFile").value = ""; $("coverMessage").textContent = "Upload complete";
+      } catch (e) { $("coverMessage").textContent = e.message; } finally { $("coverUpload").disabled = false; await loadCoverFiles(); }
+    };
+    $("coverSave").onclick = async () => { if (!coverLoaded) return; const s = { enabled: $("coverEnabled").checked, loop: $("coverLoop").checked, returnToCover: $("coverReturn").checked, items: coverItems.map(x => ({ name: x.name, seconds: Number(x.seconds) })) }; if (s.items.length > 200 || s.items.some(x => !Number.isFinite(x.seconds) || x.seconds < 1 || x.seconds > 86400)) { $("coverMessage").textContent = "Use 1–86400 seconds and at most 200 playlist entries"; return; } $("coverSave").disabled = true; try { await api("/api/cover/config", s); await waitCover(() => api("/api/cover/config"), x => x.enabled === s.enabled && x.loop === s.loop && x.returnToCover === s.returnToCover && JSON.stringify(x.items) === JSON.stringify(s.items)); $("coverMessage").textContent = "Settings saved"; } catch (e) { $("coverMessage").textContent = e.message; } finally { $("coverSave").disabled = false; } };
+
+    function switchTab(tab) {
+
+      for (const id of ["cover", "video", "warp"]) {
+
+        const active = id === tab;
+
+        $(id + "Panel").hidden = !active;
+
+        $(id + "Tab").classList.toggle(
+          "active",
+          active
+        );
+
+        $(id + "Tab").setAttribute(
+          "aria-selected",
+          String(active)
+        );
+      }
+
+      if (tab === "video") {
+
+        refreshVideos();
+        playback();
+
+      } else {
+
+        for (const v of $("mediaList")
+          .querySelectorAll("video")) {
+
           v.pause();
+        }
+
+        $("preview").pause();
+      }
+
+      if (tab === "warp")
         draw();
+
+      if (tab === "cover") {
+
+        loadCover();
       }
     }
 
-    $("warpTab").onclick = () => switchTab(false);
-    $("videoTab").onclick = () => switchTab(true);
+    $("coverTab").onclick = () => switchTab("cover");
+    $("warpTab").onclick = () => switchTab("warp");
+    $("videoTab").onclick = () => switchTab("video");
 
     let galleryFiles = [], galleryLoading = false;
 
@@ -1045,7 +1219,7 @@
       } finally { polling = false; }
     }
 
-    switchTab(true);
+    switchTab("cover");
     playback();
     setInterval(playback, 1000);
     setInterval(() => {

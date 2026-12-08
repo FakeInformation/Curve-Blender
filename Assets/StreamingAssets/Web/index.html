@@ -112,6 +112,7 @@
       <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false">
         Geometry Warp
       </button>
+      <button id="blendTab" class="nav-link" role="tab" aria-controls="blendPanel">Edge Blending</button>
     </nav>
 
     <section id="coverPanel" class="card card-body" role="tabpanel" aria-labelledby="coverTab">
@@ -217,6 +218,11 @@
 <label class="mt-2">Mode<select id="projMode" class="form-select"><option value="split">Horizontal Split</option><option value="mirror">Duplicate Video</option><option value="custom">Custom Crop</option></select></label>
 <label class="mt-2">Overlap (%)<input id="projOverlap" type="number" min="0" max="20" step="0.1" class="form-control"></label>
 <div id="projPreview" class="position-relative bg-black border rounded my-3" style="height:100px"></div><div id="projOutputs" class="row g-3"></div><p id="projMessage" class="mt-3" role="status"></p></section>
+    <section id="blendPanel" class="card card-body" hidden>
+      <h5>Edge Blending</h5><p class="small text-body-secondary">Auto uses Projection overlap. Manual widths are percentages of each output. Match both sides of each physical overlap.</p>
+      <label>Projector<select id="blendProjector" class="form-select"></select></label>
+      <div id="blendControls" class="mt-3"></div><p id="blendMessage" role="status"></p>
+    </section>
     <section id="warpPanel" class="card card-body" role="tabpanel" aria-labelledby="warpTab">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
@@ -1241,7 +1247,7 @@
     }
 
     function switchTab(tab) {
-      for (const id of ["cover", "video", "projection", "warp"]) {
+      for (const id of ["cover", "video", "projection", "warp", "blend"]) {
 
         const active = id === tab;
 
@@ -1275,7 +1281,7 @@
       }
 
       if (tab === "warp") { draw(); loadProjection(); }
-      if (tab === "projection") loadProjection();
+      if (tab === "projection" || tab === "blend") loadProjection();
 
       if (tab === "cover") {
 
@@ -1514,15 +1520,32 @@
     }
 
     let pc=null, pd=[], pw=0, ph=0, saving=false, capacity=0;
-    async function loadProjection(){if(saving)return;try{const s=await api('/api/projection');if(!s.config)throw Error('Projection Manager not assigned');pc=s.config;pd=s.displays;pw=s.width||0;ph=s.height||0;capacity=s.capacity||0;renderProj();}catch(e){$('projMessage').textContent=e.message;}}
+    async function loadProjection(){if(saving)return;try{const s=await api('/api/projection');if(!s.config)throw Error('Projection Manager not assigned');pc=s.config;pd=s.displays;pw=s.width||0;ph=s.height||0;capacity=s.capacity||0;renderProj();renderBlend();}catch(e){$('projMessage').textContent=$('blendMessage').textContent=e.message;}}
     function crop(i){const s=pc.outputs[i];if(pc.mode==='custom')return [s.x,s.y,s.w,s.h];if(pc.mode==='mirror')return [0,0,1,1];const ov=pc.count===1?0:pc.overlap,w=(1+ov*(pc.count-1))/pc.count;return [i*(w-ov),0,w,1];}
     function renderProj(){ $('projInfo').textContent=`${pd.length} displays detected | Source ${pw} × ${ph}`;$('projOutputMode').value=pc.simulation?'simulation':'physical';$('projCount').replaceChildren(...Array.from({length:Math.min(capacity,pc.simulation?8:pd.length)},(_,i)=>new Option(i+1,i+1)));$('projCount').value=pc.count;const wp=$('warpProjector');wp.replaceChildren(...Array.from({length:capacity},(_,i)=>new Option('Projector '+(i+1),i)));wp.value=warpIndex;$('projMode').value=pc.mode;$('projOverlap').value=pc.overlap*100;$('projOverlap').disabled=pc.mode!=='split'||pc.count===1;const root=$('projOutputs'),preview=$('projPreview');root.replaceChildren();preview.replaceChildren();for(let i=0;i<pc.count;i++){const s=pc.outputs[i],r=crop(i),color=['#0d6efd','#198754','#fd7e14','#6f42c1','#0dcaf0','#dc3545','#ffc107','#adb5bd'][i];const region=document.createElement('div');region.className='position-absolute d-flex align-items-center justify-content-center text-center';Object.assign(region.style,{left:(pc.mode==='mirror'?i/pc.count:r[0])*100+'%',top:r[1]*100+'%',width:(pc.mode==='mirror'?1/pc.count:r[2])*100+'%',height:r[3]*100+'%',border:'2px solid '+color,background:color+'44'});region.textContent=`P${i+1} · ${Math.round(r[2]*pw)} × ${Math.round(r[3]*ph)}`;preview.append(region);const card=document.createElement('div');card.className='col-lg-4';card.innerHTML=`<div class="card card-body"><h5>Projector ${i+1}</h5>${pc.simulation?`<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i+1}">`:``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation?'disabled':''}>${pd.map(d=>`<option value="${d.index}">${d.index+1} (${d.width} × ${d.height})</option>`).join('')}</select></label><div class="row g-2 my-2">${['x','y','w','h'].map((k,j)=>`<label class="col-6">Crop ${['X','Y','Width','Height'][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j]*(j%2?ph:pw))}" ${pc.mode==='custom'?'':'disabled'}></label>`).join('')}</div>${['brightness','gamma'].map(k=>`<label>${k}<input class="form-range" type="range" min="${k==='gamma'?.1:0}" max="${k==='gamma'?4:2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join('')}${['flipX','flipY','blackout','test'].map(k=>`<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k]?'checked':''}>${k}</label>`).join('')}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;const sel=card.querySelector('select');sel.value=s.display;card.querySelectorAll('[data-key]').forEach(el=>el.onchange=()=>{const k=el.dataset.key,v=el.type==='checkbox'?el.checked:Number(el.value);if(k==='display'&&pc.outputs.some((o,j)=>j!==i&&j<pc.count&&o.display===v)){el.value=s.display;return;}s[k]=v;saveProj();});card.querySelectorAll('[data-crop]').forEach(el=>el.onchange=()=>{const k=el.dataset.crop;s[k]=Math.max(0,Math.min(1,Number(el.value)/Math.max(1,(['x','w'].includes(k)?pw:ph))));s.x=Math.min(s.x,.999);s.y=Math.min(s.y,.999);s.w=Math.max(.001,Math.min(s.w,1-s.x));s.h=Math.max(.001,Math.min(s.h,1-s.y));renderProj();saveProj();});card.querySelector('button').onclick=()=>api('/api/projection',{action:'identify',index:i}).catch(e=>$('projMessage').textContent=e.message);root.append(card);}}
-    let projPending=false;async function saveProj(){projPending=true;if(saving)return;saving=true;try{while(projPending){projPending=false;const id=Date.now()+'-'+Math.random();$('projMessage').textContent='Saving…';await api('/api/projection',{action:'config',id,config:pc});let ok=false;for(let i=0;i<50;i++){const s=await api('/api/projection');if(s.id===id){if(s.error)throw Error(s.error);ok=true;break;}await new Promise(r=>setTimeout(r,100));}if(!ok)throw Error('No confirmation');$('projMessage').textContent='Settings saved';}}catch(e){$('projMessage').textContent=e.message;}finally{saving=false;}}
+    let projPending=false;async function saveProj(){projPending=true;if(saving)return;saving=true;try{while(projPending){projPending=false;const id=Date.now()+'-'+Math.random();$('projMessage').textContent=$('blendMessage').textContent='Saving…';await api('/api/projection',{action:'config',id,config:pc});let ok=false;for(let i=0;i<50;i++){const s=await api('/api/projection');if(s.id===id){if(s.error)throw Error(s.error);ok=true;break;}await new Promise(r=>setTimeout(r,100));}if(!ok)throw Error('No confirmation');$('projMessage').textContent=$('blendMessage').textContent='Settings saved';}}catch(e){$('projMessage').textContent=$('blendMessage').textContent=e.message;}finally{saving=false;}}
     $('projCount').onchange=()=>{if(!pc)return;const n=Number($('projCount').value);if(n>capacity||(!pc.simulation&&n>pd.length)){$('projCount').value=pc.count;$('projMessage').textContent='Windows/Unity detects only '+pd.length+' displays. Use Simulation or extend desktop.';return;}const used=new Set();for(let i=0;i<n;i++){const s=pc.outputs[i];if(!pc.simulation&&(used.has(s.display)||!pd.some(d=>d.index===s.display)))s.display=pd.find(d=>!used.has(d.index)).index;used.add(s.display);}pc.count=n;renderProj();saveProj();};
     $('projOutputMode').onchange=()=>{if(!pc)return;const sim=$('projOutputMode').value==='simulation';if(!sim&&pc.count>pd.length){$('projOutputMode').value='simulation';$('projMessage').textContent='Connect more displays or reduce projector count';return;}if(!sim){const used=new Set();for(let i=0;i<pc.count;i++){const o=pc.outputs[i];if(used.has(o.display)||!pd.some(d=>d.index===o.display))o.display=pd.find(d=>!used.has(d.index)).index;used.add(o.display);}}pc.simulation=sim;renderProj();saveProj();};
     setInterval(()=>{if(!pc||!pc.simulation||$('projectionPanel').hidden)return;document.querySelectorAll('[data-preview]').forEach(img=>{if(img.dataset.loading)return;img.dataset.loading='1';const next=new Image();next.onload=()=>{img.src=next.src;delete img.dataset.loading;};next.onerror=()=>{delete img.dataset.loading;};next.src='/api/projection/preview?index='+img.dataset.preview+'&t='+Date.now();});},600);
     $('projMode').onchange=()=>{if(!pc)return;if($('projMode').value==='custom'){for(let i=0;i<pc.count;i++){const r=crop(i);Object.assign(pc.outputs[i],{x:r[0],y:r[1],w:r[2],h:r[3]});}}pc.mode=$('projMode').value;renderProj();saveProj();};
     $('projOverlap').onchange=()=>{if(!pc)return;pc.overlap=Math.max(0,Math.min(.2,Number($('projOverlap').value)/100));renderProj();saveProj();};
+    function renderBlend(){
+      if(!pc)return;
+      const sel=$('blendProjector'),i=Math.min(Number(sel.value)||0,pc.count-1);
+      sel.replaceChildren(...Array.from({length:pc.count},(_,j)=>new Option('Projector '+(j+1),j)));sel.value=i;
+      const o=pc.outputs[i],root=$('blendControls');
+      const defaults={blendMode:0,left:0,right:0,top:0,bottom:0,blendPower:1,blendGamma:1,red:1,green:1,blue:1,blackLevel:0};
+      for(const k in defaults)if(o[k]==null)o[k]=defaults[k];
+      root.innerHTML=`<label>Blend Mode<select id="blendMode" class="form-select"><option value="0">Auto Overlap</option><option value="1">Manual</option><option value="2">Off</option></select></label><div id="blendFields" class="mt-3"></div><button id="blendReset" class="btn btn-outline-secondary mt-3">Reset this projector</button>`;
+      $('blendMode').value=o.blendMode;
+      $('blendMode').onchange=()=>{o.blendMode=Number($('blendMode').value);renderBlend();saveProj();};
+      const b=pc.mode==='split'&&pc.count>1?pc.overlap/crop(i)[2]:0;
+      const fields=[['left','Left',0,50,1,100],['right','Right',0,50,1,100],['top','Top',0,50,1,100],['bottom','Bottom',0,50,1,100],['blendPower','Blend Power',.1,5,.1,1],['blendGamma','Blend Gamma',.1,4,.1,1],['brightness','Brightness',0,2,.05,1],['gamma','Color Gamma',.1,4,.05,1],['red','Red',0,2,.05,1],['green','Green',0,2,.05,1],['blue','Blue',0,2,.05,1],['blackLevel','Black Level Lift',0,.2,.005,1]];
+      for(const [k,label,min,max,step,scale] of fields){const edge=scale===100;let v=o[k];if(edge&&o.blendMode!==1)v=o.blendMode===2?0:k==='left'&&i>0?b:k==='right'&&i<pc.count-1?b:0;const el=document.createElement('label');el.className='d-block mb-2';el.innerHTML=`${label} <span>${(v*scale).toFixed(edge?1:2)}${edge?'%':''}</span><input type="range" class="form-range" min="${min}" max="${Math.max(max,v*scale)}" step="${step}" value="${v*scale}" ${edge&&o.blendMode!==1?'disabled':''}>`;const input=el.querySelector('input');input.oninput=()=>{o[k]=Number(input.value)/scale;el.querySelector('span').textContent=Number(input.value).toFixed(edge?1:2)+(edge?'%':'');};input.onchange=()=>saveProj();$('blendFields').append(el);}
+      $('blendReset').onclick=()=>{Object.assign(o,defaults,{brightness:1,gamma:1});renderBlend();saveProj();};
+    }
+    $('blendProjector').onchange=renderBlend;
+    $('blendTab').onclick=()=>switchTab('blend');
     $('projectionTab').onclick=()=>switchTab('projection');
     $('warpProjector').onchange=async()=>{if(busy||pending.size||loading||drag>=0){$('warpProjector').value=warpIndex;status('Wait for pending warp updates');return;}warpIndex=Number($('warpProjector').value);ready=false;points=[];activePreset=null;updatePresetButtons();draw();await load();};
 

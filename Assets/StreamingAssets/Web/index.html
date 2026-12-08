@@ -1,689 +1,979 @@
 <!doctype html>
 <html lang="en" data-bs-theme="dark">
-
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Screen Tools</title>
-  <link rel="stylesheet" href="/css/bootstrap.min.css">
-  <style>
-    main {
-      max-width: 1100px !important;
-    }
-
-    canvas {
-      width: 100%;
-      display: block;
-      background: #10151d;
-      touch-action: none;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    #vx,
-    #vy {
-      width: 110px;
-    }
-
-    #mediaMessage {
-      overflow-wrap: anywhere;
-    }
-
-    .gallery-btn,
-    .playback-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      padding: 0;
-      flex-shrink: 0;
-    }
-
-    .playback-btn {
-      width: 48px;
-      height: 48px;
-    }
-
-    .gallery-btn svg,
-    .playback-btn svg {
-      width: 22px;
-      height: 22px;
-      pointer-events: none;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 7px;
-      vertical-align: middle;
-    }
-
-    .status-dot.connected {
-      background-color: #20c997;
-      box-shadow: 0 0 6px rgba(32, 201, 151, .5);
-    }
-
-    .status-dot.disconnected {
-      background-color: #dc3545;
-    }
-
-    .status-dot.connecting {
-      background-color: #ffc107;
-    }
-
-    .status-dot.connected {
-      animation: statusPulse 2s infinite;
-    }
-
-    @keyframes statusPulse {
-
-      0%,
-      100% {
-        box-shadow: 0 0 0 0 rgba(32, 201, 151, .5);
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Screen Tools</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css" />
+    <style>
+      main {
+        max-width: 1100px !important;
       }
 
-      50% {
-        box-shadow: 0 0 0 5px rgba(32, 201, 151, 0);
+      canvas {
+        width: 100%;
+        display: block;
+        background: #10151d;
+        touch-action: none;
       }
-    }
-  </style>
-</head>
 
-<body class="bg-dark text-light">
-  <main class="container py-4">
-    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-      <h2 class="h4 mb-0">Screen Tools</h2>
-      <span id="status" class="small text-body-secondary">Connecting…</span>
-    </header>
+      [hidden] {
+        display: none !important;
+      }
 
-    <nav class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Controller">
-      <button id="coverTab" class="nav-link active" role="tab" aria-controls="coverPanel" aria-selected="true">
-        Cover Image
-      </button>
-      <button id="videoTab" class="nav-link active" role="tab" aria-controls="videoPanel" aria-selected="false">
-        Video Manager
-      </button>
-      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false">
-        Geometry Warp
-      </button>
-    </nav>
+      #vx,
+      #vy {
+        width: 110px;
+      }
 
-    <section id="coverPanel" class="card card-body" role="tabpanel" aria-labelledby="coverTab">
-      <h5>Cover Settings</h5>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverEnabled"><label
-          for="coverEnabled">Enable Cover Image</label></div>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverLoop"><label
-          for="coverLoop">Loop Cover Images</label></div>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverReturn"><label
-          for="coverReturn">Return to Cover Image after video ends</label></div>
+      #mediaMessage {
+        overflow-wrap: anywhere;
+      }
 
-      <div class="border-top pt-3 mt-3">
-        <h5>Image Library</h5>
-        <div class="d-flex gap-2 mb-3"><input id="coverFile" type="file" accept=".jpg,.jpeg,.png" multiple
-            class="form-control"><button id="coverUpload" class="btn btn-primary">Upload</button></div>
-        <div id="coverLibrary" class="row row-cols-2 row-cols-md-3 g-2"></div>
-        <hr>
-        <h5>Cover Playlist</h5>
-        <div id="coverPlaylist"></div>
-        <p id="coverTotal" class="small text-secondary mt-2"></p>
-        <p id="coverMessage" class="small mt-2" role="status"></p>
-      </div>
+      .gallery-btn,
+      .playback-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        flex-shrink: 0;
+      }
 
-    </section>
+      .playback-btn {
+        width: 48px;
+        height: 48px;
+      }
 
-    <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab">
-      <h5>Select video</h5>
-      <div class="d-flex align-items-center gap-2 my-3">
-        <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v"
-          aria-label="Select video" style="min-width:0">
-        <button id="uploadVideo" class="btn btn-primary flex-shrink-0">Upload video</button>
-      </div>
-      <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"
-        aria-valuenow="0" id="progressTrack" hidden>
-        <div id="uploadProgress" class="progress-bar bg-success progress-bar-striped progress-bar-animated"
-          style="width:0%">0%</div>
-      </div>
-      <p id="mediaMessage" class="small mt-2" role="status"></p>
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h3 class="h5 mb-0">Video Library</h3>
-        <span id="videoCount" class="small text-body-secondary"></span>
-      </div>
-      <div id="mediaList" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"></div>
-      <p id="autoStatus" class="mt-2" hidden></p>
+      .gallery-btn svg,
+      .playback-btn svg {
+        width: 22px;
+        height: 22px;
+        pointer-events: none;
+      }
 
-      <div id="playbackSection" hidden>
-        <hr>
-        <h2 class="h5">Playback</h2>
-        <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2">
-          <video id="preview" muted playsinline preload="metadata" style="object-fit:contain"></video>
-        </div>
-        <input type="checkbox" id="syncPreview" checked hidden>
-        <p id="previewStatus" hidden></p>
-        <p class="text-break text-center mb-3"><span id="playingName"></span>
-          <span id="playStatus" class="text-body-secondary" role="status"></span>
-        </p>
-        <div class="d-flex justify-content-center gap-2 mb-3">
-          <button id="play" class="btn btn-success playback-btn" title="Play" aria-label="Play">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6 3L21 12L6 21Z" />
-            </svg>
-          </button>
-          <button id="pause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="5" y="3" width="5" height="18" rx="1" />
-              <rect x="14" y="3" width="5" height="18" rx="1" />
-            </svg>
-          </button>
-          <button id="stop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="4" y="4" width="16" height="16" rx="1" />
-            </svg>
-          </button>
-        </div>
-        <label for="seek" class="form-label"><span id="timeLabel"></span></label>
-        <input id="seek" class="form-range" type="range" min="0" max="1" step="0.1" disabled>
-        <label for="volume" class="form-label">Volume <span id="volumeLabel">100%</span></label>
-        <input id="volume" class="form-range" type="range" min="0" max="1" step="0.01" value="1">
+      .status-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 7px;
+        vertical-align: middle;
+      }
+
+      .status-dot.connected {
+        background-color: #20c997;
+        box-shadow: 0 0 6px rgba(32, 201, 151, 0.5);
+      }
+
+      .status-dot.disconnected {
+        background-color: #dc3545;
+      }
+
+      .status-dot.connecting {
+        background-color: #ffc107;
+      }
+
+      .status-dot.connected {
+        animation: statusPulse 2s infinite;
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(32, 201, 151, 0.5);
+        }
+
+        50% {
+          box-shadow: 0 0 0 5px rgba(32, 201, 151, 0);
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-dark text-light">
+    <main class="container py-4">
+      <header
+        class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"
+      >
+        <h2 class="h4 mb-0">Screen Tools</h2>
+        <span id="status" class="small text-body-secondary">Connecting…</span>
+      </header>
+
+      <nav
+        class="nav nav-pills gap-2 mb-3"
+        role="tablist"
+        aria-label="Controller"
+      >
+        <button
+          id="coverTab"
+          class="nav-link active"
+          role="tab"
+          aria-controls="coverPanel"
+          aria-selected="true"
+        >
+          Cover Image
+        </button>
+
+        <button
+          id="videoTab"
+          class="nav-link active"
+          role="tab"
+          aria-controls="videoPanel"
+          aria-selected="false"
+        >
+          Video Manager
+        </button>
+
+        <button
+          id="projectionTab"
+          class="nav-link"
+          role="tab"
+          aria-controls="projectionPanel"
+        >
+          Projection
+        </button>
+
+        <button
+          id="warpTab"
+          class="nav-link"
+          role="tab"
+          aria-controls="warpPanel"
+          aria-selected="false"
+        >
+          Geometry Warp
+        </button>
+      </nav>
+
+      <section
+        id="coverPanel"
+        class="card card-body"
+        role="tabpanel"
+        aria-labelledby="coverTab"
+      >
+        <h5>Cover Settings</h5>
         <div class="form-check form-switch">
-          <input id="loop" class="form-check-input" type="checkbox">
-          <label for="loop" class="form-check-label">Loop</label>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="coverEnabled"
+          /><label for="coverEnabled">Enable Cover Image</label>
         </div>
         <div class="form-check form-switch">
-          <input id="mute" class="form-check-input" type="checkbox">
-          <label for="mute" class="form-check-label">Mute</label>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="coverLoop"
+          /><label for="coverLoop">Loop Cover Images</label>
         </div>
-      </div>
-
-    </section>
-
-    <section id="warpPanel" class="card card-body" role="tabpanel" aria-labelledby="warpTab">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <div>
-          <label for="gridSize">Control Grid Size</label>
-          <div id="pointCount" class="small text-body-secondary"></div>
-        </div>
-
-        <div class="d-flex align-items-center gap-3">
-          <label class="form-check-label">
-            <input id="preserveGrid" class="form-check-input me-1" type="checkbox" checked>
-            Preserve geometry
-          </label>
-
-          <select id="gridSize" class="form-select w-auto" disabled></select>
-        </div>
-      </div>
-
-      <canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
-
-      <section class="card card-body mt-3">
-        <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
-        <div class="border-top pt-3 mt-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <label for="warpStrength">Warp Strength</label>
-            <output id="warpStrengthValue">100%</output>
-          </div>
-
-          <input type="range" class="form-range" id="warpStrength" min="0" max="200" step="1" value="100">
-
-          <div id="warpPresets"></div>
-
-          <button type="button" class="btn btn-outline-danger w-100 mt-3" data-preset="reset">
-            Reset All
-          </button>
+        <div class="form-check form-switch">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="coverReturn"
+          /><label for="coverReturn"
+            >Return to Cover Image after video ends</label
+          >
         </div>
 
         <div class="border-top pt-3 mt-3">
-          <div class="d-flex align-items-center justify-content-between gap-3 my-3">
-            <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
+          <h5>Image Library</h5>
+          <div class="d-flex gap-2 mb-3">
+            <input
+              id="coverFile"
+              type="file"
+              accept=".jpg,.jpeg,.png"
+              multiple
+              class="form-control"
+            /><button id="coverUpload" class="btn btn-primary">Upload</button>
           </div>
-
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <label for="px">Position X</label>
-            <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-          </div>
-
-          <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
-
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <label for="py">Position Y</label>
-            <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-          </div>
-
-          <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
+          <div id="coverLibrary" class="row row-cols-2 row-cols-md-3 g-2"></div>
+          <hr />
+          <h5>Cover Playlist</h5>
+          <div id="coverPlaylist"></div>
+          <p id="coverTotal" class="small text-secondary mt-2"></p>
+          <p id="coverMessage" class="small mt-2" role="status"></p>
         </div>
       </section>
-    </section>
-  </main>
 
-  <script src="/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const $ = (id) => document.getElementById(id),
-      c = $("canvas"),
-      ctx = c.getContext("2d");
+      <section
+        id="videoPanel"
+        class="card card-body"
+        role="tabpanel"
+        aria-labelledby="videoTab"
+      >
+        <h5>Select video</h5>
+        <div class="d-flex align-items-center gap-2 my-3">
+          <input
+            id="videoFile"
+            class="form-control flex-grow-1"
+            type="file"
+            accept=".mp4,.mov,.webm,.m4v"
+            aria-label="Select video"
+            style="min-width: 0"
+          />
+          <button id="uploadVideo" class="btn btn-primary flex-shrink-0">
+            Upload video
+          </button>
+        </div>
+        <div
+          class="progress"
+          role="progressbar"
+          aria-label="Upload progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="progressTrack"
+          hidden
+        >
+          <div
+            id="uploadProgress"
+            class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+            style="width: 0%"
+          >
+            0%
+          </div>
+        </div>
+        <p id="mediaMessage" class="small mt-2" role="status"></p>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h5 mb-0">Video Library</h3>
+          <span id="videoCount" class="small text-body-secondary"></span>
+        </div>
+        <div
+          id="mediaList"
+          class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
+        ></div>
+        <p id="autoStatus" class="mt-2" hidden></p>
 
-    let cols = 0,
-      rows = 0,
-      points = [],
-      selected = 0,
-      drag = -1,
-      busy = false,
-      ready = false,
-      loading = false;
-    const pending = new Map();
-    const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
-    const X = (x) => 180 + x * 640, Y = (y) => 480 - y * 360;
+        <div id="playbackSection" hidden>
+          <hr />
+          <h2 class="h5">Playback</h2>
+          <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2">
+            <video
+              id="preview"
+              muted
+              playsinline
+              preload="metadata"
+              style="object-fit: contain"
+            ></video>
+          </div>
+          <input type="checkbox" id="syncPreview" checked hidden />
+          <p id="previewStatus" hidden></p>
+          <p class="text-break text-center mb-3">
+            <span id="playingName"></span>
+            <span
+              id="playStatus"
+              class="text-body-secondary"
+              role="status"
+            ></span>
+          </p>
+          <div class="d-flex justify-content-center gap-2 mb-3">
+            <button
+              id="play"
+              class="btn btn-success playback-btn"
+              title="Play"
+              aria-label="Play"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 3L21 12L6 21Z" />
+              </svg>
+            </button>
+            <button
+              id="pause"
+              class="btn btn-outline-light playback-btn"
+              title="Pause"
+              aria-label="Pause"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="3" width="5" height="18" rx="1" />
+                <rect x="14" y="3" width="5" height="18" rx="1" />
+              </svg>
+            </button>
+            <button
+              id="stop"
+              class="btn btn-outline-danger playback-btn"
+              title="Stop"
+              aria-label="Stop"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="1" />
+              </svg>
+            </button>
+          </div>
+          <label for="seek" class="form-label"
+            ><span id="timeLabel"></span
+          ></label>
+          <input
+            id="seek"
+            class="form-range"
+            type="range"
+            min="0"
+            max="1"
+            step="0.1"
+            disabled
+          />
+          <label for="volume" class="form-label"
+            >Volume <span id="volumeLabel">100%</span></label
+          >
+          <input
+            id="volume"
+            class="form-range"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="1"
+          />
+          <div class="form-check form-switch">
+            <input id="loop" class="form-check-input" type="checkbox" />
+            <label for="loop" class="form-check-label">Loop</label>
+          </div>
+          <div class="form-check form-switch">
+            <input id="mute" class="form-check-input" type="checkbox" />
+            <label for="mute" class="form-check-label">Mute</label>
+          </div>
+        </div>
+      </section>
 
-    function status(message) {
-      const el = $("status");
+      <section id="projectionPanel" class="card card-body" hidden>
+        <h5>Projection Settings</h5>
+        <p id="projInfo"></p>
+        <label
+          >Output Mode<select id="projOutputMode" class="form-select">
+            <option value="physical">Physical Display</option>
+            <option value="simulation">Simulation / Preview</option>
+          </select></label
+        >
+        <p class="small text-body-secondary">
+          Simulation renders virtual outputs without physical displays.
+        </p>
+        <label
+          >Number of Projectors<select id="projCount" class="form-select">
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+          </select></label
+        >
+        <label class="mt-2"
+          >Mode<select id="projMode" class="form-select">
+            <option value="split">Horizontal Split</option>
+            <option value="mirror">Duplicate Video</option>
+            <option value="custom">Custom Crop</option>
+          </select></label
+        >
+        <label class="mt-2"
+          >Overlap (%)<input
+            id="projOverlap"
+            type="number"
+            min="0"
+            max="20"
+            step="0.1"
+            class="form-control"
+        /></label>
+        <div
+          id="projPreview"
+          class="position-relative bg-black border rounded my-3"
+          style="height: 100px"
+        ></div>
+        <div id="projOutputs" class="row g-3"></div>
+        <p id="projMessage" class="mt-3" role="status"></p>
+      </section>
+      <section
+        id="warpPanel"
+        class="card card-body"
+        role="tabpanel"
+        aria-labelledby="warpTab"
+      >
+        <div
+          class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"
+        >
+          <div>
+            <label
+              >Projector
+              <select id="warpProjector" class="form-select">
+                <option value="0">Projector 1</option>
+                <option value="1">Projector 2</option>
+                <option value="2">Projector 3</option>
+                <option value="3">Projector 4</option>
+                <option value="4">Projector 5</option>
+                <option value="5">Projector 6</option>
+                <option value="6">Projector 7</option>
+                <option value="7">Projector 8</option>
+              </select></label
+            ><br /><label for="gridSize">Control Grid Size</label>
+            <div id="pointCount" class="small text-body-secondary"></div>
+          </div>
 
-      let state = "connecting";
+          <div class="d-flex align-items-center gap-3">
+            <label class="form-check-label">
+              <input
+                id="preserveGrid"
+                class="form-check-input me-1"
+                type="checkbox"
+                checked
+              />
+              Preserve geometry
+            </label>
 
-      if (message === "Unity Connected") {
-        state = "connected";
-      } else if (/disconnect|offline|error|failed/i.test(message)) {
-        state = "disconnected";
-      }
+            <select id="gridSize" class="form-select w-auto" disabled></select>
+          </div>
+        </div>
 
-      const dot = document.createElement("span");
-      dot.className = `status-dot ${state}`;
+        <canvas
+          id="canvas"
+          class="border rounded"
+          width="1000"
+          height="600"
+        ></canvas>
 
-      el.replaceChildren(dot, document.createTextNode(message));
-    }
+        <section class="card card-body mt-3">
+          <label
+            ><input
+              id="grid"
+              class="form-check-input me-2"
+              type="checkbox"
+              checked
+            />
+            Show render grid</label
+          >
+          <div class="border-top pt-3 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label for="warpStrength">Warp Strength</label>
+              <output id="warpStrengthValue">100%</output>
+            </div>
 
-    async function api(path, data) {
-      const r = await fetch(
-        path,
-        data === undefined
-          ? { cache: "no-store" }
-          : {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-          },
-      );
-      if (!r.ok) throw Error("HTTP " + r.status);
-      return r.json();
-    }
+            <input
+              type="range"
+              class="form-range"
+              id="warpStrength"
+              min="0"
+              max="200"
+              step="1"
+              value="100"
+            />
 
-    function controls() {
-      const p = points[selected];
-      if (!p) return;
-      $("point").value = selected;
-      $("px").value = p.x;
-      $("py").value = p.y;
-      $("vx").value = p.x.toFixed(3);
-      $("vy").value = p.y.toFixed(3);
-    }
+            <div id="warpPresets"></div>
 
-    function get(x, y, k) {
-      if (x < 0) return 2 * get(0, y, k) - get(1, y, k);
-      if (x >= cols) return 2 * get(cols - 1, y, k) - get(cols - 2, y, k);
-      if (y < 0) return 2 * get(x, 0, k) - get(x, 1, k);
-      if (y >= rows) return 2 * get(x, rows - 1, k) - get(x, rows - 2, k);
-      return points[y * cols + x][k];
-    }
+            <button
+              type="button"
+              class="btn btn-outline-danger w-100 mt-3"
+              data-preset="reset"
+            >
+              Reset All
+            </button>
+          </div>
 
-    function cr(a, b, c, d, t) {
-      return (
-        0.5 *
-        (2 * b +
-          (-a + c) * t +
-          (2 * a - 5 * b + 4 * c - d) * t * t +
-          (-a + 3 * b - 3 * c + d) * t * t * t)
-      );
-    }
+          <div class="border-top pt-3 mt-3">
+            <div
+              class="d-flex align-items-center justify-content-between gap-3 my-3"
+            >
+              <label for="point">Control Point</label
+              ><select id="point" class="form-select w-auto"></select>
+            </div>
 
-    function sample(u, v) {
-      let gx = u * (cols - 1),
-        gy = v * (rows - 1),
-        x = Math.min(cols - 2, Math.floor(gx)),
-        y = Math.min(rows - 2, Math.floor(gy));
-      return Object.fromEntries(
-        ["x", "y"].map((k) => [
-          k,
-          cr(
-            ...[-1, 0, 1, 2].map((j) =>
-              cr(...[-1, 0, 1, 2].map((i) => get(x + i, y + j, k)), gx - x),
-            ),
-            gy - y,
-          ),
-        ]),
-      );
-    }
+            <div
+              class="d-flex align-items-center justify-content-between gap-3"
+            >
+              <label for="px">Position X</label>
+              <input
+                id="vx"
+                class="form-control text-end"
+                type="number"
+                min="-0.5"
+                max="1.5"
+                step="0.001"
+                value="0.000"
+              />
+            </div>
 
-    function line(ps, color, width = 1) {
-      ctx.beginPath();
-      ps.forEach((p, i) =>
-        i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)),
-      );
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
+            <input
+              id="px"
+              type="range"
+              class="form-range my-3"
+              min="-0.5"
+              max="1.5"
+              step="0.001"
+            />
 
-    function draw() {
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = "#566170";
-      ctx.setLineDash([5, 5]);
-      ctx.strokeRect(X(0), Y(1), 640, 360);
-      ctx.setLineDash([]);
-      if (!points.length) return;
-      if ($("grid").checked) {
-        for (let j = 0; j <= 32; j++) {
-          line(
-            Array.from({ length: 65 }, (_, i) => sample(j / 32, i / 64)),
-            "#39546c",
-          );
-          line(
-            Array.from({ length: 65 }, (_, i) => sample(i / 64, j / 32)),
-            "#39546c",
-          );
+            <div
+              class="d-flex align-items-center justify-content-between gap-3"
+            >
+              <label for="py">Position Y</label>
+              <input
+                id="vy"
+                class="form-control text-end"
+                type="number"
+                min="-0.5"
+                max="1.5"
+                step="0.001"
+                value="0.000"
+              />
+            </div>
+
+            <input
+              id="py"
+              type="range"
+              class="form-range my-3"
+              min="-0.5"
+              max="1.5"
+              step="0.001"
+            />
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        c = $("canvas"),
+        ctx = c.getContext("2d");
+
+      let warpIndex = 0;
+      let cols = 0,
+        rows = 0,
+        points = [],
+        selected = 0,
+        drag = -1,
+        busy = false,
+        ready = false,
+        loading = false;
+      const pending = new Map();
+      const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
+      const X = (x) => 180 + x * 640,
+        Y = (y) => 480 - y * 360;
+
+      function status(message) {
+        const el = $("status");
+
+        let state = "connecting";
+
+        if (message === "Unity Connected") {
+          state = "connected";
+        } else if (/disconnect|offline|error|failed/i.test(message)) {
+          state = "disconnected";
         }
+
+        const dot = document.createElement("span");
+        dot.className = `status-dot ${state}`;
+
+        el.replaceChildren(dot, document.createTextNode(message));
       }
-      for (let j = 0; j < rows; j++)
-        line(
-          Array.from({ length: 65 }, (_, i) =>
-            sample(i / 64, j / (rows - 1)),
-          ),
-          "#81b9e6",
-          1.5,
+
+      async function api(path, data) {
+        const r = await fetch(
+          path,
+          data === undefined
+            ? { cache: "no-store" }
+            : {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+              },
         );
-      for (let j = 0; j < cols; j++)
-        line(
-          Array.from({ length: 65 }, (_, i) =>
-            sample(j / (cols - 1), i / 64),
-          ),
-          "#81b9e6",
-          1.5,
-        );
-      points.forEach((p, i) => {
-        ctx.beginPath();
-        ctx.arc(X(p.x), Y(p.y), i === selected ? 8 : 5, 0, Math.PI * 2);
-        ctx.fillStyle = i === selected ? "#ffbf62" : "#eee";
-        ctx.fill();
-        ctx.font = "13px Arial";
-        ctx.fillText(i, X(p.x) + 10, Y(p.y) - 9);
-      });
-    }
+        if (!r.ok) throw Error("HTTP " + r.status);
+        return r.json();
+      }
 
-    function setPoint(i, x, y) {
-      if (!ready || loading || !points[i]) return;
-      points[i] = { x: clamp(x), y: clamp(y) };
-      pending.set(i, { type: "warp.update", pointIndex: i, ...points[i] });
-      controls();
-      draw();
-
-      activePreset = null;
-      updatePresetButtons();
-    }
-
-    for (const axis of ["x", "y"]) {
-      const field = $("v" + axis);
-
-      function commit() {
+      function controls() {
         const p = points[selected];
-
         if (!p) return;
-
-        const value = field.valueAsNumber;
-
-        if (ready && !loading && Number.isFinite(value)) {
-          const n = Math.round(clamp(value) * 1000) / 1000;
-
-          setPoint(selected, axis === "x" ? n : p.x, axis === "y" ? n : p.y);
-        } else {
-          controls();
-        }
+        $("point").value = selected;
+        $("px").value = p.x;
+        $("py").value = p.y;
+        $("vx").value = p.x.toFixed(3);
+        $("vy").value = p.y.toFixed(3);
       }
 
-      field.addEventListener("change", commit);
-
-      field.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          field.blur();
-        }
-
-        if (e.key === "Escape") {
-          e.preventDefault();
-          controls();
-          field.blur();
-        }
-      });
-    }
-
-    async function flush() {
-      if (busy || loading || !pending.size) return;
-      busy = true;
-      const [i, data] = pending.entries().next().value;
-      pending.delete(i);
-      try {
-        await api("/api/warp/update", data);
-        status(pending.size ? "Sending…" : "Commands queued");
-      } catch (e) {
-        if (!pending.has(i)) pending.set(i, data);
-        status("Update failed — retrying");
-      } finally {
-        busy = false;
+      function get(x, y, k) {
+        if (x < 0) return 2 * get(0, y, k) - get(1, y, k);
+        if (x >= cols) return 2 * get(cols - 1, y, k) - get(cols - 2, y, k);
+        if (y < 0) return 2 * get(x, 0, k) - get(x, 1, k);
+        if (y >= rows) return 2 * get(x, rows - 1, k) - get(x, rows - 2, k);
+        return points[y * cols + x][k];
       }
-    }
 
-    setInterval(flush, 33);
-
-    async function load() {
-      if (busy || pending.size || drag >= 0 || loading) return;
-      loading = true;
-      try {
-        const s = await api("/api/warp");
-        if (
-          !Number.isInteger(s.columns) ||
-          !Number.isInteger(s.rows) ||
-          s.columns < 2 ||
-          s.rows < 2 ||
-          !Array.isArray(s.points) ||
-          s.points.length !== s.columns * s.rows ||
-          !s.points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
-        )
-          throw Error("Invalid grid");
-        cols = s.columns;
-        rows = s.rows;
-        points = s.points;
-        selected = 0;
-
-        $("point").replaceChildren(
-          ...points.map((_, i) => new Option("Point " + i, i)),
-        );
-
-        ready = true;
-        syncGridSize();
-        controls();
-        draw();
-        status("Unity Connected");
-      } catch (e) {
-        status("Load failed: " + e.message);
-      } finally {
-        loading = false;
-        $("gridSize").disabled = !ready;
-      }
-    }
-
-    for (let n = 2; n <= 17; n++) {
-      $("gridSize").add(
-        new Option(`${n} × ${n}`, `${n},${n}`)
-      );
-    }
-
-    function syncGridSize() {
-      const value = `${cols},${rows}`;
-
-      if (![...$("gridSize").options]
-        .some(o => o.value === value)) {
-
-        $("gridSize").add(
-          new Option(`${cols} × ${rows}`, value)
+      function cr(a, b, c, d, t) {
+        return (
+          0.5 *
+          (2 * b +
+            (-a + c) * t +
+            (2 * a - 5 * b + 4 * c - d) * t * t +
+            (-a + 3 * b - 3 * c + d) * t * t * t)
         );
       }
 
-      $("gridSize").value = value;
-
-      $("pointCount").textContent = `${points.length} Control Points`;
-    }
-
-    $("gridSize").onchange = async () => {
-      const [columns, newRows] = $("gridSize").value.split(",").map(Number);
-      if (!ready || loading || busy || pending.size || drag >= 0) {
-        syncGridSize();
-        status("Wait for pending warp updates, then retry");
-        return;
+      function sample(u, v) {
+        let gx = u * (cols - 1),
+          gy = v * (rows - 1),
+          x = Math.min(cols - 2, Math.floor(gx)),
+          y = Math.min(rows - 2, Math.floor(gy));
+        return Object.fromEntries(
+          ["x", "y"].map((k) => [
+            k,
+            cr(
+              ...[-1, 0, 1, 2].map((j) =>
+                cr(...[-1, 0, 1, 2].map((i) => get(x + i, y + j, k)), gx - x),
+              ),
+              gy - y,
+            ),
+          ]),
+        );
       }
 
-      if (!$("preserveGrid").checked && !confirm("Reset geometry while changing grid size?")) {
-        syncGridSize(); return;
+      function line(ps, color, width = 1) {
+        ctx.beginPath();
+        ps.forEach((p, i) =>
+          i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)),
+        );
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
       }
 
-      loading = true;
-      $("gridSize").disabled = true;
-      const requestId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-      try {
-        status("Resizing grid…");
-        await api("/api/warp/update", {
-          type: "warp.resize", columns, rows: newRows,
-          preserve: $("preserveGrid").checked, requestId
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "#566170";
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(X(0), Y(1), 640, 360);
+        ctx.setLineDash([]);
+        if (!points.length) return;
+        if ($("grid").checked) {
+          for (let j = 0; j <= 32; j++) {
+            line(
+              Array.from({ length: 65 }, (_, i) => sample(j / 32, i / 64)),
+              "#39546c",
+            );
+            line(
+              Array.from({ length: 65 }, (_, i) => sample(i / 64, j / 32)),
+              "#39546c",
+            );
+          }
+        }
+        for (let j = 0; j < rows; j++)
+          line(
+            Array.from({ length: 65 }, (_, i) =>
+              sample(i / 64, j / (rows - 1)),
+            ),
+            "#81b9e6",
+            1.5,
+          );
+        for (let j = 0; j < cols; j++)
+          line(
+            Array.from({ length: 65 }, (_, i) =>
+              sample(j / (cols - 1), i / 64),
+            ),
+            "#81b9e6",
+            1.5,
+          );
+        points.forEach((p, i) => {
+          ctx.beginPath();
+          ctx.arc(X(p.x), Y(p.y), i === selected ? 8 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = i === selected ? "#ffbf62" : "#eee";
+          ctx.fill();
+          ctx.font = "13px Arial";
+          ctx.fillText(i, X(p.x) + 10, Y(p.y) - 9);
         });
-        let s;
-        for (let attempt = 0; attempt < 100; attempt++) {
-          s = await api("/api/warp");
-          if (s.resizeId === requestId && s.columns === columns && s.rows === newRows &&
-            Array.isArray(s.points) && s.points.length === columns * newRows &&
-            s.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) break;
-          s = null;
-          await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        if (!s) throw Error("Resize not confirmed by Unity");
-        cols = s.columns; rows = s.rows; points = s.points;
-        selected = 0; activePreset = null;
-        $("point").replaceChildren(...points.map((_, i) => new Option("Point " + i, i)));
-        $("warpStrength").value = 100;
-        $("warpStrengthValue").textContent = "100%";
-        updatePresetButtons(); syncGridSize(); controls(); draw();
-        status("Unity Connected");
-      } catch (e) {
-        ready = false;
-        status("Resize failed: " + e.message + " — reload page to resync");
-      } finally {
-        loading = false;
-        $("gridSize").disabled = !ready;
       }
-    };
 
-    $("point").onchange = (e) => {
-      selected = Number(e.target.value);
-      controls();
-      draw();
-    };
-
-    $("px").oninput = (e) => {
-      if (points[selected])
-        setPoint(selected, +e.target.value, points[selected].y);
-    };
-
-    $("py").oninput = (e) => {
-      if (points[selected])
-        setPoint(selected, points[selected].x, +e.target.value);
-    };
-
-    $("grid").onchange = draw;
-
-    function pos(e) {
-      let r = c.getBoundingClientRect();
-      return [
-        ((e.clientX - r.left) * c.width) / r.width,
-        ((e.clientY - r.top) * c.height) / r.height,
-      ];
-    }
-
-    c.onpointerdown = (e) => {
-      if (!ready || loading) return;
-      let [x, y] = pos(e),
-        best = 20;
-      drag = -1;
-
-      points.forEach((p, i) => {
-        let d = Math.hypot(x - X(p.x), y - Y(p.y));
-        if (d < best) {
-          best = d;
-          drag = i;
-        }
-      });
-
-      if (drag >= 0) {
-        selected = drag;
-        c.setPointerCapture(e.pointerId);
+      function setPoint(i, x, y) {
+        if (!ready || loading || !points[i]) return;
+        points[i] = { x: clamp(x), y: clamp(y) };
+        pending.set(i, { type: "warp.update", pointIndex: i, ...points[i] });
         controls();
         draw();
+
+        activePreset = null;
+        updatePresetButtons();
       }
-    };
 
-    c.onpointermove = (e) => {
-      if (drag < 0) return;
-      let [x, y] = pos(e);
-      setPoint(drag, (x - 180) / 640, (480 - y) / 360);
-    };
+      for (const axis of ["x", "y"]) {
+        const field = $("v" + axis);
 
-    c.onpointerup = c.onpointercancel = c.onlostpointercapture = () => {
-      drag = -1;
-      flush();
-    };
+        function commit() {
+          const p = points[selected];
 
-    let activePreset = null;
+          if (!p) return;
 
-    const presetGroups = [
-      {
-        name: "Curvature",
-        items: [
-          ["curve", "Curved In"],
-          ["curveOut", "Curved Out"],
-          ["curveVertical", "Vertical Curve"],
-          ["barrel", "Barrel"],
-          ["pincushion", "Pincushion"]
-        ]
-      },
-      {
-        name: "Keystone",
-        items: [
-          ["keystone", "Keystone Top"],
-          ["keystoneBottom", "Keystone Bottom"],
-          ["keystoneLeft", "Keystone Left"],
-          ["keystoneRight", "Keystone Right"]
-        ]
-      },
-      {
-        name: "Arc & Wave",
-        items: [
-          ["arcUp", "Arc Up"],
-          ["arc", "Arc Down"],
-          ["waveX", "Wave X"],
-          ["waveY", "Wave Y"]
-        ]
-      },
-      {
-        name: "Transform",
-        items: [
-          ["skewX", "Skew X"],
-          ["skewY", "Skew Y"],
-          ["twist", "Twist"],
-          ["perspective", "Perspective"]
-        ]
+          const value = field.valueAsNumber;
+
+          if (ready && !loading && Number.isFinite(value)) {
+            const n = Math.round(clamp(value) * 1000) / 1000;
+
+            setPoint(selected, axis === "x" ? n : p.x, axis === "y" ? n : p.y);
+          } else {
+            controls();
+          }
+        }
+
+        field.addEventListener("change", commit);
+
+        field.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            field.blur();
+          }
+
+          if (e.key === "Escape") {
+            e.preventDefault();
+            controls();
+            field.blur();
+          }
+        });
       }
-    ];
 
-    function createPresetButtons() {
-      $("warpPresets").innerHTML = presetGroups.map(group => `
+      async function flush() {
+        if (busy || loading || !pending.size) return;
+        busy = true;
+        const [i, data] = pending.entries().next().value;
+        pending.delete(i);
+        try {
+          await api("/api/warp/update", { ...data, projectorIndex: warpIndex });
+          status(pending.size ? "Sending…" : "Commands queued");
+        } catch (e) {
+          if (!pending.has(i)) pending.set(i, data);
+          status("Update failed — retrying");
+        } finally {
+          busy = false;
+        }
+      }
+
+      setInterval(flush, 33);
+
+      async function load() {
+        if (busy || pending.size || drag >= 0 || loading) return;
+        loading = true;
+        try {
+          const s = await api("/api/warp?projector=" + warpIndex);
+          if (
+            !Number.isInteger(s.columns) ||
+            !Number.isInteger(s.rows) ||
+            s.columns < 2 ||
+            s.rows < 2 ||
+            !Array.isArray(s.points) ||
+            s.points.length !== s.columns * s.rows ||
+            !s.points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y))
+          )
+            throw Error("Invalid grid");
+          cols = s.columns;
+          rows = s.rows;
+          points = s.points;
+          selected = 0;
+
+          $("point").replaceChildren(
+            ...points.map((_, i) => new Option("Point " + i, i)),
+          );
+
+          ready = true;
+          syncGridSize();
+          controls();
+          draw();
+          status("Unity Connected");
+        } catch (e) {
+          status("Load failed: " + e.message);
+        } finally {
+          loading = false;
+          $("gridSize").disabled = !ready;
+        }
+      }
+
+      for (let n = 2; n <= 17; n++) {
+        $("gridSize").add(new Option(`${n} × ${n}`, `${n},${n}`));
+      }
+
+      function syncGridSize() {
+        const value = `${cols},${rows}`;
+
+        if (![...$("gridSize").options].some((o) => o.value === value)) {
+          $("gridSize").add(new Option(`${cols} × ${rows}`, value));
+        }
+
+        $("gridSize").value = value;
+
+        $("pointCount").textContent = `${points.length} Control Points`;
+      }
+
+      $("gridSize").onchange = async () => {
+        const [columns, newRows] = $("gridSize").value.split(",").map(Number);
+        if (!ready || loading || busy || pending.size || drag >= 0) {
+          syncGridSize();
+          status("Wait for pending warp updates, then retry");
+          return;
+        }
+
+        if (
+          !$("preserveGrid").checked &&
+          !confirm("Reset geometry while changing grid size?")
+        ) {
+          syncGridSize();
+          return;
+        }
+
+        loading = true;
+        $("gridSize").disabled = true;
+        const requestId =
+          Date.now().toString(36) + Math.random().toString(36).slice(2);
+        try {
+          status("Resizing grid…");
+          await api("/api/warp/update", {
+            type: "warp.resize",
+            projectorIndex: warpIndex,
+            columns,
+            rows: newRows,
+            preserve: $("preserveGrid").checked,
+            requestId,
+          });
+          let s;
+          for (let attempt = 0; attempt < 100; attempt++) {
+            s = await api("/api/warp?projector=" + warpIndex);
+            if (
+              s.resizeId === requestId &&
+              s.columns === columns &&
+              s.rows === newRows &&
+              Array.isArray(s.points) &&
+              s.points.length === columns * newRows &&
+              s.points.every(
+                (p) => Number.isFinite(p.x) && Number.isFinite(p.y),
+              )
+            )
+              break;
+            s = null;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+          if (!s) throw Error("Resize not confirmed by Unity");
+          cols = s.columns;
+          rows = s.rows;
+          points = s.points;
+          selected = 0;
+          activePreset = null;
+          $("point").replaceChildren(
+            ...points.map((_, i) => new Option("Point " + i, i)),
+          );
+          $("warpStrength").value = 100;
+          $("warpStrengthValue").textContent = "100%";
+          updatePresetButtons();
+          syncGridSize();
+          controls();
+          draw();
+          status("Unity Connected");
+        } catch (e) {
+          ready = false;
+          status("Resize failed: " + e.message + " — reload page to resync");
+        } finally {
+          loading = false;
+          $("gridSize").disabled = !ready;
+        }
+      };
+
+      $("point").onchange = (e) => {
+        selected = Number(e.target.value);
+        controls();
+        draw();
+      };
+
+      $("px").oninput = (e) => {
+        if (points[selected])
+          setPoint(selected, +e.target.value, points[selected].y);
+      };
+
+      $("py").oninput = (e) => {
+        if (points[selected])
+          setPoint(selected, points[selected].x, +e.target.value);
+      };
+
+      $("grid").onchange = draw;
+
+      function pos(e) {
+        let r = c.getBoundingClientRect();
+        return [
+          ((e.clientX - r.left) * c.width) / r.width,
+          ((e.clientY - r.top) * c.height) / r.height,
+        ];
+      }
+
+      c.onpointerdown = (e) => {
+        if (!ready || loading) return;
+        let [x, y] = pos(e),
+          best = 20;
+        drag = -1;
+
+        points.forEach((p, i) => {
+          let d = Math.hypot(x - X(p.x), y - Y(p.y));
+          if (d < best) {
+            best = d;
+            drag = i;
+          }
+        });
+
+        if (drag >= 0) {
+          selected = drag;
+          c.setPointerCapture(e.pointerId);
+          controls();
+          draw();
+        }
+      };
+
+      c.onpointermove = (e) => {
+        if (drag < 0) return;
+        let [x, y] = pos(e);
+        setPoint(drag, (x - 180) / 640, (480 - y) / 360);
+      };
+
+      c.onpointerup =
+        c.onpointercancel =
+        c.onlostpointercapture =
+          () => {
+            drag = -1;
+            flush();
+          };
+
+      let activePreset = null;
+
+      const presetGroups = [
+        {
+          name: "Curvature",
+          items: [
+            ["curve", "Curved In"],
+            ["curveOut", "Curved Out"],
+            ["curveVertical", "Vertical Curve"],
+            ["barrel", "Barrel"],
+            ["pincushion", "Pincushion"],
+          ],
+        },
+        {
+          name: "Keystone",
+          items: [
+            ["keystone", "Keystone Top"],
+            ["keystoneBottom", "Keystone Bottom"],
+            ["keystoneLeft", "Keystone Left"],
+            ["keystoneRight", "Keystone Right"],
+          ],
+        },
+        {
+          name: "Arc & Wave",
+          items: [
+            ["arcUp", "Arc Up"],
+            ["arc", "Arc Down"],
+            ["waveX", "Wave X"],
+            ["waveY", "Wave Y"],
+          ],
+        },
+        {
+          name: "Transform",
+          items: [
+            ["skewX", "Skew X"],
+            ["skewY", "Skew Y"],
+            ["twist", "Twist"],
+            ["perspective", "Perspective"],
+          ],
+        },
+      ];
+
+      function createPresetButtons() {
+        $("warpPresets").innerHTML = presetGroups
+          .map(
+            (group) => `
         <div class="small text-secondary mt-3 mb-2">
           ${group.name}
         </div>
@@ -691,264 +981,261 @@
         <div class="d-grid gap-2"
             style="grid-template-columns: repeat(2,minmax(0,1fr))">
 
-          ${group.items.map(([id, label]) => `
+          ${group.items
+            .map(
+              ([id, label]) => `
             <button type="button"
                     class="btn btn-outline-light"
                     data-preset="${id}">
               ${label}
             </button>
-          `).join("")}
+          `,
+            )
+            .join("")}
 
         </div>
-      `).join("");
-    }
-
-    createPresetButtons();
-
-    function calculatePreset(mode, u, v) {
-
-      const dx = u - 0.5;
-      const dy = v - 0.5;
-      const r2 = dx * dx + dy * dy;
-
-      let x = u;
-      let y = v;
-
-      switch (mode) {
-
-        // Curvature
-
-        case "curve":
-          y = v + (1 - 2 * v) *
-            Math.sin(u * Math.PI) * 0.15;
-          break;
-
-        case "curveOut":
-          y = v - (1 - 2 * v) *
-            Math.sin(u * Math.PI) * 0.15;
-          break;
-
-        case "curveVertical":
-          x = u + (1 - 2 * u) *
-            Math.sin(v * Math.PI) * 0.15;
-          break;
-
-        case "barrel": {
-          const factor = 1 - 0.6 * r2;
-
-          x = 0.5 + dx * factor;
-          y = 0.5 + dy * factor;
-          break;
-        }
-
-        case "pincushion": {
-          const factor = 1 + 0.6 * r2;
-
-          x = 0.5 + dx * factor;
-          y = 0.5 + dy * factor;
-          break;
-        }
-
-        // Keystone
-
-        case "keystone":
-          x = 0.15 * v + u * (1 - 0.3 * v);
-          break;
-
-        case "keystoneBottom":
-          x = 0.15 * (1 - v) +
-            u * (0.7 + 0.3 * v);
-          break;
-
-        case "keystoneLeft":
-          y = 0.15 * (1 - u) +
-            v * (0.7 + 0.3 * u);
-          break;
-
-        case "keystoneRight":
-          y = 0.15 * u + v * (1 - 0.3 * u);
-          break;
-
-        // Arc & Wave
-
-        case "arcUp":
-          y = v + Math.sin(u * Math.PI) * 0.13;
-          break;
-
-        case "arc":
-          y = v - Math.sin(u * Math.PI) * 0.13;
-          break;
-
-        case "waveX":
-          x = u + Math.sin(v * Math.PI * 2) * 0.1;
-          break;
-
-        case "waveY":
-          y = v + Math.sin(u * Math.PI * 2) * 0.1;
-          break;
-
-        // Transform
-
-        case "skewX":
-          x = u + dy * 0.3;
-          break;
-
-        case "skewY":
-          y = v + dx * 0.3;
-          break;
-
-        case "twist": {
-          const angle = 0.65 * (1 - 2 * r2);
-          const cos = Math.cos(angle);
-          const sin = Math.sin(angle);
-
-          x = 0.5 + dx * cos - dy * sin;
-          y = 0.5 + dx * sin + dy * cos;
-          break;
-        }
-
-        case "perspective": {
-          const depth = 1 + dx * 0.4 + dy * 0.25;
-
-          x = 0.5 + dx / depth;
-          y = 0.5 + dy / depth;
-          break;
-        }
-
-        case "reset":
-          x = u;
-          y = v;
-          break;
+      `,
+          )
+          .join("");
       }
 
-      return { x, y };
-    }
+      createPresetButtons();
 
-    function updatePresetButtons() {
+      function calculatePreset(mode, u, v) {
+        const dx = u - 0.5;
+        const dy = v - 0.5;
+        const r2 = dx * dx + dy * dy;
 
-      document.querySelectorAll(
-        "#warpPresets [data-preset]"
-      ).forEach(button => {
+        let x = u;
+        let y = v;
 
-        const active =
-          button.dataset.preset === activePreset;
+        switch (mode) {
+          // Curvature
 
-        button.classList.toggle("btn-primary", active);
-        button.classList.toggle("btn-outline-light", !active);
+          case "curve":
+            y = v + (1 - 2 * v) * Math.sin(u * Math.PI) * 0.15;
+            break;
 
-        button.setAttribute("aria-pressed", String(active));
+          case "curveOut":
+            y = v - (1 - 2 * v) * Math.sin(u * Math.PI) * 0.15;
+            break;
+
+          case "curveVertical":
+            x = u + (1 - 2 * u) * Math.sin(v * Math.PI) * 0.15;
+            break;
+
+          case "barrel": {
+            const factor = 1 - 0.6 * r2;
+
+            x = 0.5 + dx * factor;
+            y = 0.5 + dy * factor;
+            break;
+          }
+
+          case "pincushion": {
+            const factor = 1 + 0.6 * r2;
+
+            x = 0.5 + dx * factor;
+            y = 0.5 + dy * factor;
+            break;
+          }
+
+          // Keystone
+
+          case "keystone":
+            x = 0.15 * v + u * (1 - 0.3 * v);
+            break;
+
+          case "keystoneBottom":
+            x = 0.15 * (1 - v) + u * (0.7 + 0.3 * v);
+            break;
+
+          case "keystoneLeft":
+            y = 0.15 * (1 - u) + v * (0.7 + 0.3 * u);
+            break;
+
+          case "keystoneRight":
+            y = 0.15 * u + v * (1 - 0.3 * u);
+            break;
+
+          // Arc & Wave
+
+          case "arcUp":
+            y = v + Math.sin(u * Math.PI) * 0.13;
+            break;
+
+          case "arc":
+            y = v - Math.sin(u * Math.PI) * 0.13;
+            break;
+
+          case "waveX":
+            x = u + Math.sin(v * Math.PI * 2) * 0.1;
+            break;
+
+          case "waveY":
+            y = v + Math.sin(u * Math.PI * 2) * 0.1;
+            break;
+
+          // Transform
+
+          case "skewX":
+            x = u + dy * 0.3;
+            break;
+
+          case "skewY":
+            y = v + dx * 0.3;
+            break;
+
+          case "twist": {
+            const angle = 0.65 * (1 - 2 * r2);
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+
+            x = 0.5 + dx * cos - dy * sin;
+            y = 0.5 + dx * sin + dy * cos;
+            break;
+          }
+
+          case "perspective": {
+            const depth = 1 + dx * 0.4 + dy * 0.25;
+
+            x = 0.5 + dx / depth;
+            y = 0.5 + dy / depth;
+            break;
+          }
+
+          case "reset":
+            x = u;
+            y = v;
+            break;
+        }
+
+        return { x, y };
+      }
+
+      function updatePresetButtons() {
+        document
+          .querySelectorAll("#warpPresets [data-preset]")
+          .forEach((button) => {
+            const active = button.dataset.preset === activePreset;
+
+            button.classList.toggle("btn-primary", active);
+            button.classList.toggle("btn-outline-light", !active);
+
+            button.setAttribute("aria-pressed", String(active));
+          });
+
+        $("warpStrength").disabled = !activePreset;
+      }
+
+      function applyPreset(mode) {
+        if (!ready || loading || drag >= 0) return;
+
+        if (mode === "reset") {
+          activePreset = null;
+
+          $("warpStrength").value = 100;
+          $("warpStrengthValue").textContent = "100%";
+        } else {
+          activePreset = mode;
+        }
+
+        const strength = Number($("warpStrength").value) / 100;
+
+        for (let i = 0; i < points.length; i++) {
+          const u = (i % cols) / (cols - 1);
+          const v = Math.floor(i / cols) / (rows - 1);
+
+          const p = calculatePreset(mode, u, v);
+
+          const x = clamp(u + (p.x - u) * strength);
+          const y = clamp(v + (p.y - v) * strength);
+
+          points[i] = { x, y };
+
+          pending.set(i, {
+            type: "warp.update",
+            pointIndex: i,
+            x,
+            y,
+          });
+        }
+
+        updatePresetButtons();
+
+        controls();
+        draw();
+        flush();
+      }
+
+      document.querySelectorAll("[data-preset]").forEach((button) => {
+        button.addEventListener("click", () => {
+          applyPreset(button.dataset.preset);
+        });
       });
 
-      $("warpStrength").disabled = !activePreset;
-    }
+      $("warpStrength").addEventListener("input", () => {
+        $("warpStrengthValue").textContent = $("warpStrength").value + "%";
 
-    function applyPreset(mode) {
-
-      if (!ready || loading || drag >= 0) return;
-
-      if (mode === "reset") {
-
-        activePreset = null;
-
-        $("warpStrength").value = 100;
-        $("warpStrengthValue").textContent = "100%";
-
-      } else {
-
-        activePreset = mode;
-      }
-
-      const strength = Number($("warpStrength").value) / 100;
-
-      for (let i = 0; i < points.length; i++) {
-
-        const u = (i % cols) / (cols - 1);
-        const v = Math.floor(i / cols) / (rows - 1);
-
-        const p = calculatePreset(mode, u, v);
-
-        const x = clamp(u + (p.x - u) * strength);
-        const y = clamp(v + (p.y - v) * strength);
-
-        points[i] = { x, y };
-
-        pending.set(i, {
-          type: "warp.update",
-          pointIndex: i,
-          x,
-          y
-        });
-      }
+        if (activePreset) {
+          applyPreset(activePreset);
+        }
+      });
 
       updatePresetButtons();
 
-      controls();
-      draw();
-      flush();
-    }
+      function updateAutoStatus() {
+        const autoFile = latestPlayback?.autoFile;
 
-    document.querySelectorAll("[data-preset]").forEach(button => {
+        const hasAutoFile = !!autoFile && galleryFiles.includes(autoFile);
 
-      button.addEventListener("click", () => {
-        applyPreset(button.dataset.preset);
-      });
+        $("autoStatus").hidden = !hasAutoFile;
 
-    });
-
-    $("warpStrength").addEventListener("input", () => {
-
-      $("warpStrengthValue").textContent =
-        $("warpStrength").value + "%";
-
-      if (activePreset) {
-        applyPreset(activePreset);
+        $("autoStatus").textContent = hasAutoFile
+          ? "Auto Play: " + autoFile
+          : "";
       }
-    });
 
-    updatePresetButtons();
+      let coverItems = [],
+        coverFiles = [],
+        coverLoaded = false;
+      const coverUrl = (name) =>
+        "/api/cover/image?name=" + encodeURIComponent(name);
 
-    function updateAutoStatus() {
-      const autoFile = latestPlayback?.autoFile;
+      function coverTotal() {
+        $("coverTotal").textContent =
+          coverItems.length +
+          " images / " +
+          coverItems.reduce((a, x) => a + (Number(x.seconds) || 0), 0) +
+          " seconds";
+      }
 
-      const hasAutoFile =
-        !!autoFile && galleryFiles.includes(autoFile);
+      function renderCover() {
+        $("coverLibrary").replaceChildren();
+        $("coverPlaylist").replaceChildren();
+        for (const name of coverFiles) {
+          const col = document.createElement("div");
+          col.className = "col";
 
-      $("autoStatus").hidden = !hasAutoFile;
+          const card = document.createElement("div");
+          card.className = "card card-body p-2";
 
-      $("autoStatus").textContent = hasAutoFile
-        ? "Auto Play: " + autoFile
-        : "";
-    }
+          const img = document.createElement("img");
+          img.src = coverUrl(name);
+          img.style.cssText =
+            "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
 
-    let coverItems = [], coverFiles = [], coverLoaded = false;
-    const coverUrl = name => "/api/cover/image?name=" + encodeURIComponent(name);
+          const label = document.createElement("div");
+          label.className = "small text-break";
+          label.textContent = name;
 
-    function coverTotal() { $("coverTotal").textContent = coverItems.length + " images / " + coverItems.reduce((a, x) => a + (Number(x.seconds) || 0), 0) + " seconds"; }
+          const add = document.createElement("button");
 
-    function renderCover() {
-      $("coverLibrary").replaceChildren(); $("coverPlaylist").replaceChildren();
-      for (const name of coverFiles) {
-        const col = document.createElement("div");
-        col.className = "col";
+          add.className = "btn btn-success btn-sm gallery-btn flex-grow-1";
+          add.title = "Add to playlist";
+          add.setAttribute("aria-label", "Add to playlist");
 
-        const card = document.createElement("div");
-        card.className = "card card-body p-2";
-
-        const img = document.createElement("img");
-        img.src = coverUrl(name);
-        img.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
-
-        const label = document.createElement("div");
-        label.className = "small text-break";
-        label.textContent = name;
-
-        const add = document.createElement("button");
-
-        add.className = "btn btn-success btn-sm gallery-btn flex-grow-1";
-        add.title = "Add to playlist";
-        add.setAttribute("aria-label", "Add to playlist");
-
-        add.innerHTML = `
+          add.innerHTML = `
           <svg viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -959,24 +1246,24 @@
           </svg>
         `;
 
-        add.onclick = () => {
-          coverItems.push({
-            name,
-            seconds: 10
-          });
+          add.onclick = () => {
+            coverItems.push({
+              name,
+              seconds: 10,
+            });
 
-          renderCover();
+            renderCover();
 
-          scheduleCoverSave();
-        };
+            scheduleCoverSave();
+          };
 
-        const del = document.createElement("button");
+          const del = document.createElement("button");
 
-        del.className = "btn btn-outline-danger btn-sm gallery-btn";
-        del.title = "Delete file";
-        del.setAttribute("aria-label", "Delete file");
+          del.className = "btn btn-outline-danger btn-sm gallery-btn";
+          del.title = "Delete file";
+          del.setAttribute("aria-label", "Delete file");
 
-        del.innerHTML = `
+          del.innerHTML = `
           <svg viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -988,497 +1275,886 @@
           </svg>
         `;
 
-        del.onclick = async () => {
-          if (!confirm("Delete " + name + "?")) return;
+          del.onclick = async () => {
+            if (!confirm("Delete " + name + "?")) return;
 
-          try {
-            await api(
-              "/api/cover/delete?name=" + encodeURIComponent(name),
-              {}
-            );
+            try {
+              await api(
+                "/api/cover/delete?name=" + encodeURIComponent(name),
+                {},
+              );
 
-            coverItems = coverItems.filter(x => x.name !== name);
+              coverItems = coverItems.filter((x) => x.name !== name);
 
-            await waitCover(
-              () => api("/api/cover/list"),
-              x => !x.files.includes(name)
-            );
+              await waitCover(
+                () => api("/api/cover/list"),
+                (x) => !x.files.includes(name),
+              );
 
-            await loadCoverFiles();
+              await loadCoverFiles();
+
+              scheduleCoverSave();
+            } catch (e) {
+              $("coverMessage").textContent = e.message;
+            }
+          };
+          const actions = document.createElement("div");
+
+          actions.className = "d-flex gap-2 mt-2";
+
+          actions.append(add, del);
+
+          card.append(img, label, actions);
+
+          col.append(card);
+
+          $("coverLibrary").append(col);
+        }
+
+        coverItems.forEach((item, i) => {
+          const row = document.createElement("div");
+          row.className =
+            "d-flex align-items-center gap-2 border rounded p-2 mb-2 flex-wrap";
+
+          const img = document.createElement("img");
+          img.src = coverUrl(item.name);
+          img.style.cssText =
+            "width:80px;height:45px;object-fit:contain;background:black";
+
+          const label = document.createElement("span");
+          label.className = "flex-grow-1 text-break";
+          label.textContent = i + 1 + ". " + item.name;
+
+          const seconds = document.createElement("input");
+          seconds.type = "number";
+          seconds.min = 1;
+          seconds.max = 86400;
+          seconds.step = 1;
+          seconds.value = item.seconds;
+          seconds.className = "form-control";
+          seconds.style.width = "85px";
+          seconds.setAttribute("aria-label", "Duration in seconds");
+          seconds.oninput = () => {
+            item.seconds = Number(seconds.value);
+            coverTotal();
 
             scheduleCoverSave();
+          };
+          row.append(img, label, seconds, document.createTextNode("sec"));
+          for (const [title, fn, disabled] of [
+            [
+              "↑",
+              () => {
+                [coverItems[i - 1], coverItems[i]] = [
+                  coverItems[i],
+                  coverItems[i - 1],
+                ];
+              },
+              i === 0,
+            ],
+            [
+              "↓",
+              () => {
+                [coverItems[i + 1], coverItems[i]] = [
+                  coverItems[i],
+                  coverItems[i + 1],
+                ];
+              },
+              i === coverItems.length - 1,
+            ],
+            ["Remove", () => coverItems.splice(i, 1), false],
+          ]) {
+            const b = document.createElement("button");
+            b.className = "btn btn-outline-light btn-sm";
+            b.textContent = title;
+            b.disabled = disabled;
+            b.onclick = () => {
+              fn();
 
-          } catch (e) {
-            $("coverMessage").textContent = e.message;
+              renderCover();
+
+              scheduleCoverSave();
+            };
+            row.append(b);
           }
-        };
-        const actions = document.createElement("div");
-
-        actions.className = "d-flex gap-2 mt-2";
-
-        actions.append(add, del);
-
-        card.append(img, label, actions);
-
-        col.append(card);
-
-        $("coverLibrary").append(col);
+          $("coverPlaylist").append(row);
+        });
+        coverTotal();
       }
 
-      coverItems.forEach((item, i) => {
-        const row = document.createElement("div");
-        row.className = "d-flex align-items-center gap-2 border rounded p-2 mb-2 flex-wrap";
+      function updateCoverSettings() {
+        const enabled = $("coverEnabled");
+        const loop = $("coverLoop");
+        const returnCover = $("coverReturn");
 
-        const img = document.createElement("img");
-        img.src = coverUrl(item.name);
-        img.style.cssText = "width:80px;height:45px;object-fit:contain;background:black";
+        if (!enabled.checked) {
+          loop.checked = false;
+          returnCover.checked = false;
 
-        const label = document.createElement("span");
-        label.className = "flex-grow-1 text-break";
-        label.textContent = (i + 1) + ". " + item.name;
+          loop.disabled = true;
+          returnCover.disabled = true;
 
-        const seconds = document.createElement("input");
-        seconds.type = "number"; seconds.min = 1;
-        seconds.max = 86400;
-        seconds.step = 1;
-        seconds.value = item.seconds;
-        seconds.className = "form-control";
-        seconds.style.width = "85px";
-        seconds.setAttribute("aria-label", "Duration in seconds");
-        seconds.oninput = () => {
-          item.seconds = Number(seconds.value);
-          coverTotal();
+          return;
+        }
+
+        if (loop.checked) {
+          returnCover.checked = false;
+        }
+
+        loop.disabled = returnCover.checked;
+        returnCover.disabled = loop.checked;
+      }
+
+      ["coverEnabled", "coverLoop", "coverReturn"].forEach((id) => {
+        $(id).addEventListener("change", () => {
+          updateCoverSettings();
 
           scheduleCoverSave();
-        };
-        row.append(img, label, seconds, document.createTextNode("sec"));
-        for (const [title, fn, disabled] of [["↑", () => { [coverItems[i - 1], coverItems[i]] = [coverItems[i], coverItems[i - 1]]; }, i === 0], ["↓", () => { [coverItems[i + 1], coverItems[i]] = [coverItems[i], coverItems[i + 1]]; }, i === coverItems.length - 1], ["Remove", () => coverItems.splice(i, 1), false]]) {
-          const b = document.createElement("button");
-          b.className = "btn btn-outline-light btn-sm";
-          b.textContent = title; b.disabled = disabled;
-          b.onclick = () => {
+        });
+      });
 
-            fn();
-
-            renderCover();
-
-            scheduleCoverSave();
-          }; row.append(b);
+      async function waitCover(get, check) {
+        for (let i = 0; i < 40; i++) {
+          const s = await get();
+          if (check(s)) return s;
+          await new Promise((r) => setTimeout(r, 100));
         }
-        $("coverPlaylist").append(row);
-      }); coverTotal();
-    }
-
-    function updateCoverSettings() {
-
-      const enabled = $("coverEnabled");
-      const loop = $("coverLoop");
-      const returnCover = $("coverReturn");
-
-      if (!enabled.checked) {
-
-        loop.checked = false;
-        returnCover.checked = false;
-
-        loop.disabled = true;
-        returnCover.disabled = true;
-
-        return;
+        throw Error("Unity did not confirm the change");
       }
 
-      if (loop.checked) {
-        returnCover.checked = false;
+      async function loadCoverFiles() {
+        coverFiles = (await api("/api/cover/list")).files;
+        renderCover();
       }
 
-      loop.disabled = returnCover.checked;
-      returnCover.disabled = loop.checked;
-    }
+      async function loadCover() {
+        try {
+          if (!coverLoaded) {
+            const s = await api("/api/cover/config");
+            $("coverEnabled").checked = s.enabled;
+            $("coverLoop").checked = s.loop;
+            $("coverReturn").checked = s.returnToCover;
+            updateCoverSettings();
+            coverItems = s.items || [];
+            coverLoaded = true;
+          }
+          await loadCoverFiles();
+        } catch (e) {
+          $("coverMessage").textContent = e.message;
+        }
+      }
 
-    [
-      "coverEnabled",
-      "coverLoop",
-      "coverReturn"
-    ].forEach(id => {
+      $("coverUpload").onclick = async () => {
+        const files = [...$("coverFile").files];
+        $("coverUpload").disabled = true;
+        try {
+          for (const f of files) {
+            const r = await fetch(
+              "/api/cover/upload?name=" + encodeURIComponent(f.name),
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/octet-stream" },
+                body: f,
+              },
+            );
+            if (!r.ok) throw Error(await r.text());
+          }
+          $("coverFile").value = "";
+          $("coverMessage").textContent = "Upload complete";
+        } catch (e) {
+          $("coverMessage").textContent = e.message;
+        } finally {
+          $("coverUpload").disabled = false;
+          await loadCoverFiles();
+        }
+      };
 
-      $(id).addEventListener("change", () => {
+      let coverSaveTimer = null;
+      let coverSaving = false;
+      let coverSavePending = false;
+
+      function scheduleCoverSave() {
+        if (!coverLoaded) return;
+
+        coverSavePending = true;
+
+        clearTimeout(coverSaveTimer);
+
+        $("coverMessage").textContent = "Saving...";
+
+        coverSaveTimer = setTimeout(saveCoverSettings, 500);
+      }
+
+      async function saveCoverSettings() {
+        if (!coverLoaded || coverSaving || !coverSavePending) return;
+
+        coverSaving = true;
+        coverSavePending = false;
 
         updateCoverSettings();
 
-        scheduleCoverSave();
-      });
+        const s = {
+          enabled: $("coverEnabled").checked,
+          loop: $("coverLoop").checked,
+          returnToCover: $("coverReturn").checked,
 
-    });
+          items: coverItems.map((x) => ({
+            name: x.name,
+            seconds: Number(x.seconds),
+          })),
+        };
 
-    async function waitCover(get, check) {
-      for (let i = 0; i < 40; i++) {
-        const s = await get();
-        if (check(s)) return s;
-        await new Promise(r => setTimeout(r, 100));
-      } throw Error("Unity did not confirm the change");
-    }
+        try {
+          if (
+            s.items.length > 200 ||
+            s.items.some(
+              (x) =>
+                !Number.isFinite(x.seconds) ||
+                x.seconds < 1 ||
+                x.seconds > 86400,
+            )
+          ) {
+            throw new Error("Use 1–86400 seconds and at most 200 images");
+          }
 
-    async function loadCoverFiles() { coverFiles = (await api("/api/cover/list")).files; renderCover(); }
+          await api("/api/cover/config", s);
 
-    async function loadCover() {
-      try {
-        if (!coverLoaded) {
-          const s = await api("/api/cover/config");
-          $("coverEnabled").checked = s.enabled;
-          $("coverLoop").checked = s.loop;
-          $("coverReturn").checked = s.returnToCover;
-          updateCoverSettings();
-          coverItems = s.items || []; coverLoaded = true;
-        } await loadCoverFiles();
-      } catch (e) { $("coverMessage").textContent = e.message; }
-    }
-
-    $("coverUpload").onclick = async () => {
-      const files = [...$("coverFile").files];
-      $("coverUpload").disabled = true;
-      try {
-        for (const f of files) {
-          const r = await fetch("/api/cover/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f });
-          if (!r.ok) throw Error(await r.text());
-        } $("coverFile").value = ""; $("coverMessage").textContent = "Upload complete";
-      } catch (e) { $("coverMessage").textContent = e.message; } finally { $("coverUpload").disabled = false; await loadCoverFiles(); }
-    };
-
-    let coverSaveTimer = null;
-    let coverSaving = false;
-    let coverSavePending = false;
-
-    function scheduleCoverSave() {
-
-      if (!coverLoaded) return;
-
-      coverSavePending = true;
-
-      clearTimeout(coverSaveTimer);
-
-      $("coverMessage").textContent = "Saving...";
-
-      coverSaveTimer = setTimeout(saveCoverSettings, 500);
-    }
-
-    async function saveCoverSettings() {
-      if (!coverLoaded || coverSaving || !coverSavePending)
-        return;
-
-      coverSaving = true;
-      coverSavePending = false;
-
-      updateCoverSettings();
-
-      const s = {
-        enabled: $("coverEnabled").checked,
-        loop: $("coverLoop").checked,
-        returnToCover: $("coverReturn").checked,
-
-        items: coverItems.map(x => ({
-          name: x.name,
-          seconds: Number(x.seconds)
-        }))
-      };
-
-      try {
-        if (
-          s.items.length > 200 ||
-          s.items.some(x =>
-            !Number.isFinite(x.seconds) ||
-            x.seconds < 1 ||
-            x.seconds > 86400
-          )
-        ) {
-          throw new Error(
-            "Use 1–86400 seconds and at most 200 images"
+          await waitCover(
+            () => api("/api/cover/config"),
+            (x) =>
+              x.enabled === s.enabled &&
+              x.loop === s.loop &&
+              x.returnToCover === s.returnToCover &&
+              JSON.stringify(x.items) === JSON.stringify(s.items),
           );
-        }
 
-        await api("/api/cover/config", s);
+          $("coverMessage").textContent = coverSavePending
+            ? "Saving..."
+            : "All changes saved";
+        } catch (e) {
+          $("coverMessage").textContent = "Save failed: " + e.message;
+        } finally {
+          coverSaving = false;
 
-        await waitCover(
-          () => api("/api/cover/config"),
-          x =>
-            x.enabled === s.enabled &&
-            x.loop === s.loop &&
-            x.returnToCover === s.returnToCover &&
-            JSON.stringify(x.items) === JSON.stringify(s.items)
-        );
-
-        $("coverMessage").textContent =
-          coverSavePending ? "Saving..." : "All changes saved";
-
-      } catch (e) {
-
-        $("coverMessage").textContent =
-          "Save failed: " + e.message;
-
-      } finally {
-
-        coverSaving = false;
-
-        if (coverSavePending) {
-          scheduleCoverSave();
+          if (coverSavePending) {
+            scheduleCoverSave();
+          }
         }
       }
-    }
 
-    function switchTab(tab) {
-      for (const id of ["cover", "video", "warp"]) {
+      function switchTab(tab) {
+        for (const id of ["cover", "video", "projection", "warp"]) {
+          const active = id === tab;
 
-        const active = id === tab;
+          $(id + "Panel").hidden = !active;
 
-        $(id + "Panel").hidden = !active;
+          $(id + "Tab").classList.toggle("active", active);
 
-        $(id + "Tab").classList.toggle(
-          "active",
-          active
-        );
-
-        $(id + "Tab").setAttribute(
-          "aria-selected",
-          String(active)
-        );
-      }
-
-      if (tab === "video") {
-
-        refreshVideos();
-        playback();
-
-      } else {
-
-        for (const v of $("mediaList")
-          .querySelectorAll("video")) {
-
-          v.pause();
+          $(id + "Tab").setAttribute("aria-selected", String(active));
         }
 
-        $("preview").pause();
-      }
+        if (tab === "video") {
+          refreshVideos();
+          playback();
+        } else {
+          for (const v of $("mediaList").querySelectorAll("video")) {
+            v.pause();
+          }
 
-      if (tab === "warp")
-        draw();
-
-      if (tab === "cover") {
-
-        loadCover();
-      }
-    }
-
-    $("coverTab").onclick = () => switchTab("cover");
-    $("warpTab").onclick = () => switchTab("warp");
-    $("videoTab").onclick = () => switchTab("video");
-
-    let galleryFiles = [], galleryLoading = false;
-
-    function updateCards(s) {
-      for (const card of $("mediaList").querySelectorAll(".card")) {
-        const active = card.dataset.name === s?.name;
-        const auto = card.dataset.name === s?.autoFile;
-        card.classList.toggle("border-danger", active);
-        const button = card.querySelector(".auto-video");
-        button.title = auto ? "Disable Auto Play" : "Set Auto Play";
-        button.setAttribute("aria-label", button.title);
-        button.classList.toggle("btn-info", auto);
-        button.classList.toggle("btn-outline-info", !auto);
-        button.setAttribute("aria-pressed", String(auto));
-        card.querySelector(".delete-video").disabled = active;
-      }
-    }
-
-    function renderGallery(files) {
-      const root = $("mediaList");
-      for (const v of root.querySelectorAll("video")) { v.pause(); v.removeAttribute("src"); v.load(); }
-      root.replaceChildren();
-      $("videoCount").textContent = files.length + " videos";
-      for (const name of files) {
-        const col = document.createElement("div");
-        col.className = "col";
-        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex gap-2"><button class="btn btn-success btn-sm flex-grow-1 gallery-btn play-video" type="button" title="Play on Unity" aria-label="Play on Unity"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button class="btn btn-outline-info btn-sm gallery-btn auto-video" type="button" title="Set Auto Play" aria-label="Set Auto Play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0"/></svg></button><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
-        const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
-        card.dataset.name = name; col.querySelector(".video-name").textContent = name;
-        v.onloadedmetadata = () => { duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
-        v.onerror = () => { duration.textContent = "Browser preview unavailable"; };
-        v.onplay = () => { for (const other of root.querySelectorAll("video")) if (other !== v) other.pause(); };
-        v.src = "/api/video/stream?name=" + encodeURIComponent(name);
-        col.querySelector(".auto-video").onclick = async () => {
-          await command("auto", { name, enabled: latestPlayback?.autoFile !== name });
-          await playback();
-        };
-        col.querySelector(".delete-video").onclick = async () => {
-          if (!confirm("Delete " + name + "?")) return;
-          v.pause(); v.removeAttribute("src"); v.load();
-          await command("delete", { name });
-          setTimeout(() => { refreshVideos(); playback(); }, 800);
-          setTimeout(() => { if (v.isConnected && !v.getAttribute("src")) v.src = "/api/video/stream?name=" + encodeURIComponent(name); }, 1800);
-        };
-        col.querySelector(".play-video").onclick = async () => {
-          v.pause(); try {
-            await api("/api/video/control", { action: "select", name });
-            await api("/api/video/control", { action: "play" });
-          } catch (e) { $("mediaMessage").textContent = e.message; }
-        };
-        root.append(col);
-      }
-
-      if (!files.length) {
-        const empty = document.createElement("p");
-        empty.className = "col text-body-secondary";
-        empty.textContent = "No videos in StreamingAssets / video";
-        root.append(empty);
-      }
-
-      updateCards(latestPlayback);
-    }
-
-    async function refreshVideos() {
-      if (galleryLoading) return; galleryLoading = true;
-      try {
-        const data = await api("/api/video/list");
-        const files = data.files;
-        const hasVideos = files.length > 0;
-
-        $("autoStatus").hidden = !hasVideos;
-        $("playbackSection").hidden = !hasVideos;
-
-        if (!hasVideos) {
           $("preview").pause();
         }
 
-        if (JSON.stringify(files) !== JSON.stringify(galleryFiles) || !$("mediaList").children.length) {
-          galleryFiles = files; renderGallery(files);
+        if (tab === "warp") {
+          draw();
+          loadProjection();
+        }
+        if (tab === "projection") loadProjection();
+
+        if (tab === "cover") {
+          loadCover();
         }
       }
-      catch (e) { $("mediaMessage").textContent = e.message; }
-      finally {
+
+      $("coverTab").onclick = () => switchTab("cover");
+      $("warpTab").onclick = () => switchTab("warp");
+      $("videoTab").onclick = () => switchTab("video");
+
+      let galleryFiles = [],
         galleryLoading = false;
-        updateAutoStatus();
-      }
-    }
 
-    function progress(n) {
-      n = Math.round(n);
-      $("uploadProgress").style.width = n + "%";
-      $("uploadProgress").textContent = n + "%";
-      $("progressTrack").setAttribute("aria-valuenow", n);
-    }
-
-    $("uploadVideo").onclick = () => {
-      const file = $("videoFile").files[0];
-      if (!file) {
-        $("mediaMessage").textContent = "Select a video first.";
-        return;
-      }
-
-      const xhr = new XMLHttpRequest();
-      progress(0);
-      $("progressTrack").hidden = false;
-      $("mediaMessage").textContent = "Uploading…";
-      $("uploadVideo").disabled = true; $("videoFile").disabled = true;
-      xhr.open("POST", "/api/video/upload?name=" + encodeURIComponent(file.name));
-      xhr.setRequestHeader("Content-Type", "application/octet-stream");
-      xhr.upload.onprogress = e => { if (e.lengthComputable) progress(100 * e.loaded / e.total); };
-      xhr.onload = () => {
-        $("mediaMessage").textContent = xhr.responseText;
-        if (xhr.status === 201) {
-          progress(100);
-          $("videoFile").value = "";
-          refreshVideos();
+      function updateCards(s) {
+        for (const card of $("mediaList").querySelectorAll(".card")) {
+          const active = card.dataset.name === s?.name;
+          const auto = card.dataset.name === s?.autoFile;
+          card.classList.toggle("border-danger", active);
+          const button = card.querySelector(".auto-video");
+          button.title = auto ? "Disable Auto Play" : "Set Auto Play";
+          button.setAttribute("aria-label", button.title);
+          button.classList.toggle("btn-info", auto);
+          button.classList.toggle("btn-outline-info", !auto);
+          button.setAttribute("aria-pressed", String(auto));
+          card.querySelector(".delete-video").disabled = active;
         }
+      }
+
+      function renderGallery(files) {
+        const root = $("mediaList");
+        for (const v of root.querySelectorAll("video")) {
+          v.pause();
+          v.removeAttribute("src");
+          v.load();
+        }
+        root.replaceChildren();
+        $("videoCount").textContent = files.length + " videos";
+        for (const name of files) {
+          const col = document.createElement("div");
+          col.className = "col";
+          col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex gap-2"><button class="btn btn-success btn-sm flex-grow-1 gallery-btn play-video" type="button" title="Play on Unity" aria-label="Play on Unity"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button class="btn btn-outline-info btn-sm gallery-btn auto-video" type="button" title="Set Auto Play" aria-label="Set Auto Play" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10M6.3 5.3a9 9 0 1 0 11.4 0"/></svg></button><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
+          const card = col.querySelector(".card"),
+            v = col.querySelector("video"),
+            duration = col.querySelector(".duration");
+          card.dataset.name = name;
+          col.querySelector(".video-name").textContent = name;
+          v.onloadedmetadata = () => {
+            duration.textContent = Number.isFinite(v.duration)
+              ? fmt(v.duration)
+              : "Unknown duration";
+            if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2);
+          };
+          v.onerror = () => {
+            duration.textContent = "Browser preview unavailable";
+          };
+          v.onplay = () => {
+            for (const other of root.querySelectorAll("video"))
+              if (other !== v) other.pause();
+          };
+          v.src = "/api/video/stream?name=" + encodeURIComponent(name);
+          col.querySelector(".auto-video").onclick = async () => {
+            await command("auto", {
+              name,
+              enabled: latestPlayback?.autoFile !== name,
+            });
+            await playback();
+          };
+          col.querySelector(".delete-video").onclick = async () => {
+            if (!confirm("Delete " + name + "?")) return;
+            v.pause();
+            v.removeAttribute("src");
+            v.load();
+            await command("delete", { name });
+            setTimeout(() => {
+              refreshVideos();
+              playback();
+            }, 800);
+            setTimeout(() => {
+              if (v.isConnected && !v.getAttribute("src"))
+                v.src = "/api/video/stream?name=" + encodeURIComponent(name);
+            }, 1800);
+          };
+          col.querySelector(".play-video").onclick = async () => {
+            v.pause();
+            try {
+              await api("/api/video/control", { action: "select", name });
+              await api("/api/video/control", { action: "play" });
+            } catch (e) {
+              $("mediaMessage").textContent = e.message;
+            }
+          };
+          root.append(col);
+        }
+
+        if (!files.length) {
+          const empty = document.createElement("p");
+          empty.className = "col text-body-secondary";
+          empty.textContent = "No videos in StreamingAssets / video";
+          root.append(empty);
+        }
+
+        updateCards(latestPlayback);
+      }
+
+      async function refreshVideos() {
+        if (galleryLoading) return;
+        galleryLoading = true;
+        try {
+          const data = await api("/api/video/list");
+          const files = data.files;
+          const hasVideos = files.length > 0;
+
+          $("autoStatus").hidden = !hasVideos;
+          $("playbackSection").hidden = !hasVideos;
+
+          if (!hasVideos) {
+            $("preview").pause();
+          }
+
+          if (
+            JSON.stringify(files) !== JSON.stringify(galleryFiles) ||
+            !$("mediaList").children.length
+          ) {
+            galleryFiles = files;
+            renderGallery(files);
+          }
+        } catch (e) {
+          $("mediaMessage").textContent = e.message;
+        } finally {
+          galleryLoading = false;
+          updateAutoStatus();
+        }
+      }
+
+      function progress(n) {
+        n = Math.round(n);
+        $("uploadProgress").style.width = n + "%";
+        $("uploadProgress").textContent = n + "%";
+        $("progressTrack").setAttribute("aria-valuenow", n);
+      }
+
+      $("uploadVideo").onclick = () => {
+        const file = $("videoFile").files[0];
+        if (!file) {
+          $("mediaMessage").textContent = "Select a video first.";
+          return;
+        }
+
+        const xhr = new XMLHttpRequest();
+        progress(0);
+        $("progressTrack").hidden = false;
+        $("mediaMessage").textContent = "Uploading…";
+        $("uploadVideo").disabled = true;
+        $("videoFile").disabled = true;
+        xhr.open(
+          "POST",
+          "/api/video/upload?name=" + encodeURIComponent(file.name),
+        );
+        xhr.setRequestHeader("Content-Type", "application/octet-stream");
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) progress((100 * e.loaded) / e.total);
+        };
+        xhr.onload = () => {
+          $("mediaMessage").textContent = xhr.responseText;
+          if (xhr.status === 201) {
+            progress(100);
+            $("videoFile").value = "";
+            refreshVideos();
+          }
+        };
+        xhr.onerror = () => {
+          $("mediaMessage").textContent = "Connection failed";
+        };
+        xhr.onloadend = () => {
+          $("progressTrack").hidden = true;
+          $("uploadVideo").disabled = false;
+          $("videoFile").disabled = false;
+        };
+        xhr.send(file);
       };
-      xhr.onerror = () => { $("mediaMessage").textContent = "Connection failed"; };
-      xhr.onloadend = () => {
-        $("progressTrack").hidden = true;
-        $("uploadVideo").disabled = false;
-        $("videoFile").disabled = false;
+
+      async function command(action, extra = {}) {
+        try {
+          await api("/api/video/control", { action, ...extra });
+        } catch (e) {
+          $("mediaMessage").textContent = e.message;
+        }
+      }
+
+      for (const action of ["play", "pause", "stop"])
+        $(action).onclick = () => command(action);
+      for (const action of ["loop", "mute"])
+        $(action).onchange = () =>
+          command(action, { enabled: $(action).checked });
+      for (const action of ["seek", "volume"])
+        $(action).onchange = () =>
+          command(action, { value: Number($(action).value) });
+
+      $("volume").oninput = () =>
+        ($("volumeLabel").textContent =
+          Math.round($("volume").value * 100) + "%");
+
+      const preview = $("preview");
+      let previewName = "",
+        latestPlayback = null;
+
+      function syncVideo(s) {
+        if ($("playbackSection").hidden) {
+          $("preview").pause();
+          return;
+        }
+        latestPlayback = s;
+        if (!$("syncPreview").checked || !s.name) {
+          preview.pause();
+          if (previewName) {
+            preview.removeAttribute("src");
+            preview.load();
+            previewName = "";
+          }
+          return;
+        }
+        if (previewName !== s.name) {
+          previewName = s.name;
+          preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name);
+          preview.load();
+        }
+        if (preview.readyState < 1) return;
+        const target = Number(s.time) || 0;
+        if (Math.abs(preview.currentTime - target) > 0.45 && !preview.seeking) {
+          try {
+            preview.currentTime = target;
+          } catch (e) {}
+        }
+        if (s.status === "Playing") {
+          if (preview.paused)
+            preview
+              .play()
+              .catch(
+                () =>
+                  ($("previewStatus").textContent =
+                    "Preview blocked: click video to retry."),
+              );
+        } else preview.pause();
+      }
+
+      preview.onloadedmetadata = () => {
+        if (latestPlayback) syncVideo(latestPlayback);
       };
-      xhr.send(file);
-    };
 
-    async function command(action, extra = {}) {
-      try {
-        await api("/api/video/control", { action, ...extra });
+      preview.onplaying = () =>
+        ($("previewStatus").textContent = "Following Unity (muted)");
+
+      preview.onerror = () =>
+        ($("previewStatus").textContent =
+          "Preview unavailable: check browser codec support.");
+          
+      preview.onclick = () => {
+        if (latestPlayback) syncVideo(latestPlayback);
+      };
+
+      $("syncPreview").onchange = () => {
+        if (latestPlayback) syncVideo(latestPlayback);
+      };
+
+      document.addEventListener("click", () => {
+        if ($("videoPanel").hidden) preview.pause();
+      });
+
+      let polling = false;
+
+      function fmt(n) {
+        n = Math.max(0, Math.floor(n || 0));
+        return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
       }
-      catch (e) { $("mediaMessage").textContent = e.message; }
-    }
 
-    for (const action of ["play", "pause", "stop"])
-      $(action).onclick = () => command(action);
-    for (const action of ["loop", "mute"])
-      $(action).onchange = () => command(action, { enabled: $(action).checked });
-    for (const action of ["seek", "volume"])
-      $(action).onchange = () => command(action, { value: Number($(action).value) });
-
-    $("volume").oninput = () => $("volumeLabel").textContent = Math.round($("volume").value * 100) + "%";
-
-    const preview = $("preview");
-    let previewName = "", latestPlayback = null;
-
-    function syncVideo(s) {
-      if ($("playbackSection").hidden) {
-        $("preview").pause();
-        return;
+      async function playback() {
+        if (polling || $("videoPanel").hidden) return;
+        polling = true;
+        try {
+          const s = await api("/api/video/status");
+          syncVideo(s);
+          updateCards(s);
+          $("playingName").textContent = s.name || "No video selected";
+          $("playStatus").textContent =
+            "(" + s.status + (s.error ? " — " + s.error : "") + ")";
+          updateAutoStatus();
+          $("timeLabel").textContent = fmt(s.time) + " / " + fmt(s.duration);
+          $("seek").disabled = !s.seekable;
+          if (document.activeElement !== $("seek")) {
+            $("seek").max = s.duration || 1;
+            $("seek").value = s.time || 0;
+          }
+          if (document.activeElement !== $("volume")) {
+            $("volume").value = s.volume;
+            $("volumeLabel").textContent = Math.round(s.volume * 100) + "%";
+          }
+          $("loop").checked = s.loop;
+          $("mute").checked = s.mute;
+        } catch (e) {
+          preview.pause();
+          $("playStatus").textContent = "(" + e.message + ")";
+        } finally {
+          polling = false;
+        }
       }
-      latestPlayback = s;
-      if (!$("syncPreview").checked || !s.name) { preview.pause(); if (previewName) { preview.removeAttribute("src"); 
-      preview.load(); 
-      previewName = ""; } return; }
-      if (previewName !== s.name) {
-        previewName = s.name;
-        preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name); preview.load();
+
+      let pc = null,
+        pd = [],
+        pw = 0,
+        ph = 0,
+        saving = false,
+        capacity = 0;
+
+      async function loadProjection() {
+        if (saving) return;
+        try {
+          const s = await api("/api/projection");
+          if (!s.config) throw Error("Projection Manager not assigned");
+          pc = s.config;
+          pd = s.displays;
+          pw = s.width || 0;
+          ph = s.height || 0;
+          capacity = s.capacity || 0;
+          renderProj();
+        } catch (e) {
+          $("projMessage").textContent = e.message;
+        }
       }
-      if (preview.readyState < 1) return;
-      const target = Number(s.time) || 0;
-      if (Math.abs(preview.currentTime - target) > 0.45 && !preview.seeking) { try { preview.currentTime = target; } catch (e) { } }
-      if (s.status === "Playing") { if (preview.paused) preview.play().catch(() => $("previewStatus").textContent = "Preview blocked: click video to retry."); }
-      else preview.pause();
-    }
 
-    preview.onloadedmetadata = () => { if (latestPlayback) syncVideo(latestPlayback); };
-    preview.onplaying = () => $("previewStatus").textContent = "Following Unity (muted)";
-    preview.onerror = () => $("previewStatus").textContent = "Preview unavailable: check browser codec support.";
-    preview.onclick = () => { if (latestPlayback) syncVideo(latestPlayback); };
+      function crop(i) {
+        const s = pc.outputs[i];
+        if (pc.mode === "custom") return [s.x, s.y, s.w, s.h];
+        if (pc.mode === "mirror") return [0, 0, 1, 1];
+        const ov = pc.count === 1 ? 0 : pc.overlap,
+          w = (1 + ov * (pc.count - 1)) / pc.count;
+        return [i * (w - ov), 0, w, 1];
+      }
 
-    $("syncPreview").onchange = () => { if (latestPlayback) syncVideo(latestPlayback); };
+      function renderProj() {
+        $("projInfo").textContent =
+          `${pd.length} displays detected | Source ${pw} × ${ph}`;
+        $("projOutputMode").value = pc.simulation ? "simulation" : "physical";
+        $("projCount").replaceChildren(
+          ...Array.from(
+            { length: Math.min(capacity, pc.simulation ? 8 : pd.length) },
+            (_, i) => new Option(i + 1, i + 1),
+          ),
+        );
+        $("projCount").value = pc.count;
+        const wp = $("warpProjector");
+        wp.replaceChildren(
+          ...Array.from(
+            { length: capacity },
+            (_, i) => new Option("Projector " + (i + 1), i),
+          ),
+        );
+        wp.value = warpIndex;
+        $("projMode").value = pc.mode;
+        $("projOverlap").value = pc.overlap * 100;
+        $("projOverlap").disabled = pc.mode !== "split" || pc.count === 1;
+        const root = $("projOutputs"),
+          preview = $("projPreview");
+        root.replaceChildren();
+        preview.replaceChildren();
+        for (let i = 0; i < pc.count; i++) {
+          const s = pc.outputs[i],
+            r = crop(i),
+            color = [
+              "#0d6efd",
+              "#198754",
+              "#fd7e14",
+              "#6f42c1",
+              "#0dcaf0",
+              "#dc3545",
+              "#ffc107",
+              "#adb5bd",
+            ][i];
+          const region = document.createElement("div");
+          region.className =
+            "position-absolute d-flex align-items-center justify-content-center text-center";
+          Object.assign(region.style, {
+            left: (pc.mode === "mirror" ? i / pc.count : r[0]) * 100 + "%",
+            top: r[1] * 100 + "%",
+            width: (pc.mode === "mirror" ? 1 / pc.count : r[2]) * 100 + "%",
+            height: r[3] * 100 + "%",
+            border: "2px solid " + color,
+            background: color + "44",
+          });
+          region.textContent = `P${i + 1} · ${Math.round(r[2] * pw)} × ${Math.round(r[3] * ph)}`;
+          preview.append(region);
+          const card = document.createElement("div");
+          card.className = "col-lg-4";
+          card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? "disabled" : ""}>${pd.map((d) => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join("")}</select></label><div class="row g-2 my-2">${["x", "y", "w", "h"].map((k, j) => `<label class="col-6">Crop ${["X", "Y", "Width", "Height"][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === "custom" ? "" : "disabled"}></label>`).join("")}</div>${["brightness", "gamma"].map((k) => `<label>${k}<input class="form-range" type="range" min="${k === "gamma" ? 0.1 : 0}" max="${k === "gamma" ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join("")}${["flipX", "flipY", "blackout", "test"].map((k) => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? "checked" : ""}>${k}</label>`).join("")}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;
+          const sel = card.querySelector("select");
+          sel.value = s.display;
+          card.querySelectorAll("[data-key]").forEach(
+            (el) =>
+              (el.onchange = () => {
+                const k = el.dataset.key,
+                  v = el.type === "checkbox" ? el.checked : Number(el.value);
+                if (
+                  k === "display" &&
+                  pc.outputs.some(
+                    (o, j) => j !== i && j < pc.count && o.display === v,
+                  )
+                ) {
+                  el.value = s.display;
+                  return;
+                }
+                s[k] = v;
+                saveProj();
+              }),
+          );
+          card.querySelectorAll("[data-crop]").forEach(
+            (el) =>
+              (el.onchange = () => {
+                const k = el.dataset.crop;
+                s[k] = Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    Number(el.value) /
+                      Math.max(1, ["x", "w"].includes(k) ? pw : ph),
+                  ),
+                );
+                s.x = Math.min(s.x, 0.999);
+                s.y = Math.min(s.y, 0.999);
+                s.w = Math.max(0.001, Math.min(s.w, 1 - s.x));
+                s.h = Math.max(0.001, Math.min(s.h, 1 - s.y));
+                renderProj();
+                saveProj();
+              }),
+          );
+          card.querySelector("button").onclick = () =>
+            api("/api/projection", { action: "identify", index: i }).catch(
+              (e) => ($("projMessage").textContent = e.message),
+            );
+          root.append(card);
+        }
+      }
+      let projPending = false;
+      async function saveProj() {
+        projPending = true;
+        if (saving) return;
+        saving = true;
+        try {
+          while (projPending) {
+            projPending = false;
+            const id = Date.now() + "-" + Math.random();
+            $("projMessage").textContent = "Saving…";
+            await api("/api/projection", { action: "config", id, config: pc });
+            let ok = false;
+            for (let i = 0; i < 50; i++) {
+              const s = await api("/api/projection");
+              if (s.id === id) {
+                if (s.error) throw Error(s.error);
+                ok = true;
+                break;
+              }
+              await new Promise((r) => setTimeout(r, 100));
+            }
+            if (!ok) throw Error("No confirmation");
+            $("projMessage").textContent = "Settings saved";
+          }
+        } catch (e) {
+          $("projMessage").textContent = e.message;
+        } finally {
+          saving = false;
+        }
+      }
+      $("projCount").onchange = () => {
+        if (!pc) return;
+        const n = Number($("projCount").value);
+        if (n > capacity || (!pc.simulation && n > pd.length)) {
+          $("projCount").value = pc.count;
+          $("projMessage").textContent =
+            "Windows/Unity detects only " +
+            pd.length +
+            " displays. Use Simulation or extend desktop.";
+          return;
+        }
+        const used = new Set();
+        for (let i = 0; i < n; i++) {
+          const s = pc.outputs[i];
+          if (
+            !pc.simulation &&
+            (used.has(s.display) || !pd.some((d) => d.index === s.display))
+          )
+            s.display = pd.find((d) => !used.has(d.index)).index;
+          used.add(s.display);
+        }
+        pc.count = n;
+        renderProj();
+        saveProj();
+      };
+      $("projOutputMode").onchange = () => {
+        if (!pc) return;
+        const sim = $("projOutputMode").value === "simulation";
+        if (!sim && pc.count > pd.length) {
+          $("projOutputMode").value = "simulation";
+          $("projMessage").textContent =
+            "Connect more displays or reduce projector count";
+          return;
+        }
+        if (!sim) {
+          const used = new Set();
+          for (let i = 0; i < pc.count; i++) {
+            const o = pc.outputs[i];
+            if (used.has(o.display) || !pd.some((d) => d.index === o.display))
+              o.display = pd.find((d) => !used.has(d.index)).index;
+            used.add(o.display);
+          }
+        }
+        pc.simulation = sim;
+        renderProj();
+        saveProj();
+      };
+      setInterval(() => {
+        if (!pc || !pc.simulation || $("projectionPanel").hidden) return;
+        document.querySelectorAll("[data-preview]").forEach((img) => {
+          if (img.dataset.loading) return;
+          img.dataset.loading = "1";
+          const next = new Image();
+          next.onload = () => {
+            img.src = next.src;
+            delete img.dataset.loading;
+          };
+          next.onerror = () => {
+            delete img.dataset.loading;
+          };
+          next.src =
+            "/api/projection/preview?index=" +
+            img.dataset.preview +
+            "&t=" +
+            Date.now();
+        });
+      }, 600);
+      $("projMode").onchange = () => {
+        if (!pc) return;
+        if ($("projMode").value === "custom") {
+          for (let i = 0; i < pc.count; i++) {
+            const r = crop(i);
+            Object.assign(pc.outputs[i], {
+              x: r[0],
+              y: r[1],
+              w: r[2],
+              h: r[3],
+            });
+          }
+        }
+        pc.mode = $("projMode").value;
+        renderProj();
+        saveProj();
+      };
+      $("projOverlap").onchange = () => {
+        if (!pc) return;
+        pc.overlap = Math.max(
+          0,
+          Math.min(0.2, Number($("projOverlap").value) / 100),
+        );
+        renderProj();
+        saveProj();
+      };
+      $("projectionTab").onclick = () => switchTab("projection");
+      $("warpProjector").onchange = async () => {
+        if (busy || pending.size || loading || drag >= 0) {
+          $("warpProjector").value = warpIndex;
+          status("Wait for pending warp updates");
+          return;
+        }
+        warpIndex = Number($("warpProjector").value);
+        ready = false;
+        points = [];
+        activePreset = null;
+        updatePresetButtons();
+        draw();
+        await load();
+      };
 
-    document.addEventListener("click", () => { if ($("videoPanel").hidden) preview.pause(); });
-
-    let polling = false;
-
-    function fmt(n) { n = Math.max(0, Math.floor(n || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
-
-    async function playback() {
-      if (polling || $("videoPanel").hidden) return;
-      polling = true; try {
-        const s = await api("/api/video/status");
-        syncVideo(s);
-        updateCards(s);
-        $("playingName").textContent = s.name || "No video selected";
-        $("playStatus").textContent = "(" + s.status + (s.error ? " — " + s.error : "") + ")";
-        updateAutoStatus();
-        $("timeLabel").textContent = fmt(s.time) + " / " + fmt(s.duration);
-        $("seek").disabled = !s.seekable;
-        if (document.activeElement !== $("seek")) {
-          $("seek").max = s.duration || 1;
-          $("seek").value = s.time || 0;
-        } if (document.activeElement !== $("volume")) { $("volume").value = s.volume; $("volumeLabel").textContent = Math.round(s.volume * 100) + "%"; } $("loop").checked = s.loop; $("mute").checked = s.mute;
-      } catch (e) {
-        preview.pause();
-        $("playStatus").textContent = "(" + e.message + ")";
-      } finally { polling = false; }
-    }
-
-    switchTab("cover");
-    playback();
-    setInterval(playback, 1000);
-    setInterval(() => {
-      if (!$("videoPanel").hidden)
-        refreshVideos();
-    }, 5000);
-    load();
-
-  </script>
-</body>
-
+      switchTab("cover");
+      playback();
+      setInterval(playback, 1000);
+      setInterval(() => {
+        if (!$("videoPanel").hidden) refreshVideos();
+      }, 5000);
+      load();
+    </script>
+  </body>
 </html>

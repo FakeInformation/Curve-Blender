@@ -52,9 +52,11 @@ public class GeometryWarp : MonoBehaviour
     private bool savePending;
     private float saveTime;
 
+    [Range(1, 8)] public int projectorId = 1;
+
     private string SavePath => Path.Combine(
         Application.persistentDataPath,
-        "geometry-warp.json"
+        projectorId == 1 ? "geometry-warp.json" : $"geometry-warp-{projectorId}.json"
     );
 
     [Serializable]
@@ -306,6 +308,7 @@ public class GeometryWarp : MonoBehaviour
 
     private void BuildMesh()
     {
+        mesh.Clear();
         int stride = resolutionX + 1;
         int count = stride * (resolutionY + 1);
 

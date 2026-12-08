@@ -16,6 +16,12 @@ public class UnityHttpServer : MonoBehaviour
 
     [Header("Geometry Warp")]
     public GeometryWarp geometryWarp;
+    public ProjectionManager projectionManager;
+    private volatile string projectionState = "{}";
+    private readonly ConcurrentQueue<string> projectionJobs = new ConcurrentQueue<string>();
+    private volatile string[] warpStates = new string[ProjectionManager.MaxOutputs];
+    private string[] resizeIds = new string[ProjectionManager.MaxOutputs];
+    private GeometryWarp Warp(int i) => projectionManager != null ? projectionManager.GetWarp(i) : i == 0 ? geometryWarp : null;
 
     private HttpListener listener;
     private Thread serverThread;
@@ -57,6 +63,7 @@ public class UnityHttpServer : MonoBehaviour
     public class WarpCommand
     {
         public string type;
+        public int projectorIndex;
         public int pointIndex;
         public float x;
         public float y;
@@ -85,7 +92,7 @@ public class UnityHttpServer : MonoBehaviour
             "index.html"
         );
 
-        if (geometryWarp == null)
+        if (Warp(0) == null)
         {
             Debug.LogError("GeometryWarp is not assigned.");
             return;
@@ -102,7 +109,9 @@ public class UnityHttpServer : MonoBehaviour
         if (coverImageManager == null)
             coverImageManager = gameObject.AddComponent<CoverImageManager>();
 
+        if (projectionManager != null) projectionManager.Initialize(videoPlayer);
         coverImageManager.Init(videoPlayer);
+        if (projectionManager != null) coverImageManager.targetTexture = projectionManager.sourceTexture;
         coverImageManager.OnCoverFinished += PlayAutoVideo;
 
         coverFolder = coverImageManager.Folder;
@@ -236,6 +245,19 @@ public class UnityHttpServer : MonoBehaviour
         string path = context.Request.Url.AbsolutePath;
         string method = context.Request.HttpMethod;
 
+        if (method == "GET" && path == "/api/projection/preview") {
+            int index;
+            if (!int.TryParse(context.Request.QueryString["index"], out index) || index < 0 || index >= ProjectionManager.MaxOutputs) { SendResponse(context,"Invalid index","text/plain",400); return; }
+            byte[] bytes = projectionManager != null ? projectionManager.Preview(index) : null;
+            if (bytes == null) { SendResponse(context,"Preview not ready","text/plain",404); return; }
+            context.Response.ContentType="image/jpeg"; context.Response.Headers["Cache-Control"]="no-store"; context.Response.ContentLength64=bytes.Length;
+            try { context.Response.OutputStream.Write(bytes,0,bytes.Length); } finally { context.Response.Close(); } return;
+        }
+        if (path == "/api/projection") {
+            if (method == "GET") { SendResponse(context, projectionState, "application/json"); return; }
+            if (method == "POST" && context.Request.ContentLength64 > 0 && context.Request.ContentLength64 <= 65536 && (context.Request.ContentType ?? "").StartsWith("application/json")) { using (var r = new StreamReader(context.Request.InputStream)) projectionJobs.Enqueue(r.ReadToEnd()); SendResponse(context, "{\"status\":\"queued\"}", "application/json", 202); return; }
+            SendResponse(context, "Invalid request", "text/plain", 400); return;
+        }
         if (path.StartsWith("/api/cover/", StringComparison.Ordinal)) { HandleCover(context, path, method); return; }
 
         if (method == "GET" && (path.StartsWith("/css/", StringComparison.Ordinal) || path.StartsWith("/js/", StringComparison.Ordinal)))
@@ -302,7 +324,7 @@ public class UnityHttpServer : MonoBehaviour
         {
             SendResponse(
                 context,
-                warpState,
+                warpStates[int.TryParse(context.Request.QueryString["projector"], out int idx) && idx >= 0 && idx < ProjectionManager.MaxOutputs ? idx : 0],
                 "application/json"
             );
         }
@@ -392,6 +414,10 @@ public class UnityHttpServer : MonoBehaviour
 
     void Update()
     {
+        if (projectionManager != null) {
+            for (int i = 0; i < 32 && projectionJobs.TryDequeue(out string jobJson); i++) { projectionManager.Command(jobJson); UpdateWarpState(); }
+            projectionState = projectionManager.State();
+        }
         for (int i = 0; i < 16 && coverJobs.TryDequeue(out Action action); i++)
         {
             try { action(); coverError = ""; }
@@ -416,9 +442,10 @@ public class UnityHttpServer : MonoBehaviour
                 WarpCommand cmd =
                     JsonUtility.FromJson<WarpCommand>(json);
 
-                if (cmd == null || geometryWarp == null)
+                if (cmd == null || cmd.projectorIndex < 0 || cmd.projectorIndex >= ProjectionManager.MaxOutputs || Warp(cmd.projectorIndex) == null)
                     continue;
 
+                var warp = Warp(cmd.projectorIndex);
                 switch (cmd.type)
                 {
                     case "warp.update":
@@ -429,7 +456,7 @@ public class UnityHttpServer : MonoBehaviour
                             float.IsInfinity(cmd.y))
                             break;
 
-                        geometryWarp.SetControlPoint(
+                        warp.SetControlPoint(
                             cmd.pointIndex,
                             Mathf.Clamp(cmd.x, -0.5f, 1.5f),
                             Mathf.Clamp(cmd.y, -0.5f, 1.5f)
@@ -444,20 +471,20 @@ public class UnityHttpServer : MonoBehaviour
                             cmd.rows < 2 || cmd.rows > 17)
                             break;
 
-                        geometryWarp.ResizeGrid(
+                        warp.ResizeGrid(
                             cmd.columns,
                             cmd.rows,
                             cmd.preserve
                         );
 
-                        lastResizeId = cmd.requestId;
+                        resizeIds[cmd.projectorIndex] = cmd.requestId;
 
                         changed = true;
                         break;
 
                     case "warp.reset":
 
-                        geometryWarp.ResetControlPoints();
+                        warp.ResetControlPoints();
 
                         changed = true;
                         break;
@@ -732,15 +759,12 @@ public class UnityHttpServer : MonoBehaviour
 
     private void UpdateWarpState()
     {
-        WarpState state = new WarpState
-        {
-            columns = geometryWarp.columns,
-            rows = geometryWarp.rows,
-            points = geometryWarp.controlPoints,
-            resizeId = lastResizeId
-        };
-
-        warpState = JsonUtility.ToJson(state);
+        var states = new string[ProjectionManager.MaxOutputs];
+        for (int i = 0; i < ProjectionManager.MaxOutputs; i++) {
+            var w = Warp(i);
+            states[i] = w == null ? "{}" : JsonUtility.ToJson(new WarpState { columns = w.columns, rows = w.rows, points = w.controlPoints, resizeId = resizeIds[i] });
+        }
+        warpStates = states;
     }
 
     private void SendResponse(

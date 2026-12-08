@@ -45,6 +45,34 @@ public class UnityHttpServer : MonoBehaviour
     private bool playWhenReady;
     private float volume = 1;
     private bool mute;
+    private string videoAspectMode = "fit";
+    private string AspectPath => Path.Combine(Application.persistentDataPath, "video-aspect.txt");
+
+    private void SetVideoAspectRatio(string mode, bool save)
+    {
+        switch (mode)
+        {
+            case "fit": videoPlayer.aspectRatio = VideoAspectRatio.FitInside; break;
+            case "fill": videoPlayer.aspectRatio = VideoAspectRatio.FitOutside; break;
+            case "stretch": videoPlayer.aspectRatio = VideoAspectRatio.Stretch; break;
+            default: throw new IOException("Invalid aspect mode");
+        }
+        videoAspectMode = mode;
+        if (save) File.WriteAllText(AspectPath, mode);
+    }
+
+    private void LoadVideoAspectRatio()
+    {
+        try
+        {
+            SetVideoAspectRatio(File.Exists(AspectPath) ? File.ReadAllText(AspectPath).Trim() : "fit", false);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Video aspect: " + e.Message);
+            SetVideoAspectRatio("fit", false);
+        }
+    }
     [Serializable] private class VideoJob 
     { 
         public string action, name; 
@@ -53,7 +81,7 @@ public class UnityHttpServer : MonoBehaviour
     }
     
     [Serializable] private class VideoList { public string[] files; }
-    [Serializable] private class Playback { public string name, autoFile, status, error; public double time, duration; public float volume; public bool loop, mute, seekable; }
+    [Serializable] private class Playback { public string name, autoFile, status, error, aspectMode; public double time, duration; public float volume; public bool loop, mute, seekable; }
     private string htmlPath;
     private volatile string warpState = "{}";
     private string lastResizeId = "";
@@ -138,6 +166,7 @@ public class UnityHttpServer : MonoBehaviour
             videoPlayer.playOnAwake = false;
             videoPlayer.Stop();
             videoPlayer.source = VideoSource.Url;
+            LoadVideoAspectRatio();
             videoPlayer.errorReceived += (vp, error) =>
             {
                 videoError = error;
@@ -736,6 +765,7 @@ public class UnityHttpServer : MonoBehaviour
         if (videoPlayer == null) throw new InvalidOperationException("Assign VideoPlayer in Inspector");
         switch (j.action)
         {
+            case "aspect": SetVideoAspectRatio(j.name, true); break;
             case "select": SelectVideo(j.name, false); break;
             case "play":
                 if (current == "") throw new IOException("Select video first");
@@ -772,7 +802,7 @@ public class UnityHttpServer : MonoBehaviour
     private void PublishVideo()
     {
         var v = videoPlayer;
-        videoState = JsonUtility.ToJson(new Playback { name = current, autoFile = autoFile, error = videoError, status = v == null ? "Not assigned" : v.isPlaying ? "Playing" : v.isPaused ? "Paused" : v.isPrepared ? "Ready" : playWhenReady ? "Preparing" : "Stopped", time = v != null && v.isPrepared ? v.time : 0, duration = v != null && v.isPrepared ? v.length : 0, seekable = v != null && v.isPrepared && v.canSetTime, volume = volume, mute = mute, loop = v != null && v.isLooping });
+        videoState = JsonUtility.ToJson(new Playback { aspectMode = videoAspectMode, name = current, autoFile = autoFile, error = videoError, status = v == null ? "Not assigned" : v.isPlaying ? "Playing" : v.isPaused ? "Paused" : v.isPrepared ? "Ready" : playWhenReady ? "Preparing" : "Stopped", time = v != null && v.isPrepared ? v.time : 0, duration = v != null && v.isPrepared ? v.length : 0, seekable = v != null && v.isPrepared && v.canSetTime, volume = volume, mute = mute, loop = v != null && v.isLooping });
     }
 
     private void UpdateWarpState()

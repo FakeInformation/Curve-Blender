@@ -75,13 +75,13 @@ public class UnityHttpServer : MonoBehaviour
     }
     [Serializable] private class VideoJob 
     { 
-        public string action, name; 
+        public string action, name; public QueueConfig queue; public int index; 
         public float value; 
         public bool enabled; 
     }
     
     [Serializable] private class VideoList { public string[] files; }
-    [Serializable] private class Playback { public string name, autoFile, status, error, aspectMode; public double time, duration; public float volume; public bool loop, mute, seekable; }
+    [Serializable] private class Playback { public QueueConfig queue; public int queueIndex; public bool queueActive; public string name, autoFile, status, error, aspectMode; public double time, duration; public float volume; public bool loop, mute, seekable; }
     private string htmlPath;
     private volatile string warpState = "{}";
     private string lastResizeId = "";
@@ -167,13 +167,14 @@ public class UnityHttpServer : MonoBehaviour
             videoPlayer.Stop();
             videoPlayer.source = VideoSource.Url;
             LoadVideoAspectRatio();
+            LoadQueue();
             videoPlayer.errorReceived += (vp, error) =>
             {
                 videoError = error;
                 playWhenReady = false;
 
                 vp.Stop();
-
+                ExitQueue();
                 coverImageManager.EndVideo();
             };
 
@@ -193,6 +194,8 @@ public class UnityHttpServer : MonoBehaviour
             {
                 if (!vp.isLooping)
                 {
+                    if (queueActive && StartQueue(queueIndex + 1, 1)) return;
+                    ExitQueue();
                     playWhenReady = false;
 
                     vp.Stop();
@@ -201,19 +204,8 @@ public class UnityHttpServer : MonoBehaviour
                 }
             };
 
-            if (File.Exists(configPath))
-            {
-                autoFile = File.ReadAllText(configPath);
-
-                if (ValidVideo(autoFile) &&
-                    File.Exists(Path.Combine(videoPath, autoFile)))
-                {
-                    if (!coverImageManager.HasCover)
-                    {
-                        PlayAutoVideo();
-                    }
-                }
-            }
+            videoPlayer.isLooping = false;
+            if (queueConfig.auto && !coverImageManager.HasCover && !queueActive) PlayAutoVideo();
         }
 
         PublishVideo();
@@ -620,7 +612,7 @@ public class UnityHttpServer : MonoBehaviour
         }
         if (method == "POST" && path == "/api/video/control")
         {
-            if (c.Request.ContentLength64 <= 0 || c.Request.ContentLength64 > 4096 || !(c.Request.ContentType ?? "").StartsWith("application/json")) { SendResponse(c, "Invalid request", "text/plain", 400); return; }
+            if (c.Request.ContentLength64 <= 0 || c.Request.ContentLength64 > 131072 || !(c.Request.ContentType ?? "").StartsWith("application/json")) { SendResponse(c, "Invalid request", "text/plain", 400); return; }
             using (var reader = new StreamReader(c.Request.InputStream))
             {
                 var job = JsonUtility.FromJson<VideoJob>(reader.ReadToEnd());
@@ -674,55 +666,31 @@ public class UnityHttpServer : MonoBehaviour
         SendResponse(c, "Not found", "text/plain", 404);
     }
 
+    [Serializable] private class QueueConfig { public string[] items = new string[0]; public bool loop, auto; }
+    private QueueConfig queueConfig = new QueueConfig();
+    private string QueuePath => Path.Combine(Application.persistentDataPath, "video-queue.json");
+    private int queueIndex = -1;
+    private bool queueActive, previousLoop;
+    private void LoadQueue() { try { if (File.Exists(QueuePath)) { var q = JsonUtility.FromJson<QueueConfig>(File.ReadAllText(QueuePath)); if (q != null && q.items != null) queueConfig = q; } } catch (Exception e) { Debug.LogWarning(e.Message); } }
+    private void ExitQueue() { if (queueActive) videoPlayer.isLooping = previousLoop; queueActive = false; queueIndex = -1; }
+    private bool StartQueue(int index, int direction) {
+        if (queueConfig.items.Length == 0) return false;
+        for (int n = 0; n < queueConfig.items.Length; n++, index += direction) {
+            if (index < 0 || index >= queueConfig.items.Length) { if (!queueConfig.loop) return false; index = direction > 0 ? 0 : queueConfig.items.Length - 1; }
+            string name = queueConfig.items[index];
+            if (!ValidVideo(name) || !File.Exists(Path.Combine(videoPath, name))) continue;
+            if (!queueActive) previousLoop = videoPlayer.isLooping;
+            queueActive = true; queueIndex = index; videoPlayer.isLooping = false;
+            SelectVideo(name, true); return true;
+        }
+        return false;
+    }
     private void PlayAutoVideo()
     {
-        if (videoPlayer == null)
-            return;
-
-        string file = autoFile;
-
-        // ตรวจสอบไฟล์ Auto Play
-        if (string.IsNullOrWhiteSpace(file) ||
-            !ValidVideo(file) ||
-            !File.Exists(Path.Combine(videoPath, file)))
-        {
-            file = "";
-
-            string[] files = Directory.GetFiles(videoPath);
-
-            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-
-            foreach (string path in files)
-            {
-                string name = Path.GetFileName(path);
-
-                if (ValidVideo(name))
-                {
-                    file = name;
-                    break;
-                }
-            }
-        }
-
-        if (string.IsNullOrEmpty(file))
-        {
-            Debug.LogWarning("[Cover] No video available");
-            return;
-        }
-
-        try
-        {
-            Debug.Log("[Cover] Auto playing: " + file);
-
-            SelectVideo(file, true);
-        }
-        catch (Exception e)
-        {
-            videoError = e.Message;
-
-            Debug.LogError("[Cover] " + e.Message);
-        }
+        if (videoPlayer != null && queueConfig.auto)
+            StartQueue(0, 1);
     }
+
     private void SelectVideo(string name, bool play)
     {
         if (!ValidVideo(name) ||
@@ -766,7 +734,15 @@ public class UnityHttpServer : MonoBehaviour
         switch (j.action)
         {
             case "aspect": SetVideoAspectRatio(j.name, true); break;
-            case "select": SelectVideo(j.name, false); break;
+            case "queue-save":
+                if (j.queue == null || j.queue.items == null || j.queue.items.Length > 200) throw new IOException("Invalid queue");
+                foreach (string item in j.queue.items) if (!ValidVideo(item) || !File.Exists(Path.Combine(videoPath,item))) throw new IOException("Video not found: " + item);
+                if (queueActive && !System.Linq.Enumerable.SequenceEqual(queueConfig.items, j.queue.items)) throw new IOException("Stop queue before editing order");
+                File.WriteAllText(QueuePath, JsonUtility.ToJson(j.queue,true)); queueConfig = j.queue; break;
+            case "queue-play": if (!StartQueue(j.index,1)) throw new IOException("No playable queue item"); break;
+            case "queue-next": if (!StartQueue(queueActive ? queueIndex+1 : 0,1)) throw new IOException("End of queue"); break;
+            case "queue-prev": if (!StartQueue(queueActive ? queueIndex-1 : 0,-1)) throw new IOException("Start of queue"); break;
+            case "select": ExitQueue(); SelectVideo(j.name, false); break;
             case "play":
                 if (current == "") throw new IOException("Select video first");
 
@@ -782,6 +758,7 @@ public class UnityHttpServer : MonoBehaviour
                 break;
             case "pause": playWhenReady = false; videoPlayer.Pause(); break;
             case "stop":
+                ExitQueue();
 
                 playWhenReady = false;
 
@@ -791,18 +768,18 @@ public class UnityHttpServer : MonoBehaviour
 
                 break;
             case "seek": if (videoPlayer.isPrepared && videoPlayer.canSetTime && !float.IsNaN(j.value) && !float.IsInfinity(j.value)) videoPlayer.time = Math.Max(0, Math.Min(videoPlayer.length, j.value)); break;
-            case "loop": videoPlayer.isLooping = j.enabled; break;
+            case "loop": if (!queueActive) videoPlayer.isLooping = j.enabled; break;
             case "volume": if (!float.IsNaN(j.value) && !float.IsInfinity(j.value)) { volume = Mathf.Clamp01(j.value); ApplyAudio(); } break;
             case "mute": mute = j.enabled; ApplyAudio(); break;
             case "auto": if (j.enabled && (!ValidVideo(j.name) || !File.Exists(Path.Combine(videoPath, j.name)))) throw new IOException("Video not found"); autoFile = j.enabled ? j.name : ""; File.WriteAllText(configPath, autoFile); break;
-            case "delete": if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); if (j.name == current) throw new IOException("Select another video before deleting the current video"); File.Delete(Path.Combine(videoPath, j.name)); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
+            case "delete": if (Array.IndexOf(queueConfig.items,j.name)>=0) throw new IOException("Remove video from queue first"); if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); if (j.name == current) throw new IOException("Select another video before deleting the current video"); File.Delete(Path.Combine(videoPath, j.name)); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
             default: throw new IOException("Unknown command");
         }
     }
     private void PublishVideo()
     {
         var v = videoPlayer;
-        videoState = JsonUtility.ToJson(new Playback { aspectMode = videoAspectMode, name = current, autoFile = autoFile, error = videoError, status = v == null ? "Not assigned" : v.isPlaying ? "Playing" : v.isPaused ? "Paused" : v.isPrepared ? "Ready" : playWhenReady ? "Preparing" : "Stopped", time = v != null && v.isPrepared ? v.time : 0, duration = v != null && v.isPrepared ? v.length : 0, seekable = v != null && v.isPrepared && v.canSetTime, volume = volume, mute = mute, loop = v != null && v.isLooping });
+        videoState = JsonUtility.ToJson(new Playback { queue = queueConfig, queueActive = queueActive, queueIndex = queueIndex, aspectMode = videoAspectMode, name = current, autoFile = autoFile, error = videoError, status = v == null ? "Not assigned" : v.isPlaying ? "Playing" : v.isPaused ? "Paused" : v.isPrepared ? "Ready" : playWhenReady ? "Preparing" : "Stopped", time = v != null && v.isPrepared ? v.time : 0, duration = v != null && v.isPrepared ? v.length : 0, seekable = v != null && v.isPrepared && v.canSetTime, volume = volume, mute = mute, loop = v != null && v.isLooping });
     }
 
     private void UpdateWarpState()

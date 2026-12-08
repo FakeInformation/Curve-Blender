@@ -34,7 +34,11 @@ public class CoverImageManager : MonoBehaviour
     public void Init(VideoPlayer player)
     {
         if (targetTexture == null && player != null) targetTexture = player.targetTexture;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        Folder = Path.Combine(Application.persistentDataPath, "cover");
+#else
         Folder = Path.Combine(Application.streamingAssetsPath, "cover");
+#endif
         Directory.CreateDirectory(Folder);
         configPath = Path.Combine(Application.persistentDataPath, "cover-config.json");
         try { if (File.Exists(configPath)) config = Parse(File.ReadAllText(configPath)); } catch (Exception e) { Debug.LogWarning(e.Message); }

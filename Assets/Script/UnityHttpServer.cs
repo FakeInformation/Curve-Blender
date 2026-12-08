@@ -1,3 +1,5 @@
+using System.Collections;
+using UnityEngine.Networking;
 using UnityEngine.Video;
 
 using UnityEngine;
@@ -82,23 +84,38 @@ public class UnityHttpServer : MonoBehaviour
         public string resizeId;
     }
 
-    void Start()
+    IEnumerator Start()
     {
         Application.runInBackground = true;
 
-        htmlPath = Path.Combine(
-            Application.streamingAssetsPath,
-            "Web",
-            "index.html"
-        );
+        string root = Application.streamingAssetsPath;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        root = Application.persistentDataPath;
+        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/js/bootstrap.bundle.min.js" })
+        {
+            string destination = Path.Combine(root, relative);
+            using (var request = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + relative))
+            {
+                yield return request.SendWebRequest();
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    Debug.LogError("Web extraction failed: " + relative + " " + request.error);
+                    yield break;
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.WriteAllBytes(destination, request.downloadHandler.data);
+            }
+        }
+#endif
+        htmlPath = Path.Combine(root, "Web", "index.html");
 
         if (Warp(0) == null)
         {
             Debug.LogError("GeometryWarp is not assigned.");
-            return;
+            yield break;
         }
 
-        videoPath = Path.Combine(Application.streamingAssetsPath, "video");
+        videoPath = Path.Combine(root, "video");
         configPath = Path.Combine(Application.persistentDataPath, "video-autoplay.txt");
         uploadLimit = Math.Max(1, maxUploadMB) * 1024L * 1024L;
         Directory.CreateDirectory(videoPath);
@@ -173,6 +190,7 @@ public class UnityHttpServer : MonoBehaviour
         PublishVideo();
         UpdateWarpState();
         StartServer();
+        yield break;
     }
 
     private void StartServer()

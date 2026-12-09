@@ -5,7 +5,7 @@ using UnityEngine.Video;
 
 public class CoverImageManager : MonoBehaviour
 {
-    [Serializable] public class Item { public string name; public float seconds = 10; }
+    [Serializable] public class Item { public string name; public float seconds = 10; public string aspect = "fit"; }
     [Serializable] public class Settings { public bool enabled = true, loop = true, returnToCover = true; public Item[] items = new Item[0]; }
     public RenderTexture targetTexture;
     public string Folder { get; private set; }
@@ -15,6 +15,7 @@ public class CoverImageManager : MonoBehaviour
     Settings config = new Settings();
     string configPath, mode = "Black", shown = "";
     Texture2D image;
+    string currentAspect = "fit";
     int index;
     float next;
     bool initialized, returnAllowed = true;
@@ -52,6 +53,7 @@ public class CoverImageManager : MonoBehaviour
         {
             if (item == null || !ValidName(item.name) || float.IsNaN(item.seconds) || float.IsInfinity(item.seconds)) throw new IOException("Invalid cover item");
             item.seconds = Mathf.Clamp(item.seconds, 1, 86400);
+            item.aspect = item.aspect == "fill" || item.aspect == "stretch" ? item.aspect : "fit";
         }
         return s;
     }
@@ -123,7 +125,7 @@ public class CoverImageManager : MonoBehaviour
                 if (!File.Exists(path)) continue;
                 image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 if (!image.LoadImage(File.ReadAllBytes(path))) { ReleaseImage(); continue; }
-                shown = item.name; next = Time.unscaledTime + item.seconds; Publish(); return;
+                currentAspect = item.aspect; shown = item.name; next = Time.unscaledTime + item.seconds; Publish(); return;
             }
             catch (Exception e) { ReleaseImage(); Debug.LogWarning(e.Message); }
         }
@@ -157,8 +159,15 @@ public class CoverImageManager : MonoBehaviour
         }
         if (mode == "Cover" && image != null && targetTexture != null)
         {
-            float ratio = (float)targetTexture.width / targetTexture.height / ((float)image.width / image.height);
-            Vector2 scale = ratio > 1 ? new Vector2(ratio, 1) : new Vector2(1, 1 / ratio);
+            float tw = targetTexture.width, th = targetTexture.height;
+            float w = tw, h = th;
+            if (currentAspect != "stretch")
+            {
+                float sx = tw / image.width, sy = th / image.height;
+                float scale = currentAspect == "fill" ? Mathf.Max(sx, sy) : Mathf.Min(sx, sy);
+                w = image.width * scale;
+                h = image.height * scale;
+            }
             Clear();
             var old = RenderTexture.active;
             try
@@ -166,7 +175,7 @@ public class CoverImageManager : MonoBehaviour
                 RenderTexture.active = targetTexture; GL.PushMatrix();
                 try
                 {
-                    GL.LoadPixelMatrix(0, targetTexture.width, targetTexture.height, 0); float w = targetTexture.width / scale.x, h = targetTexture.height / scale.y;
+                    GL.LoadPixelMatrix(0, targetTexture.width, targetTexture.height, 0);
                     Graphics.DrawTexture(new Rect((targetTexture.width - w) / 2, (targetTexture.height - h) / 2, w, h), image);
                 }
                 finally { GL.PopMatrix(); }

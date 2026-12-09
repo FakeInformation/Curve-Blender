@@ -226,12 +226,34 @@
     #warpPanel #canvas { width:100%; height:auto; }
     #warpPanel #warpPresets { display:block; }
     #warpPanel #warpPresets > .d-grid {grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;}
+    /* Full-height desktop sidebar */
+    @media (min-width: 851px) {
+      main.container {
+        min-height: 100vh;
+        min-height: 100dvh;
+        grid-template-rows: auto 1fr;
+      }
+      main > nav {
+        position: relative;
+        top: auto;
+        align-self: stretch;
+        min-height: 0;
+      }
+    }
+
+    /* Edge Blending: grouped controls */
+    #blendFields { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+    .blend-group { border:1px solid var(--line); border-radius:4px; padding:16px; min-width:0; }
+    .blend-group h5 { margin:0 0 5px; }
+    .blend-group-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .blend-group-grid > label { background:#242629; border:1px solid var(--line); padding:14px; border-radius:3px; margin:0!important; min-width:0; }
+    @media(max-width:520px) { .blend-group-grid { grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 
 <body class="bg-dark text-light">
   <main class="container py-4">
-    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></div><div><div class="eyebrow">Projection control</div><h2 class="h4 mb-0">Screen Tools</h2></div></div>
       <span id="status" class="small text-body-secondary">Connecting…</span>
     </header>
@@ -1057,6 +1079,9 @@
     let coverItems = [], coverFiles = [], coverLoaded = false;
     const coverUrl = name => "/api/cover/image?name=" + encodeURIComponent(name);
 
+    const normalizeCoverAspect = value => ["fit", "fill", "stretch"].includes(value) ? value : "fit";
+    const coverObjectFit = value => ({fit: "contain", fill: "cover", stretch: "fill"})[normalizeCoverAspect(value)];
+
     function coverTotal() { $("coverTotal").textContent = coverItems.length + " images / " + coverItems.reduce((a, x) => a + (Number(x.seconds) || 0), 0) + " seconds"; }
 
     function renderCover() {
@@ -1096,7 +1121,8 @@
         add.onclick = () => {
           coverItems.push({
             name,
-            seconds: 10
+            seconds: 10,
+            aspect: "fit"
           });
 
           renderCover();
@@ -1165,7 +1191,8 @@
 
         const img = document.createElement("img");
         img.src = coverUrl(item.name);
-        img.style.cssText = "width:80px;height:45px;object-fit:contain;background:black";
+        img.style.cssText = "width:80px;height:45px;background:black";
+        img.style.objectFit = coverObjectFit(item.aspect);
 
         const label = document.createElement("span");
         label.className = "flex-grow-1 text-break";
@@ -1185,7 +1212,21 @@
 
           scheduleCoverSave();
         };
-        row.append(img, label, seconds, document.createTextNode("sec"));
+        const aspect = document.createElement("select");
+        aspect.className = "form-select";
+        aspect.style.width = "190px";
+        aspect.setAttribute("aria-label", "Aspect ratio for " + item.name);
+        aspect.title = "Aspect Ratio";
+        for (const [value, title] of [["fit", "Fit — Black bars"], ["fill", "Fill — Crop to screen"], ["stretch", "Stretch — Full screen"]]) {
+          aspect.add(new Option(title, value));
+        }
+        aspect.value = normalizeCoverAspect(item.aspect);
+        aspect.onchange = () => {
+          item.aspect = aspect.value;
+          img.style.objectFit = coverObjectFit(item.aspect);
+          scheduleCoverSave();
+        };
+        row.append(img, label, seconds, document.createTextNode("sec"), aspect);
         for (const [title, fn, disabled] of [["↑", () => { [coverItems[i - 1], coverItems[i]] = [coverItems[i], coverItems[i - 1]]; }, i === 0], ["↓", () => { [coverItems[i + 1], coverItems[i]] = [coverItems[i], coverItems[i + 1]]; }, i === coverItems.length - 1], ["Remove", () => coverItems.splice(i, 1), false]]) {
           const b = document.createElement("button");
           b.className = "btn btn-outline-light btn-sm";
@@ -1261,7 +1302,7 @@
           $("coverLoop").checked = s.loop;
           $("coverReturn").checked = s.returnToCover;
           updateCoverSettings();
-          coverItems = s.items || []; coverLoaded = true;
+          coverItems = (s.items || []).map(x => ({...x, aspect: normalizeCoverAspect(x.aspect)})); coverLoaded = true;
         } await loadCoverFiles();
       } catch (e) { $("coverMessage").textContent = e.message; }
     }
@@ -1320,7 +1361,8 @@
 
         items: coverItems.map(x => ({
           name: x.name,
-          seconds: Number(x.seconds)
+          seconds: Number(x.seconds),
+          aspect: normalizeCoverAspect(x.aspect)
         }))
       };
 
@@ -1346,7 +1388,9 @@
             x.enabled === s.enabled &&
             x.loop === s.loop &&
             x.returnToCover === s.returnToCover &&
-            JSON.stringify(x.items) === JSON.stringify(s.items)
+            Array.isArray(x.items) && x.items.length === s.items.length &&
+            x.items.every((item, i) => item.name === s.items[i].name &&
+              Number(item.seconds) === s.items[i].seconds && item.aspect === s.items[i].aspect)
         );
 
         $("coverMessage").textContent =
@@ -1654,7 +1698,20 @@
       $('blendMode').onchange=()=>{o.blendMode=Number($('blendMode').value);renderBlend();saveProj();};
       const b=pc.mode==='split'&&pc.count>1?pc.overlap/crop(i)[2]:0;
       const fields=[['left','Left',0,50,1,100],['right','Right',0,50,1,100],['top','Top',0,50,1,100],['bottom','Bottom',0,50,1,100],['blendPower','Blend Power',.1,5,.1,1],['blendGamma','Blend Gamma',.1,4,.1,1],['brightness','Brightness',0,2,.05,1],['gamma','Color Gamma',.1,4,.05,1],['red','Red',0,2,.05,1],['green','Green',0,2,.05,1],['blue','Blue',0,2,.05,1],['blackLevel','Black Level Lift',0,.2,.005,1]];
-      for(const [k,label,min,max,step,scale] of fields){const edge=scale===100;let v=o[k];if(edge&&o.blendMode!==1)v=o.blendMode===2?0:k==='left'&&i>0?b:k==='right'&&i<pc.count-1?b:0;const el=document.createElement('label');el.className='d-block mb-2';el.innerHTML=`${label} <span>${(v*scale).toFixed(edge?1:2)}${edge?'%':''}</span><input type="range" class="form-range" min="${min}" max="${Math.max(max,v*scale)}" step="${step}" value="${v*scale}" ${edge&&o.blendMode!==1?'disabled':''}>`;const input=el.querySelector('input');input.oninput=()=>{o[k]=Number(input.value)/scale;el.querySelector('span').textContent=Number(input.value).toFixed(edge?1:2)+(edge?'%':'');};input.onchange=()=>saveProj();$('blendFields').append(el);}
+      const groups=[
+        ['Edge Width','Adjust the overlap width of each edge.', ['left','right','top','bottom']],
+        ['Blend Adjustment','Adjust the fade curve across the overlap.', ['blendPower','blendGamma']],
+        ['Image Adjustment','Adjust brightness, gamma and black level.', ['brightness','gamma','blackLevel']],
+        ['Color Correction','Balance the RGB channels of this projector.', ['red','green','blue']]
+      ];
+      for(const [title,description,keys] of groups){
+        const section=document.createElement('section'); section.className='blend-group';
+        const heading=document.createElement('h5'); heading.textContent=title;
+        const hint=document.createElement('p'); hint.className='small text-secondary mb-3'; hint.textContent=description;
+        const grid=document.createElement('div'); grid.className='blend-group-grid';
+        section.append(heading,hint,grid); $('blendFields').append(section);
+        for(const [k,label,min,max,step,scale] of keys.map(key=>fields.find(field=>field[0]===key))){const edge=scale===100;let v=o[k];if(edge&&o.blendMode!==1)v=o.blendMode===2?0:k==='left'&&i>0?b:k==='right'&&i<pc.count-1?b:0;const el=document.createElement('label');el.className='d-block mb-2';el.innerHTML=`${label} <span>${(v*scale).toFixed(edge?1:2)}${edge?'%':''}</span><input type="range" class="form-range" min="${min}" max="${Math.max(max,v*scale)}" step="${step}" value="${v*scale}" ${edge&&o.blendMode!==1?'disabled':''}>`;const input=el.querySelector('input');input.oninput=()=>{o[k]=Number(input.value)/scale;el.querySelector('span').textContent=Number(input.value).toFixed(edge?1:2)+(edge?'%':'');};input.onchange=()=>saveProj();grid.append(el);}
+      }
       $('blendReset').onclick=()=>{Object.assign(o,defaults,{brightness:1,gamma:1});renderBlend();saveProj();};
     }
     $('blendProjector').onchange=renderBlend;

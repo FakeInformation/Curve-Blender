@@ -666,12 +666,22 @@ public class UnityHttpServer : MonoBehaviour
         SendResponse(c, "Not found", "text/plain", 404);
     }
 
-    [Serializable] private class QueueConfig { public string[] items = new string[0]; public bool loop, auto; }
+    [Serializable] private class QueueConfig { public string[] items = new string[0]; public string[] aspects = new string[0]; public bool loop, auto; }
     private QueueConfig queueConfig = new QueueConfig();
     private string QueuePath => Path.Combine(Application.persistentDataPath, "video-queue.json");
     private int queueIndex = -1;
     private bool queueActive, previousLoop;
-    private void LoadQueue() { try { if (File.Exists(QueuePath)) { var q = JsonUtility.FromJson<QueueConfig>(File.ReadAllText(QueuePath)); if (q != null && q.items != null) queueConfig = q; } } catch (Exception e) { Debug.LogWarning(e.Message); } }
+    private static void NormalizeQueueAspects(QueueConfig q)
+    {
+        var old = q.aspects;
+        q.aspects = new string[q.items.Length];
+        for (int i = 0; i < q.items.Length; i++)
+        {
+            string mode = old != null && i < old.Length ? old[i] : "fit";
+            q.aspects[i] = mode == "fill" || mode == "stretch" ? mode : "fit";
+        }
+    }
+    private void LoadQueue() { try { if (File.Exists(QueuePath)) { var q = JsonUtility.FromJson<QueueConfig>(File.ReadAllText(QueuePath)); if (q != null && q.items != null) { NormalizeQueueAspects(q); queueConfig = q; } } } catch (Exception e) { Debug.LogWarning(e.Message); } }
     private void ExitQueue() { if (queueActive) videoPlayer.isLooping = previousLoop; queueActive = false; queueIndex = -1; }
     private bool StartQueue(int index, int direction) {
         if (queueConfig.items.Length == 0) return false;
@@ -681,6 +691,7 @@ public class UnityHttpServer : MonoBehaviour
             if (!ValidVideo(name) || !File.Exists(Path.Combine(videoPath, name))) continue;
             if (!queueActive) previousLoop = videoPlayer.isLooping;
             queueActive = true; queueIndex = index; videoPlayer.isLooping = false;
+            SetVideoAspectRatio(queueConfig.aspects[index], false);
             SelectVideo(name, true); return true;
         }
         return false;
@@ -738,6 +749,8 @@ public class UnityHttpServer : MonoBehaviour
                 if (j.queue == null || j.queue.items == null || j.queue.items.Length > 200) throw new IOException("Invalid queue");
                 foreach (string item in j.queue.items) if (!ValidVideo(item) || !File.Exists(Path.Combine(videoPath,item))) throw new IOException("Video not found: " + item);
                 if (queueActive && !System.Linq.Enumerable.SequenceEqual(queueConfig.items, j.queue.items)) throw new IOException("Stop queue before editing order");
+                NormalizeQueueAspects(j.queue);
+                if (queueActive && !System.Linq.Enumerable.SequenceEqual(queueConfig.aspects, j.queue.aspects)) throw new IOException("Stop queue before editing aspect");
                 File.WriteAllText(QueuePath, JsonUtility.ToJson(j.queue,true)); queueConfig = j.queue; break;
             case "queue-play": if (!StartQueue(j.index,1)) throw new IOException("No playable queue item"); break;
             case "queue-next": if (!StartQueue(queueActive ? queueIndex+1 : 0,1)) throw new IOException("End of queue"); break;

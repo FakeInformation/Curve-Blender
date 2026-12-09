@@ -318,16 +318,7 @@
         <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2">
           <video id="preview" muted playsinline preload="metadata" style="object-fit:contain"></video>
         </div>
-        <div class="mb-3">
-          <label for="videoAspect" class="form-label">Video Aspect Ratio</label>
-          <select id="videoAspect" class="form-select" disabled>
-            <option value="fit">Fit — Black bars</option>
-            <option value="fill">Fill — Crop to screen</option>
-            <option value="stretch">Stretch — Full screen</option>
-          </select>
-          <div id="videoAspectMessage" class="form-text" role="status"></div>
-        </div>
-        <input type="checkbox" id="syncPreview" checked hidden>
+<input type="checkbox" id="syncPreview" checked hidden>
         <p id="previewStatus" hidden></p>
         <p class="text-break text-center mb-3"><span id="playingName"></span>
           <span id="playStatus" class="text-body-secondary" role="status"></span>
@@ -1492,7 +1483,7 @@
           setTimeout(() => { refreshVideos(); playback(); }, 800);
           setTimeout(() => { if (v.isConnected && !v.getAttribute("src")) v.src = "/api/video/stream?name=" + encodeURIComponent(name); }, 1800);
         };
-        col.querySelector(".queue-video").onclick = () => editQueue(q => q.items.push(name));
+        col.querySelector(".queue-video").onclick = () => editQueue(q => { q.items.push(name); q.aspects.push("fit"); });
         root.append(col);
       }
 
@@ -1588,32 +1579,9 @@
 
     const preview = $("preview");
     let previewName = "", latestPlayback = null;
-    let aspectBusy = false;
     function syncAspect(mode) {
-      if (!["fit", "fill", "stretch"].includes(mode)) return;
-      $("videoAspect").value = mode;
-      preview.style.objectFit = {fit:"contain", fill:"cover", stretch:"fill"}[mode];
+      preview.style.objectFit = {fit:"contain", fill:"cover", stretch:"fill"}[mode] || "contain";
     }
-    $("videoAspect").onchange = async () => {
-      const select = $("videoAspect"), mode = select.value;
-      aspectBusy = true; select.disabled = true;
-      $("videoAspectMessage").textContent = "Saving...";
-      try {
-        await api("/api/video/control", {action:"aspect", name:mode});
-        let confirmed = false;
-        for (let i=0; i<30; i++) {
-          const state = await api("/api/video/status");
-          if (state.error) throw Error(state.error);
-          if (state.aspectMode === mode) { confirmed = true; break; }
-          await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        if (!confirmed) throw Error("Unity did not confirm aspect mode");
-        syncAspect(mode);
-        $("videoAspectMessage").textContent = "Saved";
-      } catch(e) {
-        $("videoAspectMessage").textContent = e.message;
-      } finally { aspectBusy = false; select.disabled = false; }
-    };
 
     function syncVideo(s) {
       if ($("playbackSection").hidden) {
@@ -1645,9 +1613,9 @@
     document.addEventListener("click", () => { if ($("videoPanel").hidden) preview.pause(); });
 
     const queueDurations=Object.create(null);let queueSignature="",queueBusy=false,queueState=null;
-    async function queueCommand(action,extra={}){if(queueBusy)return;queueBusy=true;try{await api('/api/video/control',{action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('queueMessage').textContent=e.message;}finally{queueBusy=false;await playback();}}
-    function editQueue(fn){if(!queueState||queueBusy)return;const q=JSON.parse(JSON.stringify(queueState.queue));fn(q);queueCommand('queue-save',{queue:q});}
-    function renderQueue(s){if(!s.queue)return;queueState=s;const q=s.queue;const sig=JSON.stringify([q,s.queueActive,s.queueIndex,queueDurations]);if(sig===queueSignature)return;queueSignature=sig;$('queueAuto').checked=q.auto;$('queueLoop').checked=q.loop;const rows=$('queueRows'),track=$('queueTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-secondary';b.textContent=label;b.onclick=fn;b.disabled=disabled;return b;};q.items.forEach((name,i)=>{const d=queueDurations[name];if(Number.isFinite(d))total+=d;else unknown++;const block=button(name+' · '+(Number.isFinite(d)?fmt(d):'?'),()=>queueCommand('queue-play',{index:i}));block.style.flexGrow=Number.isFinite(d)?Math.max(1,d):1;block.style.minWidth='90px';if(s.queueActive&&s.queueIndex===i)block.className='btn btn-success btn-sm';track.append(block);const row=document.createElement('div');row.className='d-flex align-items-center gap-2 mb-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+name;row.append(label,button('↑',()=>editQueue(q=>{[q.items[i-1],q.items[i]]=[q.items[i],q.items[i-1]]}),s.queueActive||i===0),button('↓',()=>editQueue(q=>{[q.items[i+1],q.items[i]]=[q.items[i],q.items[i+1]]}),s.queueActive||i===q.items.length-1),button('Remove',()=>editQueue(q=>q.items.splice(i,1)),s.queueActive));rows.append(row);});$('queueTotal').textContent=q.items.length+' videos · '+fmt(total)+(unknown?' + '+unknown+' unknown durations':'');}
+    async function queueCommand(action,extra={}){if(queueBusy)return;queueBusy=true;try{await api('/api/video/control',{action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('queueMessage').textContent=e.message;}finally{queueBusy=false;queueSignature="";await playback();}}
+    function editQueue(fn){if(!queueState||queueBusy)return;const q=JSON.parse(JSON.stringify(queueState.queue));q.aspects=q.items.map((_,i)=>q.aspects?.[i]||"fit");fn(q);queueCommand('queue-save',{queue:q});}
+    function renderQueue(s){if(!s.queue)return;queueState=s;const q=s.queue;const sig=JSON.stringify([q,s.queueActive,s.queueIndex,queueDurations]);if(sig===queueSignature)return;queueSignature=sig;$('queueAuto').checked=q.auto;$('queueLoop').checked=q.loop;const rows=$('queueRows'),track=$('queueTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-secondary';b.textContent=label;b.onclick=fn;b.disabled=disabled;return b;};q.items.forEach((name,i)=>{const d=queueDurations[name];if(Number.isFinite(d))total+=d;else unknown++;const block=button(name+' · '+(Number.isFinite(d)?fmt(d):'?'),()=>queueCommand('queue-play',{index:i}));block.style.flexGrow=Number.isFinite(d)?Math.max(1,d):1;block.style.minWidth='90px';if(s.queueActive&&s.queueIndex===i)block.className='btn btn-success btn-sm';track.append(block);const row=document.createElement('div');row.className='d-flex align-items-center gap-2 mb-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+name;const aspect=document.createElement('select');aspect.className='form-select form-select-sm w-auto';aspect.setAttribute('aria-label','Aspect Ratio for '+name);for(const [value,text] of [['fit','Fit — Black bars'],['fill','Fill — Crop to screen'],['stretch','Stretch — Full screen']]) aspect.add(new Option(text,value));aspect.value=q.aspects?.[i]||'fit';aspect.disabled=!!s.queueActive;aspect.onchange=()=>editQueue(q=>q.aspects[i]=aspect.value);row.append(label,aspect,button('↑',()=>editQueue(q=>{[q.items[i-1],q.items[i]]=[q.items[i],q.items[i-1]];[q.aspects[i-1],q.aspects[i]]=[q.aspects[i],q.aspects[i-1]]}),s.queueActive||i===0),button('↓',()=>editQueue(q=>{[q.items[i+1],q.items[i]]=[q.items[i],q.items[i+1]];[q.aspects[i+1],q.aspects[i]]=[q.aspects[i],q.aspects[i+1]]}),s.queueActive||i===q.items.length-1),button('Remove',()=>editQueue(q=>{q.items.splice(i,1);q.aspects.splice(i,1)}),s.queueActive));rows.append(row);});$('queueTotal').textContent=q.items.length+' videos · '+fmt(total)+(unknown?' + '+unknown+' unknown durations':'');}
     $('queueAuto').onchange=()=>editQueue(q=>q.auto=$('queueAuto').checked);$('queueLoop').onchange=()=>editQueue(q=>q.loop=$('queueLoop').checked);
     let polling = false;
 
@@ -1657,7 +1625,7 @@
       if (polling || $("videoPanel").hidden) return;
       polling = true; try {
         const s = await api("/api/video/status");
-        if (!aspectBusy && s.aspectMode) { syncAspect(s.aspectMode); $("videoAspect").disabled = false; }
+        if (s.aspectMode) syncAspect(s.aspectMode);
         renderQueue(s);
         $("queueMessage").textContent=s.error||"";
         syncVideo(s);

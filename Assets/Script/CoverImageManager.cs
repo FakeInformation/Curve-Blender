@@ -61,7 +61,7 @@ public class CoverImageManager : MonoBehaviour
     {
         var s = Parse(json);
         File.WriteAllText(configPath, JsonUtility.ToJson(s, true)); config = s; Publish();
-        if (mode != "Video") Idle(returnAllowed);
+        if (mode != "Video" && mode != "Custom") Idle(returnAllowed);
     }
     public void Delete(string name)
     {
@@ -74,6 +74,16 @@ public class CoverImageManager : MonoBehaviour
     {
         ConfigJson = JsonUtility.ToJson(config);
         StatusJson = JsonUtility.ToJson(new State { mode = mode, name = shown });
+    }
+    public bool ShowCustom(string name, string aspect)
+    {
+        BeginVideo();
+        if (!ValidName(name)) return false;
+        try {
+            image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!image.LoadImage(File.ReadAllBytes(Path.Combine(Folder, name)))) { ReleaseImage(); return false; }
+            currentAspect = aspect; shown = name; mode = "Custom"; Publish(); return true;
+        } catch { ReleaseImage(); return false; }
     }
     public void BeginVideo() { mode = "Video"; shown = ""; ReleaseImage(); Publish(); }
     public void EndVideo() { Idle(config.returnToCover); }
@@ -157,7 +167,7 @@ public class CoverImageManager : MonoBehaviour
                     return;
             }
         }
-        if (mode == "Cover" && image != null && targetTexture != null)
+        if ((mode == "Cover" || mode == "Custom") && image != null && targetTexture != null)
         {
             float tw = targetTexture.width, th = targetTexture.height;
             float w = tw, h = th;

@@ -75,13 +75,15 @@ public class UnityHttpServer : MonoBehaviour
     }
     [Serializable] private class VideoJob 
     { 
-        public string action, name; public QueueConfig queue; public int index; 
+        public string action, name; public CustomTimelineManager.Config custom; public QueueConfig queue; public int index; 
         public float value; 
         public bool enabled; 
     }
     
     [Serializable] private class VideoList { public string[] files; }
     [Serializable] private class Playback { public QueueConfig queue; public int queueIndex; public bool queueActive; public string name, autoFile, status, error, aspectMode; public double time, duration; public float volume; public bool loop, mute, seekable; }
+    private CustomTimelineManager customTimeline;
+    private volatile string customState = "{}";
     private string htmlPath;
     private volatile string warpState = "{}";
     private string lastResizeId = "";
@@ -168,8 +170,11 @@ public class UnityHttpServer : MonoBehaviour
             videoPlayer.source = VideoSource.Url;
             LoadVideoAspectRatio();
             LoadQueue();
+            customTimeline = new CustomTimelineManager(videoPath, coverImageManager, videoPlayer, ValidVideo, (name, aspect) => { SetVideoAspectRatio(aspect, false); SelectVideo(name, true); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(false); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(true); });
+            customTimeline.Load();
             videoPlayer.errorReceived += (vp, error) =>
             {
+                if (customTimeline != null && customTimeline.Active) { customTimeline.Fail(error); return; }
                 videoError = error;
                 playWhenReady = false;
 
@@ -192,6 +197,7 @@ public class UnityHttpServer : MonoBehaviour
 
             videoPlayer.loopPointReached += vp =>
             {
+                if (customTimeline != null && customTimeline.Active) { customTimeline.VideoEnded(); return; }
                 if (!vp.isLooping)
                 {
                     if (queueActive && StartQueue(queueIndex + 1, 1)) return;
@@ -205,7 +211,9 @@ public class UnityHttpServer : MonoBehaviour
             };
 
             videoPlayer.isLooping = false;
-            if (queueConfig.auto && !coverImageManager.HasCover && !queueActive) PlayAutoVideo();
+            if (customTimeline.Enabled) customTimeline.EnterMode();
+            else if (queueConfig.auto && !coverImageManager.HasCover && !queueActive) PlayAutoVideo();
+            customState = customTimeline.State();
         }
 
         PublishVideo();
@@ -297,6 +305,7 @@ public class UnityHttpServer : MonoBehaviour
             if (method == "POST" && context.Request.ContentLength64 > 0 && context.Request.ContentLength64 <= 65536 && (context.Request.ContentType ?? "").StartsWith("application/json")) { using (var r = new StreamReader(context.Request.InputStream)) projectionJobs.Enqueue(r.ReadToEnd()); SendResponse(context, "{\"status\":\"queued\"}", "application/json", 202); return; }
             SendResponse(context, "Invalid request", "text/plain", 400); return;
         }
+        if (method == "GET" && path == "/api/custom/status") { SendResponse(context, customState, "application/json"); return; }
         if (path.StartsWith("/api/cover/", StringComparison.Ordinal)) { HandleCover(context, path, method); return; }
 
         if (method == "GET" && (path.StartsWith("/css/", StringComparison.Ordinal) || path.StartsWith("/js/", StringComparison.Ordinal)))
@@ -468,6 +477,7 @@ public class UnityHttpServer : MonoBehaviour
             try { ExecuteVideo(job); }
             catch (Exception e) { videoError = e.Message; }
         }
+        if (customTimeline != null) { customTimeline.Tick(); customState = customTimeline.State(); }
         PublishVideo();
         bool changed = false;
         int processed = 0;
@@ -661,7 +671,7 @@ public class UnityHttpServer : MonoBehaviour
         }
         if (method == "POST" && path == "/api/cover/delete" && CoverImageManager.ValidName(name))
         {
-            coverJobs.Enqueue(() => coverImageManager.Delete(name)); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
+            coverJobs.Enqueue(() => { if (customTimeline != null && customTimeline.Contains("image", name)) throw new IOException("Remove from Custom Timeline first"); coverImageManager.Delete(name); }); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
         }
         SendResponse(c, "Not found", "text/plain", 404);
     }
@@ -698,6 +708,7 @@ public class UnityHttpServer : MonoBehaviour
     }
     private void PlayAutoVideo()
     {
+        if (customTimeline != null && customTimeline.Enabled) return;
         if (videoPlayer != null && queueConfig.auto)
             StartQueue(0, 1);
     }
@@ -742,6 +753,14 @@ public class UnityHttpServer : MonoBehaviour
     {
         videoError = "";
         if (videoPlayer == null) throw new InvalidOperationException("Assign VideoPlayer in Inspector");
+        if (j.action != null && j.action.StartsWith("custom-")) {
+            if (customTimeline == null) throw new IOException("Custom timeline unavailable");
+            try { if (j.action == "custom-save" && j.custom != null && j.custom.enabled && !customTimeline.Enabled) ExitQueue(); customTimeline.Command(j.action, j.custom, j.index); }
+            catch (Exception e) { customTimeline.Error = e.Message; }
+            customState = customTimeline.State(); return;
+        }
+        if (customTimeline != null && customTimeline.Enabled && j.action != "volume" && j.action != "mute" && j.action != "queue-save" && j.action != "delete") throw new IOException("Switch to Standard mode first");
+        if (j.action == "delete" && customTimeline != null && customTimeline.Contains("video", j.name)) throw new IOException("Remove from Custom Timeline first");
         switch (j.action)
         {
             case "aspect": SetVideoAspectRatio(j.name, true); break;

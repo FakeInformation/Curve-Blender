@@ -263,6 +263,7 @@
       </button>
       <button id="videoTab" class="nav-link" role="tab" aria-controls="videoPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg> Video Manager
       </button>
+      <button id="customTab" class="nav-link" role="tab" aria-controls="customPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/></svg> Custom Timeline</button>
       <button id="projectionTab" class="nav-link" role="tab" aria-controls="projectionPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Projection</button>
       <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM3 12h18M12 3v18"/><circle cx="12" cy="12" r="2"/></svg> Geometry Warp
       </button>
@@ -353,6 +354,17 @@
 
     </section>
 
+    <section id="customPanel" class="card card-body" hidden role="tabpanel" aria-labelledby="customTab">
+      <div class="panel-heading"><h1>Custom Timeline</h1></div>
+      <label>Playback Mode<select id="customMode" class="form-select"><option value="standard">Standard</option><option value="custom">Custom Timeline</option></select></label>
+      <div class="d-flex gap-3 my-3"><label><input id="customAuto" type="checkbox" class="form-check-input"> Auto Play</label><label><input id="customLoop" type="checkbox" class="form-check-input"> Loop Timeline</label></div>
+      <div class="d-flex justify-content-between align-items-center mb-2"><h5>Media Library</h5><select id="customFilter" class="form-select w-auto"><option value="all">All</option><option value="image">Images</option><option value="video">Videos</option></select></div>
+      <div id="customLibrary" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2"></div>
+      <div class="queue-zone"><h5>Timeline</h5><div id="customTrack" class="d-flex gap-1 overflow-auto mb-3" style="min-height:56px"></div><div id="customRows"></div><p id="customTotal" class="small text-secondary"></p></div>
+      <h5 class="mt-4">Playback</h5><div class="ratio ratio-16x9 bg-black"><img id="customImage" hidden style="object-fit:contain"><video id="customVideo" muted playsinline hidden style="object-fit:contain"></video></div>
+      <div class="progress mt-2"><div id="customProgress" class="progress-bar" style="width:0%"></div></div><p id="customStatus" class="text-center mt-2"></p>
+      <div class="d-flex justify-content-center gap-2"><button id="customPrev" class="btn btn-outline-light">Previous</button><button id="customPlay" class="btn btn-success">Play</button><button id="customPause" class="btn btn-outline-light">Pause</button><button id="customStop" class="btn btn-outline-danger">Stop</button><button id="customNext" class="btn btn-outline-light">Next</button></div><p id="customMessage" role="status" class="small mt-2"></p>
+    </section>
     <section id="projectionPanel" class="card card-body" hidden>
 <div class="panel-heading"><div class="eyebrow">Workspace / Projection</div><h1>Projection</h1><p>Configure display outputs and source regions.</p></div>
 <h5>Projection Settings</h5><p id="projInfo"></p>
@@ -1403,7 +1415,7 @@
     }
 
     function switchTab(tab) {
-      for (const id of ["cover", "video", "projection", "warp", "blend"]) {
+      for (const id of ["cover", "video", "custom", "projection", "warp", "blend"]) {
 
         const active = id === tab;
 
@@ -1436,6 +1448,7 @@
         $("preview").pause();
       }
 
+      if (tab === "custom") { customRefresh(); customPoll(); } else $("customVideo").pause();
       if (tab === "warp") { draw(); loadProjection(); }
       if (tab === "projection" || tab === "blend") loadProjection();
 
@@ -1445,6 +1458,7 @@
       }
     }
 
+    $("customTab").onclick = () => switchTab("custom");
     $("coverTab").onclick = () => switchTab("cover");
     $("warpTab").onclick = () => switchTab("warp");
     $("videoTab").onclick = () => switchTab("video");
@@ -1617,6 +1631,18 @@
     function editQueue(fn){if(!queueState||queueBusy)return;const q=JSON.parse(JSON.stringify(queueState.queue));q.aspects=q.items.map((_,i)=>q.aspects?.[i]||"fit");fn(q);queueCommand('queue-save',{queue:q});}
     function renderQueue(s){if(!s.queue)return;queueState=s;const q=s.queue;const sig=JSON.stringify([q,s.queueActive,s.queueIndex,queueDurations]);if(sig===queueSignature)return;queueSignature=sig;$('queueAuto').checked=q.auto;$('queueLoop').checked=q.loop;const rows=$('queueRows'),track=$('queueTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-secondary';b.textContent=label;b.onclick=fn;b.disabled=disabled;return b;};q.items.forEach((name,i)=>{const d=queueDurations[name];if(Number.isFinite(d))total+=d;else unknown++;const block=button(name+' · '+(Number.isFinite(d)?fmt(d):'?'),()=>queueCommand('queue-play',{index:i}));block.style.flexGrow=Number.isFinite(d)?Math.max(1,d):1;block.style.minWidth='90px';if(s.queueActive&&s.queueIndex===i)block.className='btn btn-success btn-sm';track.append(block);const row=document.createElement('div');row.className='d-flex align-items-center gap-2 mb-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+name;const aspect=document.createElement('select');aspect.className='form-select form-select-sm w-auto';aspect.setAttribute('aria-label','Aspect Ratio for '+name);for(const [value,text] of [['fit','Fit — Black bars'],['fill','Fill — Crop to screen'],['stretch','Stretch — Full screen']]) aspect.add(new Option(text,value));aspect.value=q.aspects?.[i]||'fit';aspect.disabled=!!s.queueActive;aspect.onchange=()=>editQueue(q=>q.aspects[i]=aspect.value);row.append(label,aspect,button('↑',()=>editQueue(q=>{[q.items[i-1],q.items[i]]=[q.items[i],q.items[i-1]];[q.aspects[i-1],q.aspects[i]]=[q.aspects[i],q.aspects[i-1]]}),s.queueActive||i===0),button('↓',()=>editQueue(q=>{[q.items[i+1],q.items[i]]=[q.items[i],q.items[i+1]];[q.aspects[i+1],q.aspects[i]]=[q.aspects[i],q.aspects[i+1]]}),s.queueActive||i===q.items.length-1),button('Remove',()=>editQueue(q=>{q.items.splice(i,1);q.aspects.splice(i,1)}),s.queueActive));rows.append(row);});$('queueTotal').textContent=q.items.length+' videos · '+fmt(total)+(unknown?' + '+unknown+' unknown durations':'');}
     $('queueAuto').onchange=()=>editQueue(q=>q.auto=$('queueAuto').checked);$('queueLoop').onchange=()=>editQueue(q=>q.loop=$('queueLoop').checked);
+
+    let customState=null, customBusy=false, customSelected=0, customSignature='', customMedia=[], customDurations={}, customPolling=false;
+    const customButton=(text,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-light';b.textContent=text;b.onclick=fn;b.disabled=disabled;return b;};
+    const customDuration=x=>x.type==='image'?x.duration:customDurations[x.name];
+    async function customCommand(action,extra={}){if(customBusy)return;customBusy=true;try{await api('/api/video/control',{action:'custom-'+action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('customMessage').textContent=e.message;}finally{customBusy=false;customSignature='';await customPoll();}}
+    function customEdit(fn){if(!customState||customBusy)return;const c=JSON.parse(JSON.stringify(customState.config));fn(c);customCommand('save',{custom:c});}
+    async function customRefresh(){try{const [a,b]=await Promise.all([api('/api/cover/list'),api('/api/video/list')]);customMedia=[...a.files.map(name=>({name,type:'image'})),...b.files.map(name=>({name,type:'video'}))];customLibrary();for(const x of customMedia.filter(x=>x.type==='video'&&customDurations[x.name]===undefined)){const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{customDurations[x.name]=Number.isFinite(v.duration)?v.duration:0;v.removeAttribute('src');v.load();customSignature='';};v.src='/api/video/stream?name='+encodeURIComponent(x.name);}}catch(e){$('customMessage').textContent=e.message;}}
+    function customLibrary(){const root=$('customLibrary');root.replaceChildren();for(const x of customMedia.filter(x=>$('customFilter').value==='all'||$('customFilter').value===x.type)){const col=document.createElement('div'),card=document.createElement('div');card.className='card card-body gap-2';const label=document.createElement('span');label.textContent=x.name;label.className='text-break';const img=document.createElement(x.type==='image'?'img':'div');img.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;background:#111';if(x.type==='image')img.src=coverUrl(x.name);else{img.textContent='VIDEO';img.className='d-flex align-items-center justify-content-center text-secondary';}card.append(img,label,customButton('+ Add to Timeline',()=>customEdit(c=>c.items.push({...x,duration:10,aspect:'fit'})),!customState||customState.index>=0));col.append(card);root.append(col);}}
+    function customRender(s){const c=s.config,locked=s.index>=0;const sig=JSON.stringify([c,s.index,customSelected,customDurations]);if(sig===customSignature)return;customSignature=sig;$('customMode').value=c.enabled?'custom':'standard';$('customAuto').checked=c.autoPlay;$('customLoop').checked=c.loop;$('customAuto').disabled=$('customLoop').disabled=locked;customLibrary();const rows=$('customRows'),track=$('customTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;customSelected=Math.max(0,Math.min(customSelected,c.items.length-1));c.items.forEach((x,i)=>{const d=customDuration(x);if(Number.isFinite(d)&&d>0)total+=d;else unknown++;const block=customButton(x.name+' · '+(d?fmt(d):'?'),()=>{customSelected=i;customSignature='';customRender(s);});block.style.cssText='min-width:90px;flex-grow:'+Math.max(1,d||1)+';background:'+(x.type==='image'?'#426451':'#344e72')+';border-color:'+(s.index===i?'#48c994':customSelected===i?'#e2c27d':'#526985');track.append(block);const row=document.createElement('div');row.className='d-flex flex-wrap align-items-center gap-2 border-bottom py-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+x.name;const aspect=document.createElement('select');aspect.className='form-select w-auto';for(const a of ['fit','fill','stretch'])aspect.add(new Option(a,a));aspect.value=x.aspect;aspect.disabled=locked;aspect.onchange=()=>customEdit(c=>c.items[i].aspect=aspect.value);const duration=document.createElement('input');duration.type='number';duration.min=1;duration.max=86400;duration.value=x.type==='image'?x.duration:(d||0);duration.title='Duration (seconds)';duration.className='form-control';duration.style.width='85px';duration.disabled=locked||x.type==='video';duration.onchange=()=>customEdit(c=>c.items[i].duration=Math.max(1,Math.min(86400,Number(duration.value)||10)));row.append(label,duration,aspect,customButton('↑',()=>customEdit(c=>{[c.items[i-1],c.items[i]]=[c.items[i],c.items[i-1]]}),locked||i===0),customButton('↓',()=>customEdit(c=>{[c.items[i+1],c.items[i]]=[c.items[i],c.items[i+1]]}),locked||i===c.items.length-1),customButton('Remove',()=>customEdit(c=>c.items.splice(i,1)),locked));rows.append(row);});$('customTotal').textContent=c.items.length+' clips · '+fmt(total)+(unknown?' + unknown durations':'');}
+    async function customPoll(){if(customPolling||customBusy||$('customPanel').hidden)return;customPolling=true;try{const s=await api('/api/custom/status');if(!s.config)return;customState=s;customRender(s);const x=s.config.items[s.index],v=$('customVideo'),im=$('customImage');im.hidden=!x||x.type!=='image';v.hidden=!x||x.type!=='video';if(x){const fit={fit:'contain',fill:'cover',stretch:'fill'}[x.aspect]||'contain';im.style.objectFit=v.style.objectFit=fit;if(x.type==='image'){if(im.getAttribute('src')!==coverUrl(x.name))im.src=coverUrl(x.name);v.pause();}else{const url='/api/video/stream?name='+encodeURIComponent(x.name);if(v.getAttribute('src')!==url)v.src=url;if(v.readyState>=1&&Math.abs(v.currentTime-s.time)>.6)v.currentTime=s.time;if(s.status==='Playing')v.play().catch(()=>{});else v.pause();}}else v.pause();$('customProgress').style.width=(s.duration?Math.min(100,100*s.time/s.duration):0)+'%';$('customStatus').textContent=(x?x.name+' · ':'')+s.status+' · '+fmt(s.time)+' / '+fmt(s.duration);$('customMessage').textContent=s.error||'';for(const id of ['customPlay','customPause','customStop','customPrev','customNext'])$(id).disabled=!s.config.enabled||!s.config.items.length;}catch(e){$('customMessage').textContent=e.message;}finally{customPolling=false;}}
+    $('customFilter').onchange=customLibrary;$('customMode').onchange=()=>customEdit(c=>c.enabled=$('customMode').value==='custom');$('customAuto').onchange=()=>customEdit(c=>c.autoPlay=$('customAuto').checked);$('customLoop').onchange=()=>customEdit(c=>c.loop=$('customLoop').checked);$('customPlay').onclick=()=>customCommand('play',{index:customState?.status==='Paused'?customState.index:customSelected});for(const a of ['Pause','Stop','Prev','Next'])$('custom'+a).onclick=()=>customCommand(a.toLowerCase());setInterval(customPoll,500);
+
     let polling = false;
 
     function fmt(n) { n = Math.max(0, Math.floor(n || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }

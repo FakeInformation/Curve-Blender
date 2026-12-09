@@ -223,7 +223,7 @@
     #warpPanel #pointCount {font-size:25px;font-weight:500;line-height:1.2;color:#e5e7eb;font-variant-numeric:tabular-nums;}
     @media(max-width:768px){#warpPanel .warp-toolbar{flex-wrap:wrap;gap:14px}.warp-divider{display:none}.warp-field{flex:1;min-width:120px}#warpPanel .warp-select .form-select{width:100%;min-width:0!important}}
   
-    #warpPanel #canvas { width:100%; height:auto; }
+    #warpPanel #canvas { width:100%; height:auto; aspect-ratio:5 / 3; }
     #warpPanel #warpPresets { display:block; }
     #warpPanel #warpPresets > .d-grid {grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;}
     /* Full-height desktop sidebar */
@@ -544,8 +544,24 @@
       ctx.stroke();
     }
 
+    const WARP_WIDTH = 1000, WARP_HEIGHT = 600;
+
+    function resizeWarpCanvas() {
+      if (!c.clientWidth || !c.clientHeight) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.round(c.clientWidth * dpr));
+      const h = Math.max(1, Math.round(c.clientHeight * dpr));
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      draw();
+    }
+
     function draw() {
-      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.setTransform(c.width / WARP_WIDTH, 0, 0,
+        c.height / WARP_HEIGHT, 0, 0);
+      ctx.clearRect(0, 0, WARP_WIDTH, WARP_HEIGHT);
       ctx.strokeStyle = "#566170";
       ctx.setLineDash([5, 5]);
       ctx.strokeRect(X(0), Y(1), 640, 360);
@@ -780,10 +796,14 @@
     function pos(e) {
       let r = c.getBoundingClientRect();
       return [
-        ((e.clientX - r.left) * c.width) / r.width,
-        ((e.clientY - r.top) * c.height) / r.height,
+        ((e.clientX - r.left - c.clientLeft) * WARP_WIDTH) / c.clientWidth,
+        ((e.clientY - r.top - c.clientTop) * WARP_HEIGHT) / c.clientHeight,
       ];
     }
+
+    const warpCanvasObserver = new ResizeObserver(resizeWarpCanvas);
+    warpCanvasObserver.observe(c);
+    window.addEventListener("resize", resizeWarpCanvas);
 
     c.onpointerdown = (e) => {
       if (!ready || loading) return;
@@ -1457,7 +1477,7 @@
       }
 
       if (tab === "custom") { customRefresh(); customPoll(); } else { $("customVideo").pause(); for (const v of $("customLibrary").querySelectorAll("video")) v.pause(); }
-      if (tab === "warp") { draw(); loadProjection(); }
+      if (tab === "warp") { resizeWarpCanvas(); loadProjection(); }
       if (tab === "projection" || tab === "blend") loadProjection();
 
       if (tab === "cover") {

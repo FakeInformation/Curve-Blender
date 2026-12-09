@@ -8,7 +8,7 @@ public class CustomTimelineManager
 {
     [Serializable] public class Clip { public string type, name; public float duration = 10; public string aspect = "fit"; }
     [Serializable] public class Config { public bool enabled, autoPlay, loop; public Clip[] items = new Clip[0]; }
-    [Serializable] class Snapshot { public Config config; public int index; public string status, error; public double time, duration; }
+    [Serializable] class Snapshot { public Config config; public int index; public string status, error; public double time, duration; public bool seekable; }
     Config config = new Config();
     readonly string folder, path;
     readonly CoverImageManager cover;
@@ -55,7 +55,7 @@ public class CustomTimelineManager
     void Next(){int i=index+1;if(i>=config.items.Length)i=config.loop?0:-1;Start(i);}
     public void VideoEnded(){if(Active&&Current.type=="video")Next();}
     public void Tick(){if(Active&&!paused&&Current.type=="image"&&Time.unscaledTime>=deadline)Next();}
-    public void Command(string action,Config c,int i){
+    public void Command(string action,Config c,int i,float value=0){
         Error="";
         if(action=="custom-save"){
             Validate(c,true);c.enabled=true;if(Active && c.enabled)throw new IOException("Stop timeline before editing");
@@ -65,11 +65,21 @@ public class CustomTimelineManager
         switch(action){
             case "custom-play": if(paused&&Active&&i==index){paused=false;if(Current.type=="image")deadline=Time.unscaledTime+remaining;else player.Play();}else Start(i);break;
             case "custom-pause": if(Active&&!paused){paused=true;if(Current.type=="image")remaining=Mathf.Max(0,deadline-Time.unscaledTime);else if(player.isPrepared)player.Pause();else {Stop();}}break;
+            case "custom-seek":
+                if(!Active || i!=index || float.IsNaN(value) || float.IsInfinity(value)) throw new IOException("Seek rejected: clip changed or invalid position");
+                if(Current.type=="image") { remaining=Mathf.Max(0,Current.duration-Mathf.Clamp(value,0,Current.duration)); deadline=Time.unscaledTime+remaining; }
+                else {
+                    if(!player.isPrepared) throw new IOException("Video is still preparing");
+                    if(!player.canSetTime) throw new IOException("VideoPlayer cannot seek this source");
+                    double target = Math.Max(0, Math.Min(Math.Max(0, player.length - 0.05), value));
+                    player.time = target;
+                }
+                break;
             case "custom-stop": Stop();break;
             case "custom-next": if(Active)Next();else Start(0);break;
             case "custom-prev": Start(Math.Max(0,index-1));break;
             default:throw new IOException("Unknown custom command");
         }
     }
-    public string State(){double t=0,d=0;if(Active){if(Current.type=="image"){d=Current.duration;t=Math.Max(0,d-(paused?remaining:Math.Max(0,deadline-Time.unscaledTime)));}else if(player.isPrepared){t=player.time;d=player.length;}}return JsonUtility.ToJson(new Snapshot{config=config,index=index,status=!Active?"Stopped":paused?"Paused":Current.type=="video"&&!player.isPrepared?"Preparing":"Playing",error=Error,time=t,duration=d});}
+    public string State(){double t=0,d=0;if(Active){if(Current.type=="image"){d=Current.duration;t=Math.Max(0,d-(paused?remaining:Math.Max(0,deadline-Time.unscaledTime)));}else if(player.isPrepared){t=player.time;d=player.length;}}return JsonUtility.ToJson(new Snapshot{config=config,index=index,status=!Active?"Stopped":paused?"Paused":Current.type=="video"&&!player.isPrepared?"Preparing":"Playing",error=Error,time=t,duration=d,seekable=Active&&(Current.type=="image"||(player.isPrepared&&player.canSetTime))});}
 }

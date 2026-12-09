@@ -755,7 +755,7 @@ public class UnityHttpServer : MonoBehaviour
         if (videoPlayer == null) throw new InvalidOperationException("Assign VideoPlayer in Inspector");
         if (j.action != null && j.action.StartsWith("custom-")) {
             if (customTimeline == null) throw new IOException("Custom timeline unavailable");
-            try { if (j.action == "custom-save" && j.custom != null && j.custom.enabled && !customTimeline.Enabled) ExitQueue(); customTimeline.Command(j.action, j.custom, j.index); }
+            try { if (j.action == "custom-save" && j.custom != null && j.custom.enabled && !customTimeline.Enabled) ExitQueue(); customTimeline.Command(j.action, j.custom, j.index, j.value); }
             catch (Exception e) { customTimeline.Error = e.Message; }
             customState = customTimeline.State(); return;
         }

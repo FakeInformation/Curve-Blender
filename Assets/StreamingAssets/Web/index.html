@@ -139,7 +139,7 @@
     #mediaList .border-danger { border-color:#49c99a!important; box-shadow:0 0 0 1px #49c99a; }
     #coverLibrary img { border-radius:7px; margin-bottom:10px; }
     .video-name { margin-bottom:5px; }
-    #videoCount,#pointCount,#queueTotal,#coverTotal { font-variant-numeric:tabular-nums; }
+    #imageCount,#videoCount,#pointCount,#queueTotal,#coverTotal { font-variant-numeric:tabular-nums; }
     .upload-zone { background:#101722; border:1px dashed #42536d; padding:16px; border-radius:12px; }
     .queue-zone { background:#101722; border:1px solid var(--line)!important; border-radius:12px; padding:18px!important; margin-top:24px!important; }
     #queueTrack { background:repeating-linear-gradient(90deg,#1b2635 0,#1b2635 1px,transparent 1px,transparent 48px),#0b111b; padding:10px; border-radius:8px; min-height:76px!important; }
@@ -282,9 +282,13 @@
 
       </div>
       <div>
-        <h5>Upload Images</h5>
+        
         <div class="d-flex gap-2 mb-3 upload-zone"><input id="coverFile" type="file" accept=".jpg,.jpeg,.png" multiple
             class="form-control"></div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h5 mb-0">Image Library</h3>
+          <span id="imageCount" class="small text-body-secondary"></span>
+        </div>
         <div id="coverLibrary" class="row row-cols-2 row-cols-md-3 g-2"></div>
         <div hidden aria-hidden="true"><h5>Cover Playlist</h5>
         <div id="coverPlaylist"></div>
@@ -296,8 +300,8 @@
 
     <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab" hidden>
 <div class="panel-heading"><div class="eyebrow">Workspace / Video Library</div><h1>Video Library</h1><p>Upload and manage videos.</p></div>
-      <h5>Upload Video</h5>
-      <div class="d-flex align-items-center gap-2 my-3 upload-zone">
+      
+      <div class="d-flex align-items-center gap-2 mb-3 upload-zone">
         <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v"
           aria-label="Select video" style="min-width:0">
       </div>
@@ -357,13 +361,16 @@
 
     <section id="customPanel" class="card card-body" hidden role="tabpanel" aria-labelledby="customTab">
       <div class="panel-heading"><h1>Timeline</h1></div>
-      <div class="d-flex gap-3 my-3"><label><input id="customAuto" type="checkbox" class="form-check-input"> Auto Play</label><label><input id="customLoop" type="checkbox" class="form-check-input"> Loop Timeline</label></div>
-      <div class="d-flex justify-content-between align-items-center mb-2"><h5>Media Library</h5><select id="customFilter" class="form-select w-auto"><option value="all">All</option><option value="image">Images</option><option value="video">Videos</option></select></div>
+      <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
+        <label><input id="customAuto" type="checkbox" class="form-check-input"> Auto Play</label>
+        <label><input id="customLoop" type="checkbox" class="form-check-input"> Loop Timeline</label>
+        <select id="customFilter" class="form-select w-auto ms-auto" aria-label="Filter media"><option value="all">All</option><option value="image">Images</option><option value="video">Videos</option></select>
+      </div>
       <div id="customLibrary" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2"></div>
-      <div class="queue-zone"><h5>Timeline</h5><div id="customTrack" class="d-flex gap-1 overflow-auto mb-3" style="min-height:56px"></div><div id="customRows"></div><p id="customTotal" class="small text-secondary"></p></div>
+      <div class="queue-zone"><h5>Timeline</h5><div id="customTrack" class="d-flex gap-1 overflow-auto mb-3" style="min-height:56px"></div><div id="customRows"></div><p id="customTotal" class="small text-secondary mt-3"></p></div>
       <h5 class="mt-4">Playback</h5><div class="ratio ratio-16x9 bg-black"><img id="customImage" hidden style="object-fit:contain"><video id="customVideo" muted playsinline hidden style="object-fit:contain"></video></div>
-      <div class="progress mt-2"><div id="customProgress" class="progress-bar" style="width:0%"></div></div><p id="customStatus" class="text-center mt-2"></p>
-      <div class="d-flex justify-content-center gap-2"><button id="customPrev" class="btn btn-outline-light playback-btn" title="Prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h3v16H5zM20 4L9 12l11 8z"/></svg></button><button id="customPlay" class="btn btn-success playback-btn" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button id="customPause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg></button><button id="customStop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button><button id="customNext" class="btn btn-outline-light playback-btn" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button></div><p id="customMessage" role="status" class="small mt-2"></p>
+      <input id="customSeek" type="range" class="form-range mt-2" min="0" max="0" step="0.01" value="0" aria-label="Playback position" disabled><p id="customStatus" class="text-center mt-2"></p>
+      <div class="d-flex justify-content-center gap-2"><button id="customPrev" class="btn btn-outline-light playback-btn" title="Prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h3v16H5zM20 4L9 12l11 8z"/></svg></button><button id="customPlay" class="btn btn-success playback-btn" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button id="customPause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg></button><button id="customStop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button><button id="customNext" class="btn btn-outline-light playback-btn" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button></div><div class="d-flex align-items-center justify-content-center gap-2 mt-3"><button id="customMute" type="button" class="btn btn-outline-light playback-btn" title="Mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14"/><path id="customSoundOff" d="m16 9 6 6m0-6-6 6" style="display:none"/></svg></button><input id="customVolume" type="range" class="form-range mb-0" style="max-width:220px" min="0" max="100" step="1" value="100" aria-label="Volume"><span id="customVolumeLabel" class="small text-body-secondary" style="min-width:42px">100%</span></div><p id="customMessage" role="status" class="small mt-2"></p>
     </section>
     <section id="projectionPanel" class="card card-body" hidden>
 <div class="panel-heading"><div class="eyebrow">Workspace / Projection</div><h1>Projection</h1><p>Configure display outputs and source regions.</p></div>
@@ -1089,12 +1096,13 @@
 
     function renderCover() {
       $("coverLibrary").replaceChildren(); $("coverPlaylist").replaceChildren();
+      $("imageCount").textContent = coverFiles.length + " images";
       for (const name of coverFiles) {
         const col = document.createElement("div");
         col.className = "col";
 
         const card = document.createElement("div");
-        card.className = "card card-body p-2";
+        card.className = "card card-body p-2 h-100";
 
         const img = document.createElement("img");
         img.src = coverUrl(name);
@@ -1177,7 +1185,7 @@
         };
         const actions = document.createElement("div");
 
-        actions.className = "d-flex gap-2 mt-2";
+        actions.className = "d-flex justify-content-end gap-2 mt-auto pt-2";
 
         actions.append(del);
 
@@ -1448,7 +1456,7 @@
         $("preview").pause();
       }
 
-      if (tab === "custom") { customRefresh(); customPoll(); } else $("customVideo").pause();
+      if (tab === "custom") { customRefresh(); customPoll(); } else { $("customVideo").pause(); for (const v of $("customLibrary").querySelectorAll("video")) v.pause(); }
       if (tab === "warp") { draw(); loadProjection(); }
       if (tab === "projection" || tab === "blend") loadProjection();
 
@@ -1481,7 +1489,7 @@
       for (const name of files) {
         const col = document.createElement("div");
         col.className = "col";
-        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex gap-2"><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
+        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex justify-content-end gap-2 mt-auto"><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
         const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
         card.dataset.name = name; col.querySelector(".video-name").textContent = name;
         v.onloadedmetadata = () => { queueDurations[name] = v.duration; queueSignature=""; if(latestPlayback) renderQueue(latestPlayback); duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
@@ -1630,15 +1638,61 @@
     function renderQueue(s){if(!s.queue)return;queueState=s;const q=s.queue;const sig=JSON.stringify([q,s.queueActive,s.queueIndex,queueDurations]);if(sig===queueSignature)return;queueSignature=sig;$('queueAuto').checked=q.auto;$('queueLoop').checked=q.loop;const rows=$('queueRows'),track=$('queueTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-secondary';b.textContent=label;b.onclick=fn;b.disabled=disabled;return b;};q.items.forEach((name,i)=>{const d=queueDurations[name];if(Number.isFinite(d))total+=d;else unknown++;const block=button(name+' · '+(Number.isFinite(d)?fmt(d):'?'),()=>queueCommand('queue-play',{index:i}));block.style.flexGrow=Number.isFinite(d)?Math.max(1,d):1;block.style.minWidth='90px';if(s.queueActive&&s.queueIndex===i)block.className='btn btn-success btn-sm';track.append(block);const row=document.createElement('div');row.className='d-flex align-items-center gap-2 mb-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+name;const aspect=document.createElement('select');aspect.className='form-select form-select-sm w-auto';aspect.setAttribute('aria-label','Aspect Ratio for '+name);for(const [value,text] of [['fit','Fit — Black bars'],['fill','Fill — Crop to screen'],['stretch','Stretch — Full screen']]) aspect.add(new Option(text,value));aspect.value=q.aspects?.[i]||'fit';aspect.disabled=!!s.queueActive;aspect.onchange=()=>editQueue(q=>q.aspects[i]=aspect.value);row.append(label,aspect,button('↑',()=>editQueue(q=>{[q.items[i-1],q.items[i]]=[q.items[i],q.items[i-1]];[q.aspects[i-1],q.aspects[i]]=[q.aspects[i],q.aspects[i-1]]}),s.queueActive||i===0),button('↓',()=>editQueue(q=>{[q.items[i+1],q.items[i]]=[q.items[i],q.items[i+1]];[q.aspects[i+1],q.aspects[i]]=[q.aspects[i],q.aspects[i+1]]}),s.queueActive||i===q.items.length-1),button('Remove',()=>editQueue(q=>{q.items.splice(i,1);q.aspects.splice(i,1)}),s.queueActive));rows.append(row);});$('queueTotal').textContent=q.items.length+' videos · '+fmt(total)+(unknown?' + '+unknown+' unknown durations':'');}
     $('queueAuto').onchange=()=>editQueue(q=>q.auto=$('queueAuto').checked);$('queueLoop').onchange=()=>editQueue(q=>q.loop=$('queueLoop').checked);
 
+    let customSeekPending=false, customSeekGeneration=0, customSeeking=false, customSeekIndex=-1, customAudioBusy=false, customVolumeEditing=false, customMuted=false;
     let customState=null, customBusy=false, customSelected=0, customSignature='', customMedia=[], customDurations={}, customPolling=false;
-    const customButton=(text,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-light';b.textContent=text;b.onclick=fn;b.disabled=disabled;return b;};
+    const customButton=(text,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm '+(text==='+ Add to Timeline'?'btn-success':text==='Remove'?'btn-danger':'btn-outline-light');b.textContent=text;b.onclick=fn;b.disabled=disabled;return b;};
     const customDuration=x=>x.type==='image'?x.duration:customDurations[x.name];
     async function customCommand(action,extra={}){if(customBusy)return;customBusy=true;try{await api('/api/video/control',{action:'custom-'+action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('customMessage').textContent=e.message;}finally{customBusy=false;customSignature='';await customPoll();}}
     function customEdit(fn){if(!customState||customBusy)return;const c=JSON.parse(JSON.stringify(customState.config));fn(c);customCommand('save',{custom:c});}
     async function customRefresh(){try{const [a,b]=await Promise.all([api('/api/cover/list'),api('/api/video/list')]);customMedia=[...a.files.map(name=>({name,type:'image'})),...b.files.map(name=>({name,type:'video'}))];customLibrary();for(const x of customMedia.filter(x=>x.type==='video'&&customDurations[x.name]===undefined)){const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{customDurations[x.name]=Number.isFinite(v.duration)?v.duration:0;v.removeAttribute('src');v.load();customSignature='';};v.src='/api/video/stream?name='+encodeURIComponent(x.name);}}catch(e){$('customMessage').textContent=e.message;}}
-    function customLibrary(){const root=$('customLibrary');root.replaceChildren();for(const x of customMedia.filter(x=>$('customFilter').value==='all'||$('customFilter').value===x.type)){const col=document.createElement('div'),card=document.createElement('div');card.className='card card-body gap-2';const label=document.createElement('span');label.textContent=x.name;label.className='text-break';const img=document.createElement(x.type==='image'?'img':'div');img.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;background:#111';if(x.type==='image')img.src=coverUrl(x.name);else{img.textContent='VIDEO';img.className='d-flex align-items-center justify-content-center text-secondary';}card.append(img,label,customButton('+ Add to Timeline',()=>customEdit(c=>c.items.push({...x,duration:10,aspect:'fit'})),!customState||customState.index>=0));col.append(card);root.append(col);}}
+    let customLibrarySignature = '';
+    function customLibrary(){
+      const root = $('customLibrary');
+      const files = customMedia.filter(x => $('customFilter').value === 'all' || $('customFilter').value === x.type);
+      const locked = !customState || customState.index >= 0;
+      const signature = JSON.stringify(files);
+      if (signature === customLibrarySignature) {
+        for (const button of root.querySelectorAll('button')) button.disabled = locked;
+        return;
+      }
+      customLibrarySignature = signature;
+      for (const v of root.querySelectorAll('video')) { v.pause(); v.removeAttribute('src'); v.load(); }
+      root.replaceChildren();
+      for (const x of files) {
+        const col = document.createElement('div'), card = document.createElement('div');
+        card.className = 'card card-body gap-2 h-100';
+        const label = document.createElement('span');
+        label.textContent = x.name; label.className = 'text-break';
+        const media = document.createElement(x.type === 'image' ? 'img' : 'video');
+        media.style.cssText = 'width:100%;aspect-ratio:16/9;object-fit:contain;background:#111';
+        if (x.type === 'image') { media.src = coverUrl(x.name); media.alt = x.name; }
+        else {
+          media.controls = true; media.muted = true; media.playsInline = true; media.preload = 'metadata';
+          media.setAttribute('aria-label', 'Preview ' + x.name);
+          media.onloadedmetadata = () => { if (media.duration > 0.1) media.currentTime = Math.min(0.5, media.duration / 2); };
+          media.onplay = () => { for (const other of root.querySelectorAll('video')) if (other !== media) other.pause(); };
+          media.src = '/api/video/stream?name=' + encodeURIComponent(x.name);
+        }
+        card.append(media, label, customButton('+ Add to Timeline', () => customEdit(c => c.items.push({...x,duration:10,aspect:'fit'})), locked));
+        col.append(card); root.append(col);
+      }
+    }
     function customRender(s){const c=s.config,locked=s.index>=0;const sig=JSON.stringify([c,s.index,customSelected,customDurations]);if(sig===customSignature)return;customSignature=sig;$('customAuto').checked=c.autoPlay;$('customLoop').checked=c.loop;$('customAuto').disabled=$('customLoop').disabled=locked;customLibrary();const rows=$('customRows'),track=$('customTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;customSelected=Math.max(0,Math.min(customSelected,c.items.length-1));c.items.forEach((x,i)=>{const d=customDuration(x);if(Number.isFinite(d)&&d>0)total+=d;else unknown++;const block=customButton(x.name+' · '+(d?fmt(d):'?'),()=>{customSelected=i;customSignature='';customRender(s);});block.style.cssText='min-width:90px;flex-grow:'+Math.max(1,d||1)+';background:'+(x.type==='image'?'#426451':'#344e72')+';border-color:'+(s.index===i?'#48c994':customSelected===i?'#e2c27d':'#526985');track.append(block);const row=document.createElement('div');row.className='d-flex flex-wrap align-items-center gap-2 border-bottom py-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+x.name;const aspect=document.createElement('select');aspect.className='form-select w-auto';for(const a of ['fit','fill','stretch'])aspect.add(new Option(a,a));aspect.value=x.aspect;aspect.disabled=locked;aspect.onchange=()=>customEdit(c=>c.items[i].aspect=aspect.value);const duration=document.createElement('input');duration.type='number';duration.min=1;duration.max=86400;duration.value=x.type==='image'?x.duration:(d||0);duration.title='Duration (seconds)';duration.className='form-control';duration.style.width='85px';duration.disabled=locked||x.type==='video';duration.onchange=()=>customEdit(c=>c.items[i].duration=Math.max(1,Math.min(86400,Number(duration.value)||10)));row.append(label,duration,aspect,customButton('↑',()=>customEdit(c=>{[c.items[i-1],c.items[i]]=[c.items[i],c.items[i-1]]}),locked||i===0),customButton('↓',()=>customEdit(c=>{[c.items[i+1],c.items[i]]=[c.items[i],c.items[i+1]]}),locked||i===c.items.length-1),customButton('Remove',()=>customEdit(c=>c.items.splice(i,1)),locked));rows.append(row);});$('customTotal').textContent=c.items.length+' clips · '+fmt(total)+(unknown?' + unknown durations':'');}
-    async function customPoll(){if(customPolling||customBusy||$('customPanel').hidden)return;customPolling=true;try{const s=await api('/api/custom/status');if(!s.config)return;customState=s;customRender(s);const x=s.config.items[s.index],v=$('customVideo'),im=$('customImage');im.hidden=!x||x.type!=='image';v.hidden=!x||x.type!=='video';if(x){const fit={fit:'contain',fill:'cover',stretch:'fill'}[x.aspect]||'contain';im.style.objectFit=v.style.objectFit=fit;if(x.type==='image'){if(im.getAttribute('src')!==coverUrl(x.name))im.src=coverUrl(x.name);v.pause();}else{const url='/api/video/stream?name='+encodeURIComponent(x.name);if(v.getAttribute('src')!==url)v.src=url;if(v.readyState>=1&&Math.abs(v.currentTime-s.time)>.6)v.currentTime=s.time;if(s.status==='Playing')v.play().catch(()=>{});else v.pause();}}else v.pause();$('customProgress').style.width=(s.duration?Math.min(100,100*s.time/s.duration):0)+'%';$('customStatus').textContent=(x?x.name+' · ':'')+s.status+' · '+fmt(s.time)+' / '+fmt(s.duration);$('customMessage').textContent=s.error||'';for(const id of ['customPlay','customPause','customStop','customPrev','customNext'])$(id).disabled=!s.config.enabled||!s.config.items.length;}catch(e){$('customMessage').textContent=e.message;}finally{customPolling=false;}}
+    async function customPoll(){if(customPolling||customBusy||$('customPanel').hidden)return;customPolling=true;const generation=customSeekGeneration;try{const s=await api('/api/custom/status');if(!s.config||generation!==customSeekGeneration||customSeekPending)return;customState=s;customRender(s);const x=s.config.items[s.index],v=$('customVideo'),im=$('customImage');im.hidden=!x||x.type!=='image';v.hidden=!x||x.type!=='video';if(x){const fit={fit:'contain',fill:'cover',stretch:'fill'}[x.aspect]||'contain';im.style.objectFit=v.style.objectFit=fit;if(x.type==='image'){if(im.getAttribute('src')!==coverUrl(x.name))im.src=coverUrl(x.name);v.pause();}else{const url='/api/video/stream?name='+encodeURIComponent(x.name);if(v.getAttribute('src')!==url)v.src=url;if(!customSeeking&&v.readyState>=1&&Math.abs(v.currentTime-s.time)>.6)v.currentTime=s.time;if(s.status==='Playing')v.play().catch(()=>{});else v.pause();}}else v.pause();const seek=$('customSeek');if(!customSeeking){seek.disabled=!s.seekable||!(s.duration>0);seek.max=s.duration||0;seek.value=s.time||0;$('customStatus').textContent=(x?x.name+' · ':'')+s.status+' · '+fmt(s.time)+' / '+fmt(s.duration);} $('customMessage').textContent=s.error||(x?.type==='video'&&s.status!=='Preparing'&&!s.seekable?'Unity VideoPlayer does not support seeking for this source.':'');for(const id of ['customPlay','customPause','customStop','customPrev','customNext'])$(id).disabled=!s.config.enabled||!s.config.items.length;}catch(e){$('customMessage').textContent=e.message;}finally{customPolling=false;}}
+    const cs=$('customSeek'), cv=$('customVolume');
+    function beginCustomSeek(){if(!customSeeking){customSeekIndex=customState?.index??-1;customSeeking=true;customSeekGeneration++;}}
+    cs.onpointerdown=beginCustomSeek;
+    cs.oninput=()=>{beginCustomSeek();$('customStatus').textContent=fmt(Number(cs.value))+' / '+fmt(Number(cs.max));};
+    cs.onchange=async()=>{beginCustomSeek();const index=customSeekIndex,value=Number(cs.value);if(customSeekPending)return;customSeekPending=true;customSeekGeneration++;try{if(index>=0&&index===customState?.index){await api('/api/video/control',{action:'custom-seek',index,value});await new Promise(r=>setTimeout(r,500));}}catch(e){$('customMessage').textContent=e.message;}finally{customSeekPending=false;customSeeking=false;customSeekGeneration++;await customPoll();}};
+    cs.onpointercancel=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
+    cs.onblur=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
+    cs.onpointerup=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
+    function customAudioDisplay(s){customMuted=!!s.mute;$('customMute').setAttribute('aria-pressed',String(customMuted));$('customMute').title=customMuted?'Unmute':'Mute';$('customMute').setAttribute('aria-label',$('customMute').title);$('customSoundWave').style.display=customMuted?'none':'';$('customSoundOff').style.display=customMuted?'':'none';if(!customVolumeEditing){cv.value=Math.round((s.volume??1)*100);$('customVolumeLabel').textContent=cv.value+'%';}}
+    async function customAudioPoll(){if(customAudioBusy||$('customPanel').hidden)return;try{const s=await api('/api/video/status');if(!customAudioBusy)customAudioDisplay(s);}catch(e){$('customMessage').textContent=e.message;}}
+    async function customAudio(action,extra){if(customAudioBusy)return;customAudioBusy=true;try{await api('/api/video/control',{action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('customMessage').textContent=e.message;}finally{customAudioBusy=false;customVolumeEditing=false;await customAudioPoll();}}
+    cv.oninput=()=>{customVolumeEditing=true;$('customVolumeLabel').textContent=cv.value+'%';};
+    cv.onchange=()=>customAudio('volume',{value:Number(cv.value)/100});cv.onpointercancel=()=>{customVolumeEditing=false;};
+    $('customMute').onclick=()=>customAudio('mute',{enabled:!customMuted});setInterval(customAudioPoll,500);
     $('customFilter').onchange=customLibrary;$('customAuto').onchange=()=>customEdit(c=>c.autoPlay=$('customAuto').checked);$('customLoop').onchange=()=>customEdit(c=>c.loop=$('customLoop').checked);$('customPlay').onclick=()=>customCommand('play',{index:customState?.status==='Paused'?customState.index:customSelected});for(const a of ['Pause','Stop','Prev','Next'])$('custom'+a).onclick=()=>customCommand(a.toLowerCase());setInterval(customPoll,500);
 
     let polling = false;

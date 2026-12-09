@@ -91,141 +91,1007 @@
         box-shadow: 0 0 0 5px rgba(32, 201, 151, 0);
       }
     }
-  
+
     /* Screen Tools — dashboard theme */
-    :root { --surface:#151b25; --surface-raised:#1b2431; --line:#2b3748; --ink:#e8eef7; --muted:#98a8bd; --accent:#75a9ff; }
-    body.bg-dark { background:radial-gradient(ellipse at 80% 0%,#19283d 0,transparent 45%),#0c111a !important; color:var(--ink)!important; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:14px; min-height:100vh; }
-    main.container { max-width:1500px!important; padding:28px 32px!important; display:grid; grid-template-columns:220px minmax(0,1fr); gap:24px; align-items:start; }
-    main>header { grid-column:1/-1; margin:0!important; padding:0 0 22px; border-bottom:1px solid var(--line); }
-    .brand { display:flex; align-items:center; gap:14px; }
-    .brand-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:13px; background:#243c60; color:#a7c9ff; border:1px solid #39577e; }
-    .brand-mark svg { width:27px;height:27px; }
-    .brand h2 { font-size:24px; font-weight:700; letter-spacing:-.7px; }
-    .eyebrow { font-size:10px; font-weight:700; letter-spacing:1.7px; color:var(--muted); text-transform:uppercase; }
-    #status { border:1px solid var(--line); border-radius:30px; padding:9px 15px; background:#131c28; }
-    main>nav { position:sticky; top:20px; display:flex; flex-direction:column; gap:6px!important; margin:0!important; padding:12px; border:1px solid var(--line); border-radius:16px; background:#111823; }
-    .nav-caption { padding:10px 12px; }
-    .nav-pills .nav-link { display:flex; align-items:center; gap:11px; text-align:left; padding:13px 12px; color:var(--muted); font-weight:600; border:1px solid transparent; border-radius:9px; white-space:nowrap; }
-    .nav-link svg { width:19px;height:19px; flex:none; }
-    .nav-pills .nav-link:hover { background:#202b3b;color:var(--ink); }
-    .nav-pills .nav-link.active { background:#233956; color:#b8d4ff; border-color:#36567e; }
-    main>section.card { min-width:0; padding:26px; border-radius:18px; box-shadow:0 16px 45px #0002; }
-    .card { --bs-card-bg:var(--surface); --bs-card-border-color:var(--line); background:var(--surface); border-color:var(--line); border-radius:12px; }
-    .card .card { background:var(--surface-raised); }
-    .panel-heading { margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--line); }
-    .panel-heading h1 { font-size:27px; font-weight:700; letter-spacing:-.7px; margin:5px 0; }
-    .panel-heading p { color:var(--muted); margin:0; }
-    h5,.h5 { font-size:16px; font-weight:650; letter-spacing:-.2px; }
-    label { color:#c7d3e3; font-weight:500; }
-    .text-secondary,.text-body-secondary,.form-text { color:var(--muted)!important; }
-    .border,.border-top,hr { border-color:var(--line)!important; }
-    .form-control,.form-select { background-color:#101722; border-color:#344256; color:var(--ink); border-radius:8px; min-height:40px; font-size:14px; }
-    .form-control:focus,.form-select:focus { background-color:#111c2b; color:var(--ink); border-color:var(--accent); box-shadow:0 0 0 3px #75a9ff22; }
-    .form-control:disabled,.form-select:disabled { background:#202936; opacity:.65; }
-    .form-control::file-selector-button { background:#253247; color:var(--ink); border-color:var(--line); }
-    .form-check-input { background-color:#263447; border-color:#53647b; }
-    .form-check-input:checked { background-color:#548ce5; border-color:#548ce5; }
-    .form-range::-webkit-slider-thumb { background:#83b4ff; }
-    .form-range::-moz-range-thumb { background:#83b4ff; }
-    .form-range::-webkit-slider-runnable-track { background:#354359; }
-    .form-range::-moz-range-track { background:#354359; }
-    .btn { border-radius:8px; font-weight:600; font-size:13px; --bs-btn-padding-y:.6rem; --bs-btn-padding-x:1rem; }
-    .btn-primary { --bs-btn-bg:#5689e0; --bs-btn-border-color:#5689e0; --bs-btn-hover-bg:#689af0; --bs-btn-hover-border-color:#689af0; }
-    .btn-outline-light,.btn-outline-secondary { --bs-btn-color:#bdcce0; --bs-btn-border-color:#40516a; --bs-btn-hover-bg:#344760; --bs-btn-hover-border-color:#58769c; --bs-btn-hover-color:white; }
-    .btn:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    #coverLibrary .card,#mediaList .card { overflow:hidden; transition:border-color .15s; }
-    #coverLibrary .card:hover,#mediaList .card:hover { border-color:#57749a; }
-    #mediaList .card-body,#coverLibrary .card-body { padding:12px!important; }
-    #mediaList .border-danger { border-color:#49c99a!important; box-shadow:0 0 0 1px #49c99a; }
-    #coverLibrary img { border-radius:7px; margin-bottom:10px; }
-    .video-name { margin-bottom:5px; }
-    #imageCount,#videoCount,#pointCount,#queueTotal,#coverTotal { font-variant-numeric:tabular-nums; }
-    .upload-zone { background:#101722; border:1px dashed #42536d; padding:16px; border-radius:12px; }
-    .queue-zone { background:#101722; border:1px solid var(--line)!important; border-radius:12px; padding:18px!important; margin-top:24px!important; }
-    #queueTrack { background:repeating-linear-gradient(90deg,#1b2635 0,#1b2635 1px,transparent 1px,transparent 48px),#0b111b; padding:10px; border-radius:8px; min-height:76px!important; }
-    #queueTrack button { white-space:normal; background:#243b5b; border-color:#42638c; color:#d5e5ff; }
-    #queueTrack .btn-success { background:#176b51; border-color:#46ba92; color:white; }
-    #queueRows>div,#coverPlaylist>div { background:#1b2533; border:1px solid var(--line); padding:10px; border-radius:8px; }
-    #playbackSection { margin-top:24px; }
-    #playingName { font-weight:650; }
-    #projInfo { color:#a8caff; background:#1d3049; padding:12px 16px; border-radius:9px; }
-    #projectionPanel>label,#blendPanel>label,#blendControls>label { display:block; margin:10px 0; }
-    #projPreview { height:150px!important; overflow:hidden; }
-    #projOutputs .card { height:100%; gap:8px; }
-    #blendFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    #blendFields>label { background:#101722; border:1px solid var(--line); padding:14px; border-radius:10px; margin:0!important; }
-    #blendFields span { float:right; color:#9fc5ff; font-variant-numeric:tabular-nums; }
-    #canvas { background:#0b121e; border-radius:12px!important; }
-    #warpPresets .btn { font-size:12px; padding:9px 5px; }
-    #warpStrengthValue { color:#9fc5ff; font-weight:700; }
-    .warp-workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
-    .warp-workspace>section { margin:0!important; padding:16px; }
-    @media(max-width:1100px) { .warp-workspace { grid-template-columns:1fr; } }
-    @media(max-width:850px) { main.container { display:block; padding:18px!important; } main>header { margin-bottom:16px!important; } main>nav { position:static; flex-direction:row; overflow-x:auto; flex-wrap:nowrap; margin-bottom:18px!important; } .nav-caption { display:none; } main>section.card { padding:18px; } }
-    @media(max-width:520px) { .brand h2 {font-size:20px;} .brand-mark {width:40px;height:40px;} #status {font-size:11px!important;} .upload-zone {flex-wrap:wrap;} .upload-zone>button {width:100%;} #blendFields {grid-template-columns:1fr;} .queue-zone>.d-flex {flex-wrap:wrap;} #queueRows>div {flex-wrap:wrap;} .panel-heading h1 {font-size:23px;} }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+    :root {
+      --surface: #151b25;
+      --surface-raised: #1b2431;
+      --line: #2b3748;
+      --ink: #e8eef7;
+      --muted: #98a8bd;
+      --accent: #75a9ff;
+    }
 
-  
+    body.bg-dark {
+      background: radial-gradient(ellipse at 80% 0%, #19283d 0, transparent 45%), #0c111a !important;
+      color: var(--ink) !important;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    main.container {
+      max-width: 1500px !important;
+      padding: 28px 32px !important;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    main>header {
+      grid-column: 1/-1;
+      margin: 0 !important;
+      padding: 0 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: #243c60;
+      color: #a7c9ff;
+      border: 1px solid #39577e;
+    }
+
+    .brand-mark svg {
+      width: 27px;
+      height: 27px;
+    }
+
+    .brand h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -.7px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    #status {
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 9px 15px;
+      background: #131c28;
+    }
+
+    main>nav {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px !important;
+      margin: 0 !important;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #111823;
+    }
+
+    .nav-caption {
+      padding: 10px 12px;
+    }
+
+    .nav-pills .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      padding: 13px 12px;
+      color: var(--muted);
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .nav-link svg {
+      width: 19px;
+      height: 19px;
+      flex: none;
+    }
+
+    .nav-pills .nav-link:hover {
+      background: #202b3b;
+      color: var(--ink);
+    }
+
+    .nav-pills .nav-link.active {
+      background: #233956;
+      color: #b8d4ff;
+      border-color: #36567e;
+    }
+
+    main>section.card {
+      min-width: 0;
+      padding: 26px;
+      border-radius: 18px;
+      box-shadow: 0 16px 45px #0002;
+    }
+
+    .card {
+      --bs-card-bg: var(--surface);
+      --bs-card-border-color: var(--line);
+      background: var(--surface);
+      border-color: var(--line);
+      border-radius: 12px;
+    }
+
+    .card .card {
+      background: var(--surface-raised);
+    }
+
+    .panel-heading {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-heading h1 {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -.7px;
+      margin: 5px 0;
+    }
+
+    .panel-heading p {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    h5,
+    .h5 {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -.2px;
+    }
+
+    label {
+      color: #c7d3e3;
+      font-weight: 500;
+    }
+
+    .text-secondary,
+    .text-body-secondary,
+    .form-text {
+      color: var(--muted) !important;
+    }
+
+    .border,
+    .border-top,
+    hr {
+      border-color: var(--line) !important;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: #101722;
+      border-color: #344256;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 40px;
+      font-size: 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #111c2b;
+      color: var(--ink);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #75a9ff22;
+    }
+
+    .form-control:disabled,
+    .form-select:disabled {
+      background: #202936;
+      opacity: .65;
+    }
+
+    .form-control::file-selector-button {
+      background: #253247;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .form-check-input {
+      background-color: #263447;
+      border-color: #53647b;
+    }
+
+    .form-check-input:checked {
+      background-color: #548ce5;
+      border-color: #548ce5;
+    }
+
+    .form-range::-webkit-slider-thumb {
+      background: #83b4ff;
+    }
+
+    .form-range::-moz-range-thumb {
+      background: #83b4ff;
+    }
+
+    .form-range::-webkit-slider-runnable-track {
+      background: #354359;
+    }
+
+    .form-range::-moz-range-track {
+      background: #354359;
+    }
+
+    .btn {
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      --bs-btn-padding-y: .6rem;
+      --bs-btn-padding-x: 1rem;
+    }
+
+    .btn-primary {
+      --bs-btn-bg: #5689e0;
+      --bs-btn-border-color: #5689e0;
+      --bs-btn-hover-bg: #689af0;
+      --bs-btn-hover-border-color: #689af0;
+    }
+
+    .btn-outline-light,
+    .btn-outline-secondary {
+      --bs-btn-color: #bdcce0;
+      --bs-btn-border-color: #40516a;
+      --bs-btn-hover-bg: #344760;
+      --bs-btn-hover-border-color: #58769c;
+      --bs-btn-hover-color: white;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #coverLibrary .card,
+    #mediaList .card {
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+
+    #coverLibrary .card:hover,
+    #mediaList .card:hover {
+      border-color: #57749a;
+    }
+
+    #mediaList .card-body,
+    #coverLibrary .card-body {
+      padding: 12px !important;
+    }
+
+    #mediaList .border-danger {
+      border-color: #49c99a !important;
+      box-shadow: 0 0 0 1px #49c99a;
+    }
+
+    #coverLibrary img {
+      border-radius: 7px;
+      margin-bottom: 10px;
+    }
+
+    .video-name {
+      margin-bottom: 5px;
+    }
+
+    #imageCount,
+    #videoCount,
+    #pointCount,
+    #queueTotal,
+    #coverTotal {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .upload-zone {
+      background: #101722;
+      border: 1px dashed #42536d;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .queue-zone {
+      background: #101722;
+      border: 1px solid var(--line) !important;
+      border-radius: 12px;
+      padding: 18px !important;
+      margin-top: 24px !important;
+    }
+
+    #queueTrack {
+      background: repeating-linear-gradient(90deg, #1b2635 0, #1b2635 1px, transparent 1px, transparent 48px), #0b111b;
+      padding: 10px;
+      border-radius: 8px;
+      min-height: 76px !important;
+    }
+
+    #queueTrack button {
+      white-space: normal;
+      background: #243b5b;
+      border-color: #42638c;
+      color: #d5e5ff;
+    }
+
+    #queueTrack .btn-success {
+      background: #176b51;
+      border-color: #46ba92;
+      color: white;
+    }
+
+    #queueRows>div,
+    #coverPlaylist>div {
+      background: #1b2533;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    #playbackSection {
+      margin-top: 24px;
+    }
+
+    #playingName {
+      font-weight: 650;
+    }
+
+    #projInfo {
+      color: #a8caff;
+      background: #1d3049;
+      padding: 12px 16px;
+      border-radius: 9px;
+    }
+
+    #projectionPanel>label,
+    #blendPanel>label,
+    #blendControls>label {
+      display: block;
+      margin: 10px 0;
+    }
+
+    #projPreview {
+      height: 150px !important;
+      overflow: hidden;
+    }
+
+    #projOutputs .card {
+      height: 100%;
+      gap: 8px;
+    }
+
+    #blendFields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    #blendFields>label {
+      background: #101722;
+      border: 1px solid var(--line);
+      padding: 14px;
+      border-radius: 10px;
+      margin: 0 !important;
+    }
+
+    #blendFields span {
+      float: right;
+      color: #9fc5ff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #canvas {
+      background: #0b121e;
+      border-radius: 12px !important;
+    }
+
+    #warpPresets .btn {
+      font-size: 12px;
+      padding: 9px 5px;
+    }
+
+    #warpStrengthValue {
+      color: #9fc5ff;
+      font-weight: 700;
+    }
+
+    .warp-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .warp-workspace>section {
+      margin: 0 !important;
+      padding: 16px;
+    }
+
+    @media(max-width:1100px) {
+      .warp-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:850px) {
+      main.container {
+        display: block;
+        padding: 18px !important;
+      }
+
+      main>header {
+        margin-bottom: 16px !important;
+      }
+
+      main>nav {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        margin-bottom: 18px !important;
+      }
+
+      .nav-caption {
+        display: none;
+      }
+
+      main>section.card {
+        padding: 18px;
+      }
+    }
+
+    @media(max-width:520px) {
+      .brand h2 {
+        font-size: 20px;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+      }
+
+      #status {
+        font-size: 11px !important;
+      }
+
+      .upload-zone {
+        flex-wrap: wrap;
+      }
+
+      .upload-zone>button {
+        width: 100%;
+      }
+
+      #blendFields {
+        grid-template-columns: 1fr;
+      }
+
+      .queue-zone>.d-flex {
+        flex-wrap: wrap;
+      }
+
+      #queueRows>div {
+        flex-wrap: wrap;
+      }
+
+      .panel-heading h1 {
+        font-size: 23px;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+
     /* Compact desktop workspace */
-    :root { --surface:#222426; --surface-raised:#292b2e; --line:#3b3e42; --ink:#e7e8ea; --muted:#a4a8ae; --accent:#729cda; }
-    body.bg-dark { background:#1b1d20!important; font-family:"Segoe UI",Arial,sans-serif; font-size:13px; }
-    main.container { max-width:none!important; width:100%; padding:0!important; grid-template-columns:210px minmax(0,1fr); gap:0; }
-    main>header { padding:12px 20px; background:#242629; min-height:58px; }
-    .brand { gap:10px; } .brand-mark { width:30px;height:30px;background:none;border:0;color:#9dbce9;border-radius:0; }
-    .brand h2 { font-size:17px;font-weight:600;letter-spacing:0; } .brand .eyebrow { display:none; }
-    #status { background:none;border:0;border-radius:0;padding:4px 0; } .status-dot.connected { animation:none;box-shadow:none; }
-    main>nav { top:0; min-height:calc(100vh - 58px); padding:14px 8px; border:0;border-right:1px solid var(--line);border-radius:0;background:#202225;gap:3px!important; }
-    .nav-caption { display:none; } .nav-pills .nav-link { border-radius:3px;font-weight:500;padding:11px 12px;gap:10px; }
-    .nav-pills .nav-link.active { background:#34465e;color:#e4edfa;border-color:transparent;border-left:3px solid #83a9df;padding-left:10px; }
-    .nav-pills .nav-link:hover { background:#30343a; }
-    main>section.card { background:transparent;border:0;border-radius:0;box-shadow:none;padding:24px 28px; }
-    .panel-heading { margin-bottom:20px;padding-bottom:14px; } .panel-heading .eyebrow,.panel-heading p { display:none; }
-    .panel-heading h1 { font-size:23px;font-weight:600;letter-spacing:0;margin:0; }
-    h5,.h5 { font-size:14px;font-weight:600;letter-spacing:0; } label { color:#d1d3d6;font-weight:400; }
-    .card,.card .card { border-radius:4px;box-shadow:none; } .card .card { background:#242629; }
-    .form-control,.form-select { background-color:#191b1e;border-color:#45484d;border-radius:3px;min-height:34px;font-size:13px; }
-    .form-control:focus,.form-select:focus { background-color:#202225;box-shadow:none; }
-    .form-control:disabled,.form-select:disabled { background:#292b2e; } .form-control::file-selector-button { background:#34373b; }
-    .form-check-input { background-color:#34373b;border-color:#656970; } .form-check-input:checked { background-color:#4679b9;border-color:#4679b9; }
-    .form-range::-webkit-slider-runnable-track { background:#44484e; } .form-range::-moz-range-track { background:#44484e; }
-    .btn { border-radius:3px;font-weight:500;--bs-btn-padding-y:.42rem;--bs-btn-padding-x:.75rem; }
-    .btn-primary { --bs-btn-bg:#386ba8;--bs-btn-border-color:#477bb9;--bs-btn-hover-bg:#467bb9; }
-    .btn-outline-light,.btn-outline-secondary { --bs-btn-color:#d0d2d5;--bs-btn-border-color:#484b50;--bs-btn-hover-bg:#3b3e43;--bs-btn-hover-border-color:#62666c; }
-    .upload-zone { background:#242629;border:1px solid var(--line);border-radius:4px;padding:12px; }
-    #mediaList { --bs-gutter-x:12px;--bs-gutter-y:12px; } #mediaList .card-body,#coverLibrary .card-body { padding:9px!important; }
-    #mediaList .card:hover,#coverLibrary .card:hover { border-color:#72777e; } #mediaList .ratio { border-radius:2px!important; }
-    #coverLibrary img { border-radius:2px; } .gallery-btn { width:32px;height:32px; } .gallery-btn svg { width:17px;height:17px; }
-    .queue-zone { background:#222426;border-radius:4px;padding:14px!important; }
-    #queueTrack { background:repeating-linear-gradient(90deg,#303236 0,#303236 1px,transparent 1px,transparent 48px),#191b1e;border-radius:2px;min-height:56px!important;padding:6px; }
-    #queueTrack button { background:#34465e;border-color:#526985;color:#e2e8ef; } #queueTrack .btn-success { background:#285c48;border-color:#47846c; }
-    #queueRows>div,#coverPlaylist>div { background:transparent;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0!important;padding:8px 4px; }
-    #projInfo { background:#292d32;color:#c6d3e3;border-radius:3px; } #canvas { background:#17191c;border-radius:3px!important; }
-    #blendFields>label { background:#242629;border-radius:3px; } .warp-workspace>section { border-radius:3px; }
-    @media(min-width:1400px) { #mediaList>* { width:25%; } }
-    @media(min-width:1800px) { #mediaList>* { width:20%; } }
-    @media(max-width:850px) { main.container { padding:0!important; } main>header { margin:0!important; } main>nav { min-height:0;border-right:0;border-bottom:1px solid var(--line);margin:0!important; } main>section.card { padding:18px; } }
+    :root {
+      --surface: #222426;
+      --surface-raised: #292b2e;
+      --line: #3b3e42;
+      --ink: #e7e8ea;
+      --muted: #a4a8ae;
+      --accent: #729cda;
+    }
 
-  
-    #warpPanel .warp-toolbar {display:flex;align-items:flex-end;gap:20px;padding:4px 0 18px;margin-bottom:16px;border-bottom:1px solid #383b40;}
-    .warp-field {display:flex;flex-direction:column;gap:7px;}
-    .warp-field > label {font-size:12px;color:#a9adb3;margin:0;}
-    .warp-select {position:relative;}
-    .warp-select > svg {position:absolute;top:50%;left:11px;transform:translateY(-50%);width:17px;height:17px;color:#a9adb3;pointer-events:none;}
-    #warpPanel .warp-select .form-select {height:38px;padding-left:36px;padding-right:32px;background-color:#24272b;border:1px solid #45494f;border-radius:4px;font-size:13px;color:#e5e7eb;box-shadow:none;cursor:pointer;}
-    #warpPanel .warp-select .form-select:hover {border-color:#737981;}
-    #warpPanel .warp-select .form-select:focus {border-color:#5689c7;}
-    #warpProjector {min-width:165px;} #gridSize {min-width:125px;}
-    .warp-divider {width:1px;height:42px;background:#383b40;align-self:center;flex-shrink:0;}
-    #warpPanel .warp-preserve {display:flex;align-items:center;gap:9px;height:38px;margin:0;font-size:13px;color:#d6d8dc;white-space:nowrap;cursor:pointer;}
-    .warp-preserve .form-check-input {margin:0;cursor:pointer;box-shadow:none;}
-    .warp-point-info {display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;margin-left:auto;}
-    .warp-point-label {font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#969ba3;}
-    #warpPanel #pointCount {font-size:25px;font-weight:500;line-height:1.2;color:#e5e7eb;font-variant-numeric:tabular-nums;}
-    @media(max-width:768px){#warpPanel .warp-toolbar{flex-wrap:wrap;gap:14px}.warp-divider{display:none}.warp-field{flex:1;min-width:120px}#warpPanel .warp-select .form-select{width:100%;min-width:0!important}}
-  
-    #warpPanel #canvas { width:100%; height:auto; aspect-ratio:5 / 3; }
-    #warpPanel #warpPresets { display:block; }
-    #warpPanel #warpPresets > .d-grid {grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;}
+    body.bg-dark {
+      background: #1b1d20 !important;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    main.container {
+      max-width: none !important;
+      width: 100%;
+      padding: 0 !important;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 0;
+    }
+
+    main>header {
+      padding: 12px 20px;
+      background: #242629;
+      min-height: 58px;
+    }
+
+    .brand {
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      background: none;
+      border: 0;
+      color: #9dbce9;
+      border-radius: 0;
+    }
+
+    .brand h2 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .brand .eyebrow {
+      display: none;
+    }
+
+    #status {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      padding: 4px 0;
+    }
+
+    .status-dot.connected {
+      animation: none;
+      box-shadow: none;
+    }
+
+    main>nav {
+      top: 0;
+      min-height: calc(100vh - 58px);
+      padding: 14px 8px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      background: #202225;
+      gap: 3px !important;
+    }
+
+    .nav-caption {
+      display: none;
+    }
+
+    .nav-pills .nav-link {
+      border-radius: 3px;
+      font-weight: 500;
+      padding: 11px 12px;
+      gap: 10px;
+    }
+
+    .nav-pills .nav-link.active {
+      background: #34465e;
+      color: #e4edfa;
+      border-color: transparent;
+      border-left: 3px solid #83a9df;
+      padding-left: 10px;
+    }
+
+    .nav-pills .nav-link:hover {
+      background: #30343a;
+    }
+
+    main>section.card {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 24px 28px;
+    }
+
+    .panel-heading {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+    }
+
+    .panel-heading .eyebrow,
+    .panel-heading p {
+      display: none;
+    }
+
+    .panel-heading h1 {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: 0;
+      margin: 0;
+    }
+
+    h5,
+    .h5 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    label {
+      color: #d1d3d6;
+      font-weight: 400;
+    }
+
+    .card,
+    .card .card {
+      border-radius: 4px;
+      box-shadow: none;
+    }
+
+    .card .card {
+      background: #242629;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: #191b1e;
+      border-color: #45484d;
+      border-radius: 3px;
+      min-height: 34px;
+      font-size: 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #202225;
+      box-shadow: none;
+    }
+
+    .form-control:disabled,
+    .form-select:disabled {
+      background: #292b2e;
+    }
+
+    .form-control::file-selector-button {
+      background: #34373b;
+    }
+
+    .form-check-input {
+      background-color: #34373b;
+      border-color: #656970;
+    }
+
+    .form-check-input:checked {
+      background-color: #4679b9;
+      border-color: #4679b9;
+    }
+
+    .form-range::-webkit-slider-runnable-track {
+      background: #44484e;
+    }
+
+    .form-range::-moz-range-track {
+      background: #44484e;
+    }
+
+    .btn {
+      border-radius: 3px;
+      font-weight: 500;
+      --bs-btn-padding-y: .42rem;
+      --bs-btn-padding-x: .75rem;
+    }
+
+    .btn-primary {
+      --bs-btn-bg: #386ba8;
+      --bs-btn-border-color: #477bb9;
+      --bs-btn-hover-bg: #467bb9;
+    }
+
+    .btn-outline-light,
+    .btn-outline-secondary {
+      --bs-btn-color: #d0d2d5;
+      --bs-btn-border-color: #484b50;
+      --bs-btn-hover-bg: #3b3e43;
+      --bs-btn-hover-border-color: #62666c;
+    }
+
+    .upload-zone {
+      background: #242629;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px;
+    }
+
+    #mediaList {
+      --bs-gutter-x: 12px;
+      --bs-gutter-y: 12px;
+    }
+
+    #mediaList .card-body,
+    #coverLibrary .card-body {
+      padding: 9px !important;
+    }
+
+    #mediaList .card:hover,
+    #coverLibrary .card:hover {
+      border-color: #72777e;
+    }
+
+    #mediaList .ratio {
+      border-radius: 2px !important;
+    }
+
+    #coverLibrary img {
+      border-radius: 2px;
+    }
+
+    .gallery-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .gallery-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .queue-zone {
+      background: #222426;
+      border-radius: 4px;
+      padding: 14px !important;
+    }
+
+    #queueTrack {
+      background: repeating-linear-gradient(90deg, #303236 0, #303236 1px, transparent 1px, transparent 48px), #191b1e;
+      border-radius: 2px;
+      min-height: 56px !important;
+      padding: 6px;
+    }
+
+    #queueTrack button {
+      background: #34465e;
+      border-color: #526985;
+      color: #e2e8ef;
+    }
+
+    #queueTrack .btn-success {
+      background: #285c48;
+      border-color: #47846c;
+    }
+
+    #queueRows>div,
+    #coverPlaylist>div {
+      background: transparent;
+      border: 0 !important;
+      border-bottom: 1px solid var(--line) !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 8px 4px;
+    }
+
+    #projInfo {
+      background: #292d32;
+      color: #c6d3e3;
+      border-radius: 3px;
+    }
+
+    #canvas {
+      background: #17191c;
+      border-radius: 3px !important;
+    }
+
+    #blendFields>label {
+      background: #242629;
+      border-radius: 3px;
+    }
+
+    .warp-workspace>section {
+      border-radius: 3px;
+    }
+
+    @media(min-width:1400px) {
+      #mediaList>* {
+        width: 25%;
+      }
+    }
+
+    @media(min-width:1800px) {
+      #mediaList>* {
+        width: 20%;
+      }
+    }
+
+    @media(max-width:850px) {
+      main.container {
+        padding: 0 !important;
+      }
+
+      main>header {
+        margin: 0 !important;
+      }
+
+      main>nav {
+        min-height: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        margin: 0 !important;
+      }
+
+      main>section.card {
+        padding: 18px;
+      }
+    }
+
+
+    #warpPanel .warp-toolbar {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      padding: 4px 0 18px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #383b40;
+    }
+
+    .warp-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .warp-field>label {
+      font-size: 12px;
+      color: #a9adb3;
+      margin: 0;
+    }
+
+    .warp-select {
+      position: relative;
+    }
+
+    .warp-select>svg {
+      position: absolute;
+      top: 50%;
+      left: 11px;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: #a9adb3;
+      pointer-events: none;
+    }
+
+    #warpPanel .warp-select .form-select {
+      height: 38px;
+      padding-left: 36px;
+      padding-right: 32px;
+      background-color: #24272b;
+      border: 1px solid #45494f;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #e5e7eb;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    #warpPanel .warp-select .form-select:hover {
+      border-color: #737981;
+    }
+
+    #warpPanel .warp-select .form-select:focus {
+      border-color: #5689c7;
+    }
+
+    #warpProjector {
+      min-width: 165px;
+    }
+
+    #gridSize {
+      min-width: 125px;
+    }
+
+    .warp-divider {
+      width: 1px;
+      height: 42px;
+      background: #383b40;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    #warpPanel .warp-preserve {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 38px;
+      margin: 0;
+      font-size: 13px;
+      color: #d6d8dc;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .warp-preserve .form-check-input {
+      margin: 0;
+      cursor: pointer;
+      box-shadow: none;
+    }
+
+    .warp-point-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      margin-left: auto;
+    }
+
+    .warp-point-label {
+      font-size: 10px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      color: #969ba3;
+    }
+
+    #warpPanel #pointCount {
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #e5e7eb;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media(max-width:768px) {
+      #warpPanel .warp-toolbar {
+        flex-wrap: wrap;
+        gap: 14px
+      }
+
+      .warp-divider {
+        display: none
+      }
+
+      .warp-field {
+        flex: 1;
+        min-width: 120px
+      }
+
+      #warpPanel .warp-select .form-select {
+        width: 100%;
+        min-width: 0 !important
+      }
+    }
+
+    #warpPanel #canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 5 / 3;
+    }
+
+    #warpPanel #warpPresets {
+      display: block;
+    }
+
+    #warpPanel #warpPresets>.d-grid {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+    }
+
     /* Full-height desktop sidebar */
     @media (min-width: 851px) {
       main.container {
@@ -233,7 +1099,8 @@
         min-height: 100dvh;
         grid-template-rows: auto 1fr;
       }
-      main > nav {
+
+      main>nav {
         position: relative;
         top: auto;
         align-self: stretch;
@@ -242,47 +1109,123 @@
     }
 
     /* Edge Blending: grouped controls */
-    #blendFields { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
-    .blend-group { border:1px solid var(--line); border-radius:4px; padding:16px; min-width:0; }
-    .blend-group h5 { margin:0 0 5px; }
-    .blend-group-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .blend-group-grid > label { background:#242629; border:1px solid var(--line); padding:14px; border-radius:3px; margin:0!important; min-width:0; }
-    @media(max-width:520px) { .blend-group-grid { grid-template-columns:minmax(0,1fr); } }
-</style>
+    #blendFields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .blend-group {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .blend-group h5 {
+      margin: 0 0 5px;
+    }
+
+    .blend-group-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .blend-group-grid>label {
+      background: #242629;
+      border: 1px solid var(--line);
+      padding: 14px;
+      border-radius: 3px;
+      margin: 0 !important;
+      min-width: 0;
+    }
+
+    @media(max-width:520px) {
+      .blend-group-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
 </head>
 
 <body class="bg-dark text-light">
   <main class="container py-4">
     <header class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></div><div><div class="eyebrow">Projection control</div><h2 class="h4 mb-0">Screen Tools</h2></div></div>
+      <div class="brand">
+        <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="13" rx="2" />
+            <path d="M8 21h8m-4-4v4" />
+          </svg></div>
+        <div>
+          <div class="eyebrow">Projection control</div>
+          <h2 class="h4 mb-0">Screen Tools</h2>
+        </div>
+      </div>
       <span id="status" class="small text-body-secondary">Connecting…</span>
     </header>
 
-    <nav class="nav nav-pills gap-2 mb-3" role="tablist" aria-label="Controller"><div class="eyebrow nav-caption">Workspace</div>
-      <button id="coverTab" class="nav-link active" role="tab" aria-controls="coverPanel" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 4 3-3 5 5"/></svg> Image Library
+    <nav class="nav nav-pills gap-2" role="tablist" aria-label="Controller">
+      <div class="eyebrow nav-caption">Workspace</div>
+      <button id="coverTab" class="nav-link active" role="tab" aria-controls="coverPanel" aria-selected="true"><svg
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8" cy="9" r="1.5" />
+          <path d="m3 17 6-5 4 4 3-3 5 5" />
+        </svg> Image Library
       </button>
-      <button id="videoTab" class="nav-link" role="tab" aria-controls="videoPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg> Video Library
+      <button id="videoTab" class="nav-link" role="tab" aria-controls="videoPanel" aria-selected="false"><svg
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="m10 8 6 4-6 4z" />
+        </svg> Video Library
       </button>
-      <button id="customTab" class="nav-link" role="tab" aria-controls="customPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/></svg> Timeline</button>
-      <button id="projectionTab" class="nav-link" role="tab" aria-controls="projectionPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Projection</button>
-      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM3 12h18M12 3v18"/><circle cx="12" cy="12" r="2"/></svg> Geometry Warp
+      <button id="customTab" class="nav-link" role="tab" aria-controls="customPanel" aria-selected="false"><svg
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M9 5v14M15 5v14" />
+        </svg> Timeline</button>
+      <button id="projectionTab" class="nav-link" role="tab" aria-controls="projectionPanel"><svg viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <rect x="2" y="4" width="20" height="13" rx="2" />
+          <path d="M8 21h8m-4-4v4" />
+        </svg> Projection</button>
+      <button id="warpTab" class="nav-link" role="tab" aria-controls="warpPanel" aria-selected="false"><svg
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3h18v18H3zM3 12h18M12 3v18" />
+          <circle cx="12" cy="12" r="2" />
+        </svg> Geometry Warp
       </button>
-      <button id="blendTab" class="nav-link" role="tab" aria-controls="blendPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><rect x="9" y="5" width="13" height="14" rx="2"/></svg> Edge Blending</button>
+      <button id="blendTab" class="nav-link" role="tab" aria-controls="blendPanel"><svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="13" height="14" rx="2" />
+          <rect x="9" y="5" width="13" height="14" rx="2" />
+        </svg> Edge Blending</button>
     </nav>
 
     <section id="coverPanel" class="card card-body" role="tabpanel" aria-labelledby="coverTab">
-<div class="panel-heading"><div class="eyebrow">Workspace / Image Library</div><h1>Image Library</h1><p>Upload and manage images.</p></div>
-      <div hidden aria-hidden="true"><h5>Cover Settings</h5>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverEnabled"><label
-          for="coverEnabled">Enable Cover Image</label></div>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverLoop"><label
-          for="coverLoop">Loop Cover Images</label></div>
-      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverReturn"><label
-          for="coverReturn">Return to Cover Image after video ends</label></div>
+      <div class="panel-heading">
+        <div class="eyebrow">Workspace / Image Library</div>
+        <h1>Image Library</h1>
+        <p>Upload and manage images.</p>
+      </div>
+      <div hidden aria-hidden="true">
+        <h5>Cover Settings</h5>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverEnabled"><label
+            for="coverEnabled">Enable Cover Image</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverLoop"><label
+            for="coverLoop">Loop Cover Images</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="coverReturn"><label
+            for="coverReturn">Return to Cover Image after video ends</label></div>
 
       </div>
       <div>
-        
+
         <div class="d-flex gap-2 mb-3 upload-zone"><input id="coverFile" type="file" accept=".jpg,.jpeg,.png" multiple
             class="form-control"></div>
         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -290,17 +1233,23 @@
           <span id="imageCount" class="small text-body-secondary"></span>
         </div>
         <div id="coverLibrary" class="row row-cols-2 row-cols-md-3 g-2"></div>
-        <div hidden aria-hidden="true"><h5>Cover Playlist</h5>
-        <div id="coverPlaylist"></div>
-        <p id="coverTotal" class="small text-secondary mt-2"></p></div>
+        <div hidden aria-hidden="true">
+          <h5>Cover Playlist</h5>
+          <div id="coverPlaylist"></div>
+          <p id="coverTotal" class="small text-secondary mt-2"></p>
+        </div>
         <p id="coverMessage" class="small mt-2" role="status"></p>
       </div>
 
     </section>
 
     <section id="videoPanel" class="card card-body" role="tabpanel" aria-labelledby="videoTab" hidden>
-<div class="panel-heading"><div class="eyebrow">Workspace / Video Library</div><h1>Video Library</h1><p>Upload and manage videos.</p></div>
-      
+      <div class="panel-heading">
+        <div class="eyebrow">Workspace / Video Library</div>
+        <h1>Video Library</h1>
+        <p>Upload and manage videos.</p>
+      </div>
+
       <div class="d-flex align-items-center gap-2 mb-3 upload-zone">
         <input id="videoFile" class="form-control flex-grow-1" type="file" accept=".mp4,.mov,.webm,.m4v"
           aria-label="Select video" style="min-width:0">
@@ -317,123 +1266,233 @@
       </div>
       <div id="mediaList" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"></div>
 
-      <div hidden aria-hidden="true"><div class="border-top mt-3 pt-3 queue-zone"><div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><h5 class="mb-0">Video Timeline</h5><div class="d-flex flex-wrap gap-3"><label class="form-check form-switch mb-0"><input id="queueAuto" type="checkbox" class="form-check-input"> Auto Play Queue</label><label class="form-check form-switch mb-0"><input id="queueLoop" type="checkbox" class="form-check-input"> Loop Queue</label></div></div><div id="queueTrack" class="d-flex gap-1 overflow-auto mb-2" style="min-height:48px"></div><div id="queueRows"></div><p id="queueTotal" class="small text-secondary"></p><p id="queueMessage" class="small" role="status"></p></div><div id="playbackSection" hidden>
-        <hr>
-        <h2 class="h5">Playback</h2>
-        <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2">
-          <video id="preview" muted playsinline preload="metadata" style="object-fit:contain"></video>
+      <div hidden aria-hidden="true">
+        <div class="border-top mt-3 pt-3 queue-zone">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h5 class="mb-0">Video Timeline</h5>
+            <div class="d-flex flex-wrap gap-3"><label class="form-check form-switch mb-0"><input id="queueAuto"
+                  type="checkbox" class="form-check-input"> Auto Play Queue</label><label
+                class="form-check form-switch mb-0"><input id="queueLoop" type="checkbox" class="form-check-input"> Loop
+                Queue</label></div>
+          </div>
+          <div id="queueTrack" class="d-flex gap-1 overflow-auto mb-2" style="min-height:48px"></div>
+          <div id="queueRows"></div>
+          <p id="queueTotal" class="small text-secondary"></p>
+          <p id="queueMessage" class="small" role="status"></p>
         </div>
-<input type="checkbox" id="syncPreview" checked hidden>
-        <p id="previewStatus" hidden></p>
-        <p class="text-break text-center mb-3"><span id="playingName"></span>
-          <span id="playStatus" class="text-body-secondary" role="status"></span>
-        </p>
-        <div class="d-flex justify-content-center gap-2 mb-3">
-          <button id="play" class="btn btn-success playback-btn" title="Play" aria-label="Play">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6 3L21 12L6 21Z" />
-            </svg>
-          </button>
-          <button id="pause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="5" y="3" width="5" height="18" rx="1" />
-              <rect x="14" y="3" width="5" height="18" rx="1" />
-            </svg>
-          </button>
-          <button id="stop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="4" y="4" width="16" height="16" rx="1" />
-            </svg>
-          </button>
+        <div id="playbackSection" hidden>
+          <hr>
+          <h2 class="h5">Playback</h2>
+          <div class="ratio ratio-16x9 bg-black rounded overflow-hidden mb-2">
+            <video id="preview" muted playsinline preload="metadata" style="object-fit:contain"></video>
+          </div>
+          <input type="checkbox" id="syncPreview" checked hidden>
+          <p id="previewStatus" hidden></p>
+          <p class="text-break text-center mb-3"><span id="playingName"></span>
+            <span id="playStatus" class="text-body-secondary" role="status"></span>
+          </p>
+          <div class="d-flex justify-content-center gap-2 mb-3">
+            <button id="play" class="btn btn-success playback-btn" title="Play" aria-label="Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M6 3L21 12L6 21Z" />
+              </svg>
+            </button>
+            <button id="pause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="5" y="3" width="5" height="18" rx="1" />
+                <rect x="14" y="3" width="5" height="18" rx="1" />
+              </svg>
+            </button>
+            <button id="stop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="1" />
+              </svg>
+            </button>
+          </div>
+          <label for="seek" class="form-label"><span id="timeLabel"></span></label>
+          <input id="seek" class="form-range" type="range" min="0" max="1" step="0.1" disabled>
+          <label for="volume" class="form-label">Volume <span id="volumeLabel">100%</span></label>
+          <input id="volume" class="form-range" type="range" min="0" max="1" step="0.01" value="1">
+          <div class="form-check form-switch">
+            <input id="mute" class="form-check-input" type="checkbox">
+            <label for="mute" class="form-check-label">Mute</label>
+          </div>
         </div>
-        <label for="seek" class="form-label"><span id="timeLabel"></span></label>
-        <input id="seek" class="form-range" type="range" min="0" max="1" step="0.1" disabled>
-        <label for="volume" class="form-label">Volume <span id="volumeLabel">100%</span></label>
-        <input id="volume" class="form-range" type="range" min="0" max="1" step="0.01" value="1">
-        <div class="form-check form-switch">
-          <input id="mute" class="form-check-input" type="checkbox">
-          <label for="mute" class="form-check-label">Mute</label>
-        </div>
-      </div>
 
       </div>
     </section>
 
     <section id="customPanel" class="card card-body" hidden role="tabpanel" aria-labelledby="customTab">
-      <div class="panel-heading"><h1>Timeline</h1></div>
+      <div class="panel-heading">
+        <h1>Timeline</h1>
+      </div>
       <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
         <label><input id="customAuto" type="checkbox" class="form-check-input"> Auto Play</label>
         <label><input id="customLoop" type="checkbox" class="form-check-input"> Loop Timeline</label>
-        <select id="customFilter" class="form-select w-auto ms-auto" aria-label="Filter media"><option value="all">All</option><option value="image">Images</option><option value="video">Videos</option></select>
+        <select id="customFilter" class="form-select w-auto ms-auto" aria-label="Filter media">
+          <option value="all">All</option>
+          <option value="image">Images</option>
+          <option value="video">Videos</option>
+        </select>
       </div>
       <div id="customLibrary" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2"></div>
-      <div class="queue-zone"><h5>Timeline</h5><div id="customTrack" class="d-flex gap-1 overflow-auto mb-3" style="min-height:56px"></div><div id="customRows"></div><p id="customTotal" class="small text-secondary mt-3"></p></div>
-      <h5 class="mt-4">Playback</h5><div class="ratio ratio-16x9 bg-black"><img id="customImage" hidden style="object-fit:contain"><video id="customVideo" muted playsinline hidden style="object-fit:contain"></video></div>
-      <input id="customSeek" type="range" class="form-range mt-2" min="0" max="0" step="0.01" value="0" aria-label="Playback position" disabled><p id="customStatus" class="text-center mt-2"></p>
-      <div class="d-flex justify-content-center gap-2"><button id="customPrev" class="btn btn-outline-light playback-btn" title="Prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h3v16H5zM20 4L9 12l11 8z"/></svg></button><button id="customPlay" class="btn btn-success playback-btn" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button><button id="customPause" class="btn btn-outline-light playback-btn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg></button><button id="customStop" class="btn btn-outline-danger playback-btn" title="Stop" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></button><button id="customNext" class="btn btn-outline-light playback-btn" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button></div><div class="d-flex align-items-center justify-content-center gap-2 mt-3"><button id="customMute" type="button" class="btn btn-outline-light playback-btn" title="Mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14"/><path id="customSoundOff" d="m16 9 6 6m0-6-6 6" style="display:none"/></svg></button><input id="customVolume" type="range" class="form-range mb-0" style="max-width:220px" min="0" max="100" step="1" value="100" aria-label="Volume"><span id="customVolumeLabel" class="small text-body-secondary" style="min-width:42px">100%</span></div><p id="customMessage" role="status" class="small mt-2"></p>
+      <div class="queue-zone">
+        <h5>Timeline</h5>
+        <div id="customTrack" class="d-flex gap-1 overflow-auto mb-3" style="min-height:56px"></div>
+        <div id="customRows"></div>
+        <p id="customTotal" class="small text-secondary mt-3"></p>
+      </div>
+      <h5 class="mt-4">Playback</h5>
+      <div class="ratio ratio-16x9 bg-black"><img id="customImage" hidden style="object-fit:contain"><video
+          id="customVideo" muted playsinline hidden style="object-fit:contain"></video></div>
+      <input id="customSeek" type="range" class="form-range mt-2" min="0" max="0" step="0.01" value="0"
+        aria-label="Playback position" disabled>
+      <p id="customStatus" class="text-center mt-2"></p>
+      <div class="d-flex justify-content-center gap-2"><button id="customPrev"
+          class="btn btn-outline-light playback-btn" title="Prev" aria-label="Prev"><svg viewBox="0 0 24 24"
+            fill="currentColor" aria-hidden="true">
+            <path d="M5 4h3v16H5zM20 4L9 12l11 8z" />
+          </svg></button><button id="customPlay" class="btn btn-success playback-btn" title="Play"
+          aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 3L21 12L6 21Z" />
+          </svg></button><button id="customPause" class="btn btn-outline-light playback-btn" title="Pause"
+          aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="3" width="5" height="18" rx="1" />
+            <rect x="14" y="3" width="5" height="18" rx="1" />
+          </svg></button><button id="customStop" class="btn btn-outline-danger playback-btn" title="Stop"
+          aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="1" />
+          </svg></button><button id="customNext" class="btn btn-outline-light playback-btn" title="Next"
+          aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16 4h3v16h-3zM4 4l11 8-11 8z" />
+          </svg></button></div>
+      <div class="d-flex align-items-center justify-content-center gap-2 mt-3"><button id="customMute" type="button"
+          class="btn btn-outline-light playback-btn" title="Mute" aria-label="Mute" aria-pressed="false"><svg
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14" />
+            <path id="customSoundOff" d="m16 9 6 6m0-6-6 6" style="display:none" />
+          </svg></button><input id="customVolume" type="range" class="form-range mb-0" style="max-width:220px" min="0"
+          max="100" step="1" value="100" aria-label="Volume"><span id="customVolumeLabel"
+          class="small text-body-secondary" style="min-width:42px">100%</span></div>
+      <p id="customMessage" role="status" class="small mt-2"></p>
     </section>
     <section id="projectionPanel" class="card card-body" hidden>
-<div class="panel-heading"><div class="eyebrow">Workspace / Projection</div><h1>Projection</h1><p>Configure display outputs and source regions.</p></div>
-<h5>Projection Settings</h5><p id="projInfo"></p>
-<label>Output Mode<select id="projOutputMode" class="form-select"><option value="physical">Physical Display</option><option value="simulation">Simulation / Preview</option></select></label><p class="small text-body-secondary">Simulation renders virtual outputs without physical displays.</p><label>Number of Projectors<select id="projCount" class="form-select"><option>1</option><option>2</option><option>3</option></select></label>
-<label class="mt-2">Mode<select id="projMode" class="form-select"><option value="split">Horizontal Split</option><option value="mirror">Duplicate Video</option><option value="custom">Custom Crop</option></select></label>
-<label class="mt-2">Overlap (%)<input id="projOverlap" type="number" min="0" max="20" step="0.1" class="form-control"></label>
-<div id="projPreview" class="position-relative bg-black border rounded my-3" style="height:100px"></div><div id="projOutputs" class="row g-3"></div><p id="projMessage" class="mt-3" role="status"></p></section>
+      <div class="panel-heading">
+        <div class="eyebrow">Workspace / Projection</div>
+        <h1>Projection</h1>
+        <p>Configure display outputs and source regions.</p>
+      </div>
+      <h5>Projection Settings</h5>
+      <p id="projInfo"></p>
+      <label>Output Mode<select id="projOutputMode" class="form-select">
+          <option value="physical">Physical Display</option>
+          <option value="simulation">Simulation / Preview</option>
+        </select></label>
+      <p class="small text-body-secondary">Simulation renders virtual outputs without physical displays.</p>
+      <label>Number of Projectors<select id="projCount" class="form-select">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+        </select></label>
+      <label class="mt-2">Mode<select id="projMode" class="form-select">
+          <option value="split">Horizontal Split</option>
+          <option value="mirror">Duplicate Video</option>
+          <option value="custom">Custom Crop</option>
+        </select></label>
+      <label class="mt-2">Overlap (%)<input id="projOverlap" type="number" min="0" max="20" step="0.1"
+          class="form-control"></label>
+      <div id="projPreview" class="position-relative bg-black border rounded my-3" style="height:100px"></div>
+      <div id="projOutputs" class="row g-3"></div>
+      <p id="projMessage" class="mt-3" role="status"></p>
+    </section>
     <section id="blendPanel" class="card card-body" hidden>
-<div class="panel-heading"><div class="eyebrow">Workspace / Edge Blending</div><h1>Edge Blending</h1><p>Fine-tune overlap, brightness and color across projectors.</p></div>
-      <h5>Edge Blending</h5><p class="small text-body-secondary">Auto uses Projection overlap. Manual widths are percentages of each output. Match both sides of each physical overlap.</p>
+      <div class="panel-heading">
+        <div class="eyebrow">Workspace / Edge Blending</div>
+        <h1>Edge Blending</h1>
+        <p>Fine-tune overlap, brightness and color across projectors.</p>
+      </div>
+      <h5>Edge Blending</h5>
+      <p class="small text-body-secondary">Auto uses Projection overlap. Manual widths are percentages of each output.
+        Match both sides of each physical overlap.</p>
       <label>Projector<select id="blendProjector" class="form-select"></select></label>
-      <div id="blendControls" class="mt-3"></div><p id="blendMessage" role="status"></p>
+      <div id="blendControls" class="mt-3"></div>
+      <p id="blendMessage" role="status"></p>
     </section>
     <section id="warpPanel" class="card card-body" role="tabpanel" aria-labelledby="warpTab" hidden>
-<div class="panel-heading"><div class="eyebrow">Workspace / Geometry Warp</div><h1>Geometry Warp</h1><p>Calibrate the projection surface with precision control points.</p></div>
+      <div class="panel-heading">
+        <div class="eyebrow">Workspace / Geometry Warp</div>
+        <h1>Geometry Warp</h1>
+        <p>Calibrate the projection surface with precision control points.</p>
+      </div>
       <div class="warp-toolbar">
-        <div class="warp-field"><label for="warpProjector">Projector</label><div class="warp-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="1"/><path d="M8 21h8M12 16v5"/></svg><select id="warpProjector" class="form-select"><option value="0">Projector 1</option><option value="1">Projector 2</option><option value="2">Projector 3</option></select></div></div>
+        <div class="warp-field"><label for="warpProjector">Projector</label>
+          <div class="warp-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <rect x="3" y="3" width="18" height="13" rx="1" />
+              <path d="M8 21h8M12 16v5" />
+            </svg><select id="warpProjector" class="form-select">
+              <option value="0">Projector 1</option>
+              <option value="1">Projector 2</option>
+              <option value="2">Projector 3</option>
+            </select></div>
+        </div>
         <div class="warp-divider"></div>
-        <div class="warp-field"><label for="gridSize">Control Grid Size</label><div class="warp-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 3v18M3 12h18"/></svg><select id="gridSize" class="form-select" disabled></select></div></div>
-        <label class="warp-preserve"><input id="preserveGrid" class="form-check-input" type="checkbox" checked><span>Preserve geometry</span></label>
-        <div class="warp-point-info"><span class="warp-point-label">Control Points</span><span id="pointCount">0</span></div>
+        <div class="warp-field"><label for="gridSize">Control Grid Size</label>
+          <div class="warp-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="1" />
+              <path d="M12 3v18M3 12h18" />
+            </svg><select id="gridSize" class="form-select" disabled></select></div>
+        </div>
+        <label class="warp-preserve"><input id="preserveGrid" class="form-check-input" type="checkbox"
+            checked><span>Preserve geometry</span></label>
+        <div class="warp-point-info"><span class="warp-point-label">Control Points</span><span id="pointCount">0</span>
+        </div>
       </div>
 
       <div class="warp-workspace"><canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
 
-      <section class="card card-body mt-3">
-        <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
-        <div class="border-top pt-3 mt-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <label for="warpStrength">Warp Strength</label>
-            <output id="warpStrengthValue">100%</output>
+        <section class="card card-body mt-3">
+          <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
+          <div class="border-top pt-3 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label for="warpStrength">Warp Strength</label>
+              <output id="warpStrengthValue">100%</output>
+            </div>
+
+            <input type="range" class="form-range" id="warpStrength" min="0" max="200" step="1" value="100">
+
+            <div id="warpPresets"></div>
+
+            <button type="button" class="btn btn-outline-danger w-100 mt-3" data-preset="reset">
+              Reset All
+            </button>
           </div>
 
-          <input type="range" class="form-range" id="warpStrength" min="0" max="200" step="1" value="100">
+          <div class="border-top pt-3 mt-3">
+            <div class="d-flex align-items-center justify-content-between gap-3 my-3">
+              <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
+            </div>
 
-          <div id="warpPresets"></div>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <label for="px">Position X</label>
+              <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001"
+                value="0.000">
+            </div>
 
-          <button type="button" class="btn btn-outline-danger w-100 mt-3" data-preset="reset">
-            Reset All
-          </button>
-        </div>
+            <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
 
-        <div class="border-top pt-3 mt-3">
-          <div class="d-flex align-items-center justify-content-between gap-3 my-3">
-            <label for="point">Control Point</label><select id="point" class="form-select w-auto"></select>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <label for="py">Position Y</label>
+              <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001"
+                value="0.000">
+            </div>
+
+            <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
           </div>
-
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <label for="px">Position X</label>
-            <input id="vx" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-          </div>
-
-          <input id="px" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
-
-          <div class="d-flex align-items-center justify-content-between gap-3">
-            <label for="py">Position Y</label>
-            <input id="vy" class="form-control text-end" type="number" min="-0.5" max="1.5" step="0.001" value="0.000">
-          </div>
-
-          <input id="py" type="range" class="form-range my-3" min="-0.5" max="1.5" step="0.001">
-        </div>
-      </section></div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -657,7 +1716,7 @@
       const [i, data] = pending.entries().next().value;
       pending.delete(i);
       try {
-        await api("/api/warp/update", {...data, projectorIndex: warpIndex});
+        await api("/api/warp/update", { ...data, projectorIndex: warpIndex });
         status(pending.size ? "Sending…" : "Commands queued");
       } catch (e) {
         if (!pending.has(i)) pending.set(i, data);
@@ -1105,12 +2164,11 @@
 
     updatePresetButtons();
 
-
     let coverItems = [], coverFiles = [], coverLoaded = false;
     const coverUrl = name => "/api/cover/image?name=" + encodeURIComponent(name);
 
     const normalizeCoverAspect = value => ["fit", "fill", "stretch"].includes(value) ? value : "fit";
-    const coverObjectFit = value => ({fit: "contain", fill: "cover", stretch: "fill"})[normalizeCoverAspect(value)];
+    const coverObjectFit = value => ({ fit: "contain", fill: "cover", stretch: "fill" })[normalizeCoverAspect(value)];
 
     function coverTotal() { $("coverTotal").textContent = coverItems.length + " images / " + coverItems.reduce((a, x) => a + (Number(x.seconds) || 0), 0) + " seconds"; }
 
@@ -1333,7 +2391,7 @@
           $("coverLoop").checked = s.loop;
           $("coverReturn").checked = s.returnToCover;
           updateCoverSettings();
-          coverItems = (s.items || []).map(x => ({...x, aspect: normalizeCoverAspect(x.aspect)})); coverLoaded = true;
+          coverItems = (s.items || []).map(x => ({ ...x, aspect: normalizeCoverAspect(x.aspect) })); coverLoaded = true;
         } await loadCoverFiles();
       } catch (e) { $("coverMessage").textContent = e.message; }
     }
@@ -1512,7 +2570,7 @@
         col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex justify-content-end gap-2 mt-auto"><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
         const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
         card.dataset.name = name; col.querySelector(".video-name").textContent = name;
-        v.onloadedmetadata = () => { queueDurations[name] = v.duration; queueSignature=""; if(latestPlayback) renderQueue(latestPlayback); duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
+        v.onloadedmetadata = () => { queueDurations[name] = v.duration; queueSignature = ""; if (latestPlayback) renderQueue(latestPlayback); duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
         v.onerror = () => { duration.textContent = "Browser preview unavailable"; };
         v.onplay = () => { for (const other of root.querySelectorAll("video")) if (other !== v) other.pause(); };
         v.src = "/api/video/stream?name=" + encodeURIComponent(name);
@@ -1620,7 +2678,7 @@
     const preview = $("preview");
     let previewName = "", latestPlayback = null;
     function syncAspect(mode) {
-      preview.style.objectFit = {fit:"contain", fill:"cover", stretch:"fill"}[mode] || "contain";
+      preview.style.objectFit = { fit: "contain", fill: "cover", stretch: "fill" }[mode] || "contain";
     }
 
     function syncVideo(s) {
@@ -1629,9 +2687,13 @@
         return;
       }
       latestPlayback = s;
-      if (!$("syncPreview").checked || !s.name) { preview.pause(); if (previewName) { preview.removeAttribute("src"); 
-      preview.load(); 
-      previewName = ""; } return; }
+      if (!$("syncPreview").checked || !s.name) {
+        preview.pause(); if (previewName) {
+          preview.removeAttribute("src");
+          preview.load();
+          previewName = "";
+        } return;
+      }
       if (previewName !== s.name) {
         previewName = s.name;
         preview.src = "/api/video/stream?name=" + encodeURIComponent(s.name); preview.load();
@@ -1652,21 +2714,22 @@
 
     document.addEventListener("click", () => { if ($("videoPanel").hidden) preview.pause(); });
 
-    const queueDurations=Object.create(null);let queueSignature="",queueBusy=false,queueState=null;
-    async function queueCommand(action,extra={}){if(queueBusy)return;queueBusy=true;try{await api('/api/video/control',{action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('queueMessage').textContent=e.message;}finally{queueBusy=false;queueSignature="";await playback();}}
-    function editQueue(fn){if(!queueState||queueBusy)return;const q=JSON.parse(JSON.stringify(queueState.queue));q.aspects=q.items.map((_,i)=>q.aspects?.[i]||"fit");fn(q);queueCommand('queue-save',{queue:q});}
-    function renderQueue(s){if(!s.queue)return;queueState=s;const q=s.queue;const sig=JSON.stringify([q,s.queueActive,s.queueIndex,queueDurations]);if(sig===queueSignature)return;queueSignature=sig;$('queueAuto').checked=q.auto;$('queueLoop').checked=q.loop;const rows=$('queueRows'),track=$('queueTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;const button=(label,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm btn-outline-secondary';b.textContent=label;b.onclick=fn;b.disabled=disabled;return b;};q.items.forEach((name,i)=>{const d=queueDurations[name];if(Number.isFinite(d))total+=d;else unknown++;const block=button(name+' · '+(Number.isFinite(d)?fmt(d):'?'),()=>queueCommand('queue-play',{index:i}));block.style.flexGrow=Number.isFinite(d)?Math.max(1,d):1;block.style.minWidth='90px';if(s.queueActive&&s.queueIndex===i)block.className='btn btn-success btn-sm';track.append(block);const row=document.createElement('div');row.className='d-flex align-items-center gap-2 mb-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+name;const aspect=document.createElement('select');aspect.className='form-select form-select-sm w-auto';aspect.setAttribute('aria-label','Aspect Ratio for '+name);for(const [value,text] of [['fit','Fit — Black bars'],['fill','Fill — Crop to screen'],['stretch','Stretch — Full screen']]) aspect.add(new Option(text,value));aspect.value=q.aspects?.[i]||'fit';aspect.disabled=!!s.queueActive;aspect.onchange=()=>editQueue(q=>q.aspects[i]=aspect.value);row.append(label,aspect,button('↑',()=>editQueue(q=>{[q.items[i-1],q.items[i]]=[q.items[i],q.items[i-1]];[q.aspects[i-1],q.aspects[i]]=[q.aspects[i],q.aspects[i-1]]}),s.queueActive||i===0),button('↓',()=>editQueue(q=>{[q.items[i+1],q.items[i]]=[q.items[i],q.items[i+1]];[q.aspects[i+1],q.aspects[i]]=[q.aspects[i],q.aspects[i+1]]}),s.queueActive||i===q.items.length-1),button('Remove',()=>editQueue(q=>{q.items.splice(i,1);q.aspects.splice(i,1)}),s.queueActive));rows.append(row);});$('queueTotal').textContent=q.items.length+' videos · '+fmt(total)+(unknown?' + '+unknown+' unknown durations':'');}
-    $('queueAuto').onchange=()=>editQueue(q=>q.auto=$('queueAuto').checked);$('queueLoop').onchange=()=>editQueue(q=>q.loop=$('queueLoop').checked);
+    const queueDurations = Object.create(null); let queueSignature = "", queueBusy = false, queueState = null;
+    async function queueCommand(action, extra = {}) { if (queueBusy) return; queueBusy = true; try { await api('/api/video/control', { action, ...extra }); await new Promise(r => setTimeout(r, 350)); } catch (e) { $('queueMessage').textContent = e.message; } finally { queueBusy = false; queueSignature = ""; await playback(); } }
+    function editQueue(fn) { if (!queueState || queueBusy) return; const q = JSON.parse(JSON.stringify(queueState.queue)); q.aspects = q.items.map((_, i) => q.aspects?.[i] || "fit"); fn(q); queueCommand('queue-save', { queue: q }); }
+    function renderQueue(s) { if (!s.queue) return; queueState = s; const q = s.queue; const sig = JSON.stringify([q, s.queueActive, s.queueIndex, queueDurations]); if (sig === queueSignature) return; queueSignature = sig; $('queueAuto').checked = q.auto; $('queueLoop').checked = q.loop; const rows = $('queueRows'), track = $('queueTrack'); rows.replaceChildren(); track.replaceChildren(); let total = 0, unknown = 0; const button = (label, fn, disabled = false) => { const b = document.createElement('button'); b.className = 'btn btn-sm btn-outline-secondary'; b.textContent = label; b.onclick = fn; b.disabled = disabled; return b; }; q.items.forEach((name, i) => { const d = queueDurations[name]; if (Number.isFinite(d)) total += d; else unknown++; const block = button(name + ' · ' + (Number.isFinite(d) ? fmt(d) : '?'), () => queueCommand('queue-play', { index: i })); block.style.flexGrow = Number.isFinite(d) ? Math.max(1, d) : 1; block.style.minWidth = '90px'; if (s.queueActive && s.queueIndex === i) block.className = 'btn btn-success btn-sm'; track.append(block); const row = document.createElement('div'); row.className = 'd-flex align-items-center gap-2 mb-2'; const label = document.createElement('span'); label.className = 'flex-grow-1 text-break'; label.textContent = (i + 1) + '. ' + name; const aspect = document.createElement('select'); aspect.className = 'form-select form-select-sm w-auto'; aspect.setAttribute('aria-label', 'Aspect Ratio for ' + name); for (const [value, text] of [['fit', 'Fit — Black bars'], ['fill', 'Fill — Crop to screen'], ['stretch', 'Stretch — Full screen']]) aspect.add(new Option(text, value)); aspect.value = q.aspects?.[i] || 'fit'; aspect.disabled = !!s.queueActive; aspect.onchange = () => editQueue(q => q.aspects[i] = aspect.value); row.append(label, aspect, button('↑', () => editQueue(q => { [q.items[i - 1], q.items[i]] = [q.items[i], q.items[i - 1]];[q.aspects[i - 1], q.aspects[i]] = [q.aspects[i], q.aspects[i - 1]] }), s.queueActive || i === 0), button('↓', () => editQueue(q => { [q.items[i + 1], q.items[i]] = [q.items[i], q.items[i + 1]];[q.aspects[i + 1], q.aspects[i]] = [q.aspects[i], q.aspects[i + 1]] }), s.queueActive || i === q.items.length - 1), button('Remove', () => editQueue(q => { q.items.splice(i, 1); q.aspects.splice(i, 1) }), s.queueActive)); rows.append(row); }); $('queueTotal').textContent = q.items.length + ' videos · ' + fmt(total) + (unknown ? ' + ' + unknown + ' unknown durations' : ''); }
+    $('queueAuto').onchange = () => editQueue(q => q.auto = $('queueAuto').checked); $('queueLoop').onchange = () => editQueue(q => q.loop = $('queueLoop').checked);
 
-    let customSeekPending=false, customSeekGeneration=0, customSeeking=false, customSeekIndex=-1, customAudioBusy=false, customVolumeEditing=false, customMuted=false;
-    let customState=null, customBusy=false, customSelected=0, customSignature='', customMedia=[], customDurations={}, customPolling=false;
-    const customButton=(text,fn,disabled=false)=>{const b=document.createElement('button');b.className='btn btn-sm '+(text==='+ Add to Timeline'?'btn-success':text==='Remove'?'btn-danger':'btn-outline-light');b.textContent=text;b.onclick=fn;b.disabled=disabled;return b;};
-    const customDuration=x=>x.type==='image'?x.duration:customDurations[x.name];
-    async function customCommand(action,extra={}){if(customBusy)return;customBusy=true;try{await api('/api/video/control',{action:'custom-'+action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('customMessage').textContent=e.message;}finally{customBusy=false;customSignature='';await customPoll();}}
-    function customEdit(fn){if(!customState||customBusy)return;const c=JSON.parse(JSON.stringify(customState.config));fn(c);customCommand('save',{custom:c});}
-    async function customRefresh(){try{const [a,b]=await Promise.all([api('/api/cover/list'),api('/api/video/list')]);customMedia=[...a.files.map(name=>({name,type:'image'})),...b.files.map(name=>({name,type:'video'}))];customLibrary();for(const x of customMedia.filter(x=>x.type==='video'&&customDurations[x.name]===undefined)){const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{customDurations[x.name]=Number.isFinite(v.duration)?v.duration:0;v.removeAttribute('src');v.load();customSignature='';};v.src='/api/video/stream?name='+encodeURIComponent(x.name);}}catch(e){$('customMessage').textContent=e.message;}}
+    let customSeekPending = false, customSeekGeneration = 0, customSeeking = false, customSeekIndex = -1, customAudioBusy = false, customVolumeEditing = false, customMuted = false;
+    let customState = null, customBusy = false, customSelected = 0, customSignature = '', customMedia = [], customDurations = {}, customPolling = false;
+    const customButton = (text, fn, disabled = false) => { const b = document.createElement('button'); b.className = 'btn btn-sm ' + (text === '+ Add to Timeline' ? 'btn-success' : text === 'Remove' ? 'btn-danger' : 'btn-outline-light'); b.textContent = text; b.onclick = fn; b.disabled = disabled; return b; };
+    const customDuration = x => x.type === 'image' ? x.duration : customDurations[x.name];
+    async function customCommand(action, extra = {}) { if (customBusy) return; customBusy = true; try { await api('/api/video/control', { action: 'custom-' + action, ...extra }); await new Promise(r => setTimeout(r, 350)); } catch (e) { $('customMessage').textContent = e.message; } finally { customBusy = false; customSignature = ''; await customPoll(); } }
+    function customEdit(fn) { if (!customState || customBusy) return; const c = JSON.parse(JSON.stringify(customState.config)); fn(c); customCommand('save', { custom: c }); }
+    async function customRefresh() { try { const [a, b] = await Promise.all([api('/api/cover/list'), api('/api/video/list')]); customMedia = [...a.files.map(name => ({ name, type: 'image' })), ...b.files.map(name => ({ name, type: 'video' }))]; customLibrary(); for (const x of customMedia.filter(x => x.type === 'video' && customDurations[x.name] === undefined)) { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => { customDurations[x.name] = Number.isFinite(v.duration) ? v.duration : 0; v.removeAttribute('src'); v.load(); customSignature = ''; }; v.src = '/api/video/stream?name=' + encodeURIComponent(x.name); } } catch (e) { $('customMessage').textContent = e.message; } }
     let customLibrarySignature = '';
-    function customLibrary(){
+
+    function customLibrary() {
       const root = $('customLibrary');
       const files = customMedia.filter(x => $('customFilter').value === 'all' || $('customFilter').value === x.type);
       const locked = !customState || customState.index >= 0;
@@ -1693,27 +2756,27 @@
           media.onplay = () => { for (const other of root.querySelectorAll('video')) if (other !== media) other.pause(); };
           media.src = '/api/video/stream?name=' + encodeURIComponent(x.name);
         }
-        card.append(media, label, customButton('+ Add to Timeline', () => customEdit(c => c.items.push({...x,duration:10,aspect:'fit'})), locked));
+        card.append(media, label, customButton('+ Add to Timeline', () => customEdit(c => c.items.push({ ...x, duration: 10, aspect: 'fit' })), locked));
         col.append(card); root.append(col);
       }
     }
-    function customRender(s){const c=s.config,locked=s.index>=0;const sig=JSON.stringify([c,s.index,customSelected,customDurations]);if(sig===customSignature)return;customSignature=sig;$('customAuto').checked=c.autoPlay;$('customLoop').checked=c.loop;$('customAuto').disabled=$('customLoop').disabled=locked;customLibrary();const rows=$('customRows'),track=$('customTrack');rows.replaceChildren();track.replaceChildren();let total=0,unknown=0;customSelected=Math.max(0,Math.min(customSelected,c.items.length-1));c.items.forEach((x,i)=>{const d=customDuration(x);if(Number.isFinite(d)&&d>0)total+=d;else unknown++;const block=customButton(x.name+' · '+(d?fmt(d):'?'),()=>{customSelected=i;customSignature='';customRender(s);});block.style.cssText='min-width:90px;flex-grow:'+Math.max(1,d||1)+';background:'+(x.type==='image'?'#426451':'#344e72')+';border-color:'+(s.index===i?'#48c994':customSelected===i?'#e2c27d':'#526985');track.append(block);const row=document.createElement('div');row.className='d-flex flex-wrap align-items-center gap-2 border-bottom py-2';const label=document.createElement('span');label.className='flex-grow-1 text-break';label.textContent=(i+1)+'. '+x.name;const aspect=document.createElement('select');aspect.className='form-select w-auto';for(const a of ['fit','fill','stretch'])aspect.add(new Option(a,a));aspect.value=x.aspect;aspect.disabled=locked;aspect.onchange=()=>customEdit(c=>c.items[i].aspect=aspect.value);const duration=document.createElement('input');duration.type='number';duration.min=1;duration.max=86400;duration.value=x.type==='image'?x.duration:(d||0);duration.title='Duration (seconds)';duration.className='form-control';duration.style.width='85px';duration.disabled=locked||x.type==='video';duration.onchange=()=>customEdit(c=>c.items[i].duration=Math.max(1,Math.min(86400,Number(duration.value)||10)));row.append(label,duration,aspect,customButton('↑',()=>customEdit(c=>{[c.items[i-1],c.items[i]]=[c.items[i],c.items[i-1]]}),locked||i===0),customButton('↓',()=>customEdit(c=>{[c.items[i+1],c.items[i]]=[c.items[i],c.items[i+1]]}),locked||i===c.items.length-1),customButton('Remove',()=>customEdit(c=>c.items.splice(i,1)),locked));rows.append(row);});$('customTotal').textContent=c.items.length+' clips · '+fmt(total)+(unknown?' + unknown durations':'');}
-    async function customPoll(){if(customPolling||customBusy||$('customPanel').hidden)return;customPolling=true;const generation=customSeekGeneration;try{const s=await api('/api/custom/status');if(!s.config||generation!==customSeekGeneration||customSeekPending)return;customState=s;customRender(s);const x=s.config.items[s.index],v=$('customVideo'),im=$('customImage');im.hidden=!x||x.type!=='image';v.hidden=!x||x.type!=='video';if(x){const fit={fit:'contain',fill:'cover',stretch:'fill'}[x.aspect]||'contain';im.style.objectFit=v.style.objectFit=fit;if(x.type==='image'){if(im.getAttribute('src')!==coverUrl(x.name))im.src=coverUrl(x.name);v.pause();}else{const url='/api/video/stream?name='+encodeURIComponent(x.name);if(v.getAttribute('src')!==url)v.src=url;if(!customSeeking&&v.readyState>=1&&Math.abs(v.currentTime-s.time)>.6)v.currentTime=s.time;if(s.status==='Playing')v.play().catch(()=>{});else v.pause();}}else v.pause();const seek=$('customSeek');if(!customSeeking){seek.disabled=!s.seekable||!(s.duration>0);seek.max=s.duration||0;seek.value=s.time||0;$('customStatus').textContent=(x?x.name+' · ':'')+s.status+' · '+fmt(s.time)+' / '+fmt(s.duration);} $('customMessage').textContent=s.error||(x?.type==='video'&&s.status!=='Preparing'&&!s.seekable?'Unity VideoPlayer does not support seeking for this source.':'');for(const id of ['customPlay','customPause','customStop','customPrev','customNext'])$(id).disabled=!s.config.enabled||!s.config.items.length;}catch(e){$('customMessage').textContent=e.message;}finally{customPolling=false;}}
-    const cs=$('customSeek'), cv=$('customVolume');
-    function beginCustomSeek(){if(!customSeeking){customSeekIndex=customState?.index??-1;customSeeking=true;customSeekGeneration++;}}
-    cs.onpointerdown=beginCustomSeek;
-    cs.oninput=()=>{beginCustomSeek();$('customStatus').textContent=fmt(Number(cs.value))+' / '+fmt(Number(cs.max));};
-    cs.onchange=async()=>{beginCustomSeek();const index=customSeekIndex,value=Number(cs.value);if(customSeekPending)return;customSeekPending=true;customSeekGeneration++;try{if(index>=0&&index===customState?.index){await api('/api/video/control',{action:'custom-seek',index,value});await new Promise(r=>setTimeout(r,500));}}catch(e){$('customMessage').textContent=e.message;}finally{customSeekPending=false;customSeeking=false;customSeekGeneration++;await customPoll();}};
-    cs.onpointercancel=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
-    cs.onblur=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
-    cs.onpointerup=()=>{if(!customSeekPending){customSeeking=false;customSeekGeneration++;}};
-    function customAudioDisplay(s){customMuted=!!s.mute;$('customMute').setAttribute('aria-pressed',String(customMuted));$('customMute').title=customMuted?'Unmute':'Mute';$('customMute').setAttribute('aria-label',$('customMute').title);$('customSoundWave').style.display=customMuted?'none':'';$('customSoundOff').style.display=customMuted?'':'none';if(!customVolumeEditing){cv.value=Math.round((s.volume??1)*100);$('customVolumeLabel').textContent=cv.value+'%';}}
-    async function customAudioPoll(){if(customAudioBusy||$('customPanel').hidden)return;try{const s=await api('/api/video/status');if(!customAudioBusy)customAudioDisplay(s);}catch(e){$('customMessage').textContent=e.message;}}
-    async function customAudio(action,extra){if(customAudioBusy)return;customAudioBusy=true;try{await api('/api/video/control',{action,...extra});await new Promise(r=>setTimeout(r,350));}catch(e){$('customMessage').textContent=e.message;}finally{customAudioBusy=false;customVolumeEditing=false;await customAudioPoll();}}
-    cv.oninput=()=>{customVolumeEditing=true;$('customVolumeLabel').textContent=cv.value+'%';};
-    cv.onchange=()=>customAudio('volume',{value:Number(cv.value)/100});cv.onpointercancel=()=>{customVolumeEditing=false;};
-    $('customMute').onclick=()=>customAudio('mute',{enabled:!customMuted});setInterval(customAudioPoll,500);
-    $('customFilter').onchange=customLibrary;$('customAuto').onchange=()=>customEdit(c=>c.autoPlay=$('customAuto').checked);$('customLoop').onchange=()=>customEdit(c=>c.loop=$('customLoop').checked);$('customPlay').onclick=()=>customCommand('play',{index:customState?.status==='Paused'?customState.index:customSelected});for(const a of ['Pause','Stop','Prev','Next'])$('custom'+a).onclick=()=>customCommand(a.toLowerCase());setInterval(customPoll,500);
+    function customRender(s) { const c = s.config, locked = s.index >= 0; const sig = JSON.stringify([c, s.index, customSelected, customDurations]); if (sig === customSignature) return; customSignature = sig; $('customAuto').checked = c.autoPlay; $('customLoop').checked = c.loop; $('customAuto').disabled = $('customLoop').disabled = locked; customLibrary(); const rows = $('customRows'), track = $('customTrack'); rows.replaceChildren(); track.replaceChildren(); let total = 0, unknown = 0; customSelected = Math.max(0, Math.min(customSelected, c.items.length - 1)); c.items.forEach((x, i) => { const d = customDuration(x); if (Number.isFinite(d) && d > 0) total += d; else unknown++; const block = customButton(x.name + ' · ' + (d ? fmt(d) : '?'), () => { customSelected = i; customSignature = ''; customRender(s); }); block.style.cssText = 'min-width:90px;flex-grow:' + Math.max(1, d || 1) + ';background:' + (x.type === 'image' ? '#426451' : '#344e72') + ';border-color:' + (s.index === i ? '#48c994' : customSelected === i ? '#e2c27d' : '#526985'); track.append(block); const row = document.createElement('div'); row.className = 'd-flex flex-wrap align-items-center gap-2 border-bottom py-2'; const label = document.createElement('span'); label.className = 'flex-grow-1 text-break'; label.textContent = (i + 1) + '. ' + x.name; const aspect = document.createElement('select'); aspect.className = 'form-select w-auto'; for (const a of ['fit', 'fill', 'stretch']) aspect.add(new Option(a, a)); aspect.value = x.aspect; aspect.disabled = locked; aspect.onchange = () => customEdit(c => c.items[i].aspect = aspect.value); const duration = document.createElement('input'); duration.type = 'number'; duration.min = 1; duration.max = 86400; duration.value = x.type === 'image' ? x.duration : (d || 0); duration.title = 'Duration (seconds)'; duration.className = 'form-control'; duration.style.width = '85px'; duration.disabled = locked || x.type === 'video'; duration.onchange = () => customEdit(c => c.items[i].duration = Math.max(1, Math.min(86400, Number(duration.value) || 10))); row.append(label, duration, aspect, customButton('↑', () => customEdit(c => { [c.items[i - 1], c.items[i]] = [c.items[i], c.items[i - 1]] }), locked || i === 0), customButton('↓', () => customEdit(c => { [c.items[i + 1], c.items[i]] = [c.items[i], c.items[i + 1]] }), locked || i === c.items.length - 1), customButton('Remove', () => customEdit(c => c.items.splice(i, 1)), locked)); rows.append(row); }); $('customTotal').textContent = c.items.length + ' clips · ' + fmt(total) + (unknown ? ' + unknown durations' : ''); }
+    async function customPoll() { if (customPolling || customBusy || $('customPanel').hidden) return; customPolling = true; const generation = customSeekGeneration; try { const s = await api('/api/custom/status'); if (!s.config || generation !== customSeekGeneration || customSeekPending) return; customState = s; customRender(s); const x = s.config.items[s.index], v = $('customVideo'), im = $('customImage'); im.hidden = !x || x.type !== 'image'; v.hidden = !x || x.type !== 'video'; if (x) { const fit = { fit: 'contain', fill: 'cover', stretch: 'fill' }[x.aspect] || 'contain'; im.style.objectFit = v.style.objectFit = fit; if (x.type === 'image') { if (im.getAttribute('src') !== coverUrl(x.name)) im.src = coverUrl(x.name); v.pause(); } else { const url = '/api/video/stream?name=' + encodeURIComponent(x.name); if (v.getAttribute('src') !== url) v.src = url; if (!customSeeking && v.readyState >= 1 && Math.abs(v.currentTime - s.time) > .6) v.currentTime = s.time; if (s.status === 'Playing') v.play().catch(() => { }); else v.pause(); } } else v.pause(); const seek = $('customSeek'); if (!customSeeking) { seek.disabled = !s.seekable || !(s.duration > 0); seek.max = s.duration || 0; seek.value = s.time || 0; $('customStatus').textContent = (x ? x.name + ' · ' : '') + s.status + ' · ' + fmt(s.time) + ' / ' + fmt(s.duration); } $('customMessage').textContent = s.error || (x?.type === 'video' && s.status !== 'Preparing' && !s.seekable ? 'Unity VideoPlayer does not support seeking for this source.' : ''); for (const id of ['customPlay', 'customPause', 'customStop', 'customPrev', 'customNext']) $(id).disabled = !s.config.enabled || !s.config.items.length; } catch (e) { $('customMessage').textContent = e.message; } finally { customPolling = false; } }
+    const cs = $('customSeek'), cv = $('customVolume');
+    function beginCustomSeek() { if (!customSeeking) { customSeekIndex = customState?.index ?? -1; customSeeking = true; customSeekGeneration++; } }
+    cs.onpointerdown = beginCustomSeek;
+    cs.oninput = () => { beginCustomSeek(); $('customStatus').textContent = fmt(Number(cs.value)) + ' / ' + fmt(Number(cs.max)); };
+    cs.onchange = async () => { beginCustomSeek(); const index = customSeekIndex, value = Number(cs.value); if (customSeekPending) return; customSeekPending = true; customSeekGeneration++; try { if (index >= 0 && index === customState?.index) { await api('/api/video/control', { action: 'custom-seek', index, value }); await new Promise(r => setTimeout(r, 500)); } } catch (e) { $('customMessage').textContent = e.message; } finally { customSeekPending = false; customSeeking = false; customSeekGeneration++; await customPoll(); } };
+    cs.onpointercancel = () => { if (!customSeekPending) { customSeeking = false; customSeekGeneration++; } };
+    cs.onblur = () => { if (!customSeekPending) { customSeeking = false; customSeekGeneration++; } };
+    cs.onpointerup = () => { if (!customSeekPending) { customSeeking = false; customSeekGeneration++; } };
+    function customAudioDisplay(s) { customMuted = !!s.mute; $('customMute').setAttribute('aria-pressed', String(customMuted)); $('customMute').title = customMuted ? 'Unmute' : 'Mute'; $('customMute').setAttribute('aria-label', $('customMute').title); $('customSoundWave').style.display = customMuted ? 'none' : ''; $('customSoundOff').style.display = customMuted ? '' : 'none'; if (!customVolumeEditing) { cv.value = Math.round((s.volume ?? 1) * 100); $('customVolumeLabel').textContent = cv.value + '%'; } }
+    async function customAudioPoll() { if (customAudioBusy || $('customPanel').hidden) return; try { const s = await api('/api/video/status'); if (!customAudioBusy) customAudioDisplay(s); } catch (e) { $('customMessage').textContent = e.message; } }
+    async function customAudio(action, extra) { if (customAudioBusy) return; customAudioBusy = true; try { await api('/api/video/control', { action, ...extra }); await new Promise(r => setTimeout(r, 350)); } catch (e) { $('customMessage').textContent = e.message; } finally { customAudioBusy = false; customVolumeEditing = false; await customAudioPoll(); } }
+    cv.oninput = () => { customVolumeEditing = true; $('customVolumeLabel').textContent = cv.value + '%'; };
+    cv.onchange = () => customAudio('volume', { value: Number(cv.value) / 100 }); cv.onpointercancel = () => { customVolumeEditing = false; };
+    $('customMute').onclick = () => customAudio('mute', { enabled: !customMuted }); setInterval(customAudioPoll, 500);
+    $('customFilter').onchange = customLibrary; $('customAuto').onchange = () => customEdit(c => c.autoPlay = $('customAuto').checked); $('customLoop').onchange = () => customEdit(c => c.loop = $('customLoop').checked); $('customPlay').onclick = () => customCommand('play', { index: customState?.status === 'Paused' ? customState.index : customSelected }); for (const a of ['Pause', 'Stop', 'Prev', 'Next']) $('custom' + a).onclick = () => customCommand(a.toLowerCase()); setInterval(customPoll, 500);
 
     let polling = false;
 
@@ -1725,7 +2788,7 @@
         const s = await api("/api/video/status");
         if (s.aspectMode) syncAspect(s.aspectMode);
         renderQueue(s);
-        $("queueMessage").textContent=s.error||"";
+        $("queueMessage").textContent = s.error || "";
         syncVideo(s);
         updateCards(s);
         $("playingName").textContent = s.name || "No video selected";
@@ -1742,48 +2805,50 @@
       } finally { polling = false; }
     }
 
-    let pc=null, pd=[], pw=0, ph=0, saving=false, capacity=0;
-    async function loadProjection(){if(saving)return;try{const s=await api('/api/projection');if(!s.config)throw Error('Projection Manager not assigned');pc=s.config;pd=s.displays;pw=s.width||0;ph=s.height||0;capacity=s.capacity||0;renderProj();renderBlend();}catch(e){$('projMessage').textContent=$('blendMessage').textContent=e.message;}}
-    function crop(i){const s=pc.outputs[i];if(pc.mode==='custom')return [s.x,s.y,s.w,s.h];if(pc.mode==='mirror')return [0,0,1,1];const ov=pc.count===1?0:pc.overlap,w=(1+ov*(pc.count-1))/pc.count;return [i*(w-ov),0,w,1];}
-    function renderProj(){ $('projInfo').textContent=`${pd.length} displays detected | Source ${pw} × ${ph}`;$('projOutputMode').value=pc.simulation?'simulation':'physical';$('projCount').replaceChildren(...Array.from({length:Math.min(capacity,pc.simulation?8:pd.length)},(_,i)=>new Option(i+1,i+1)));$('projCount').value=pc.count;const wp=$('warpProjector');wp.replaceChildren(...Array.from({length:capacity},(_,i)=>new Option('Projector '+(i+1),i)));wp.value=warpIndex;$('projMode').value=pc.mode;$('projOverlap').value=pc.overlap*100;$('projOverlap').disabled=pc.mode!=='split'||pc.count===1;const root=$('projOutputs'),preview=$('projPreview');root.replaceChildren();preview.replaceChildren();for(let i=0;i<pc.count;i++){const s=pc.outputs[i],r=crop(i),color=['#0d6efd','#198754','#fd7e14','#6f42c1','#0dcaf0','#dc3545','#ffc107','#adb5bd'][i];const region=document.createElement('div');region.className='position-absolute d-flex align-items-center justify-content-center text-center';Object.assign(region.style,{left:(pc.mode==='mirror'?i/pc.count:r[0])*100+'%',top:r[1]*100+'%',width:(pc.mode==='mirror'?1/pc.count:r[2])*100+'%',height:r[3]*100+'%',border:'2px solid '+color,background:color+'44'});region.textContent=`P${i+1} · ${Math.round(r[2]*pw)} × ${Math.round(r[3]*ph)}`;preview.append(region);const card=document.createElement('div');card.className='col-lg-4';card.innerHTML=`<div class="card card-body"><h5>Projector ${i+1}</h5>${pc.simulation?`<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i+1}">`:``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation?'disabled':''}>${pd.map(d=>`<option value="${d.index}">${d.index+1} (${d.width} × ${d.height})</option>`).join('')}</select></label><div class="row g-2 my-2">${['x','y','w','h'].map((k,j)=>`<label class="col-6">Crop ${['X','Y','Width','Height'][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j]*(j%2?ph:pw))}" ${pc.mode==='custom'?'':'disabled'}></label>`).join('')}</div>${['brightness','gamma'].map(k=>`<label>${k}<input class="form-range" type="range" min="${k==='gamma'?.1:0}" max="${k==='gamma'?4:2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join('')}${['flipX','flipY','blackout','test'].map(k=>`<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k]?'checked':''}>${k}</label>`).join('')}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;const sel=card.querySelector('select');sel.value=s.display;card.querySelectorAll('[data-key]').forEach(el=>el.onchange=()=>{const k=el.dataset.key,v=el.type==='checkbox'?el.checked:Number(el.value);if(k==='display'&&pc.outputs.some((o,j)=>j!==i&&j<pc.count&&o.display===v)){el.value=s.display;return;}s[k]=v;saveProj();});card.querySelectorAll('[data-crop]').forEach(el=>el.onchange=()=>{const k=el.dataset.crop;s[k]=Math.max(0,Math.min(1,Number(el.value)/Math.max(1,(['x','w'].includes(k)?pw:ph))));s.x=Math.min(s.x,.999);s.y=Math.min(s.y,.999);s.w=Math.max(.001,Math.min(s.w,1-s.x));s.h=Math.max(.001,Math.min(s.h,1-s.y));renderProj();saveProj();});card.querySelector('button').onclick=()=>api('/api/projection',{action:'identify',index:i}).catch(e=>$('projMessage').textContent=e.message);root.append(card);}}
-    let projPending=false;async function saveProj(){projPending=true;if(saving)return;saving=true;try{while(projPending){projPending=false;const id=Date.now()+'-'+Math.random();$('projMessage').textContent=$('blendMessage').textContent='Saving…';await api('/api/projection',{action:'config',id,config:pc});let ok=false;for(let i=0;i<50;i++){const s=await api('/api/projection');if(s.id===id){if(s.error)throw Error(s.error);ok=true;break;}await new Promise(r=>setTimeout(r,100));}if(!ok)throw Error('No confirmation');$('projMessage').textContent=$('blendMessage').textContent='Settings saved';}}catch(e){$('projMessage').textContent=$('blendMessage').textContent=e.message;}finally{saving=false;}}
-    $('projCount').onchange=()=>{if(!pc)return;const n=Number($('projCount').value);if(n>capacity||(!pc.simulation&&n>pd.length)){$('projCount').value=pc.count;$('projMessage').textContent='Windows/Unity detects only '+pd.length+' displays. Use Simulation or extend desktop.';return;}const used=new Set();for(let i=0;i<n;i++){const s=pc.outputs[i];if(!pc.simulation&&(used.has(s.display)||!pd.some(d=>d.index===s.display)))s.display=pd.find(d=>!used.has(d.index)).index;used.add(s.display);}pc.count=n;renderProj();saveProj();};
-    $('projOutputMode').onchange=()=>{if(!pc)return;const sim=$('projOutputMode').value==='simulation';if(!sim&&pc.count>pd.length){$('projOutputMode').value='simulation';$('projMessage').textContent='Connect more displays or reduce projector count';return;}if(!sim){const used=new Set();for(let i=0;i<pc.count;i++){const o=pc.outputs[i];if(used.has(o.display)||!pd.some(d=>d.index===o.display))o.display=pd.find(d=>!used.has(d.index)).index;used.add(o.display);}}pc.simulation=sim;renderProj();saveProj();};
-    setInterval(()=>{if(!pc||!pc.simulation||$('projectionPanel').hidden)return;document.querySelectorAll('[data-preview]').forEach(img=>{if(img.dataset.loading)return;img.dataset.loading='1';const next=new Image();next.onload=()=>{img.src=next.src;delete img.dataset.loading;};next.onerror=()=>{delete img.dataset.loading;};next.src='/api/projection/preview?index='+img.dataset.preview+'&t='+Date.now();});},600);
-    $('projMode').onchange=()=>{if(!pc)return;if($('projMode').value==='custom'){for(let i=0;i<pc.count;i++){const r=crop(i);Object.assign(pc.outputs[i],{x:r[0],y:r[1],w:r[2],h:r[3]});}}pc.mode=$('projMode').value;renderProj();saveProj();};
-    $('projOverlap').onchange=()=>{if(!pc)return;pc.overlap=Math.max(0,Math.min(.2,Number($('projOverlap').value)/100));renderProj();saveProj();};
-    function renderBlend(){
-      if(!pc)return;
-      const sel=$('blendProjector'),i=Math.min(Number(sel.value)||0,pc.count-1);
-      sel.replaceChildren(...Array.from({length:pc.count},(_,j)=>new Option('Projector '+(j+1),j)));sel.value=i;
-      const o=pc.outputs[i],root=$('blendControls');
-      const defaults={blendMode:0,left:0,right:0,top:0,bottom:0,blendPower:1,blendGamma:1,red:1,green:1,blue:1,blackLevel:0};
-      for(const k in defaults)if(o[k]==null)o[k]=defaults[k];
-      root.innerHTML=`<label>Blend Mode<select id="blendMode" class="form-select"><option value="0">Auto Overlap</option><option value="1">Manual</option><option value="2">Off</option></select></label><div id="blendFields" class="mt-3"></div><button id="blendReset" class="btn btn-outline-secondary mt-3">Reset this projector</button>`;
-      $('blendMode').value=o.blendMode;
-      $('blendMode').onchange=()=>{o.blendMode=Number($('blendMode').value);renderBlend();saveProj();};
-      const b=pc.mode==='split'&&pc.count>1?pc.overlap/crop(i)[2]:0;
-      const fields=[['left','Left',0,50,1,100],['right','Right',0,50,1,100],['top','Top',0,50,1,100],['bottom','Bottom',0,50,1,100],['blendPower','Blend Power',.1,5,.1,1],['blendGamma','Blend Gamma',.1,4,.1,1],['brightness','Brightness',0,2,.05,1],['gamma','Color Gamma',.1,4,.05,1],['red','Red',0,2,.05,1],['green','Green',0,2,.05,1],['blue','Blue',0,2,.05,1],['blackLevel','Black Level Lift',0,.2,.005,1]];
-      const groups=[
-        ['Edge Width','Adjust the overlap width of each edge.', ['left','right','top','bottom']],
-        ['Blend Adjustment','Adjust the fade curve across the overlap.', ['blendPower','blendGamma']],
-        ['Image Adjustment','Adjust brightness, gamma and black level.', ['brightness','gamma','blackLevel']],
-        ['Color Correction','Balance the RGB channels of this projector.', ['red','green','blue']]
+    let pc = null, pd = [], pw = 0, ph = 0, saving = false, capacity = 0;
+    async function loadProjection() { if (saving) return; try { const s = await api('/api/projection'); if (!s.config) throw Error('Projection Manager not assigned'); pc = s.config; pd = s.displays; pw = s.width || 0; ph = s.height || 0; capacity = s.capacity || 0; renderProj(); renderBlend(); } catch (e) { $('projMessage').textContent = $('blendMessage').textContent = e.message; } }
+    function crop(i) { const s = pc.outputs[i]; if (pc.mode === 'custom') return [s.x, s.y, s.w, s.h]; if (pc.mode === 'mirror') return [0, 0, 1, 1]; const ov = pc.count === 1 ? 0 : pc.overlap, w = (1 + ov * (pc.count - 1)) / pc.count; return [i * (w - ov), 0, w, 1]; }
+    function renderProj() { $('projInfo').textContent = `${pd.length} displays detected | Source ${pw} × ${ph}`; $('projOutputMode').value = pc.simulation ? 'simulation' : 'physical'; $('projCount').replaceChildren(...Array.from({ length: Math.min(capacity, pc.simulation ? 8 : pd.length) }, (_, i) => new Option(i + 1, i + 1))); $('projCount').value = pc.count; const wp = $('warpProjector'); wp.replaceChildren(...Array.from({ length: capacity }, (_, i) => new Option('Projector ' + (i + 1), i))); wp.value = warpIndex; $('projMode').value = pc.mode; $('projOverlap').value = pc.overlap * 100; $('projOverlap').disabled = pc.mode !== 'split' || pc.count === 1; const root = $('projOutputs'), preview = $('projPreview'); root.replaceChildren(); preview.replaceChildren(); for (let i = 0; i < pc.count; i++) { const s = pc.outputs[i], r = crop(i), color = ['#0d6efd', '#198754', '#fd7e14', '#6f42c1', '#0dcaf0', '#dc3545', '#ffc107', '#adb5bd'][i]; const region = document.createElement('div'); region.className = 'position-absolute d-flex align-items-center justify-content-center text-center'; Object.assign(region.style, { left: (pc.mode === 'mirror' ? i / pc.count : r[0]) * 100 + '%', top: r[1] * 100 + '%', width: (pc.mode === 'mirror' ? 1 / pc.count : r[2]) * 100 + '%', height: r[3] * 100 + '%', border: '2px solid ' + color, background: color + '44' }); region.textContent = `P${i + 1} · ${Math.round(r[2] * pw)} × ${Math.round(r[3] * ph)}`; preview.append(region); const card = document.createElement('div'); card.className = 'col-lg-4'; card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? 'disabled' : ''}>${pd.map(d => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join('')}</select></label><div class="row g-2 my-2">${['x', 'y', 'w', 'h'].map((k, j) => `<label class="col-6">Crop ${['X', 'Y', 'Width', 'Height'][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === 'custom' ? '' : 'disabled'}></label>`).join('')}</div>${['brightness', 'gamma'].map(k => `<label>${k}<input class="form-range" type="range" min="${k === 'gamma' ? .1 : 0}" max="${k === 'gamma' ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join('')}${['flipX', 'flipY', 'blackout', 'test'].map(k => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? 'checked' : ''}>${k}</label>`).join('')}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`; const sel = card.querySelector('select'); sel.value = s.display; card.querySelectorAll('[data-key]').forEach(el => el.onchange = () => { const k = el.dataset.key, v = el.type === 'checkbox' ? el.checked : Number(el.value); if (k === 'display' && pc.outputs.some((o, j) => j !== i && j < pc.count && o.display === v)) { el.value = s.display; return; } s[k] = v; saveProj(); }); card.querySelectorAll('[data-crop]').forEach(el => el.onchange = () => { const k = el.dataset.crop; s[k] = Math.max(0, Math.min(1, Number(el.value) / Math.max(1, (['x', 'w'].includes(k) ? pw : ph)))); s.x = Math.min(s.x, .999); s.y = Math.min(s.y, .999); s.w = Math.max(.001, Math.min(s.w, 1 - s.x)); s.h = Math.max(.001, Math.min(s.h, 1 - s.y)); renderProj(); saveProj(); }); card.querySelector('button').onclick = () => api('/api/projection', { action: 'identify', index: i }).catch(e => $('projMessage').textContent = e.message); root.append(card); } }
+    let projPending = false; async function saveProj() { projPending = true; if (saving) return; saving = true; try { while (projPending) { projPending = false; const id = Date.now() + '-' + Math.random(); $('projMessage').textContent = $('blendMessage').textContent = 'Saving…'; await api('/api/projection', { action: 'config', id, config: pc }); let ok = false; for (let i = 0; i < 50; i++) { const s = await api('/api/projection'); if (s.id === id) { if (s.error) throw Error(s.error); ok = true; break; } await new Promise(r => setTimeout(r, 100)); } if (!ok) throw Error('No confirmation'); $('projMessage').textContent = $('blendMessage').textContent = 'Settings saved'; } } catch (e) { $('projMessage').textContent = $('blendMessage').textContent = e.message; } finally { saving = false; } }
+    $('projCount').onchange = () => { if (!pc) return; const n = Number($('projCount').value); if (n > capacity || (!pc.simulation && n > pd.length)) { $('projCount').value = pc.count; $('projMessage').textContent = 'Windows/Unity detects only ' + pd.length + ' displays. Use Simulation or extend desktop.'; return; } const used = new Set(); for (let i = 0; i < n; i++) { const s = pc.outputs[i]; if (!pc.simulation && (used.has(s.display) || !pd.some(d => d.index === s.display))) s.display = pd.find(d => !used.has(d.index)).index; used.add(s.display); } pc.count = n; renderProj(); saveProj(); };
+    $('projOutputMode').onchange = () => { if (!pc) return; const sim = $('projOutputMode').value === 'simulation'; if (!sim && pc.count > pd.length) { $('projOutputMode').value = 'simulation'; $('projMessage').textContent = 'Connect more displays or reduce projector count'; return; } if (!sim) { const used = new Set(); for (let i = 0; i < pc.count; i++) { const o = pc.outputs[i]; if (used.has(o.display) || !pd.some(d => d.index === o.display)) o.display = pd.find(d => !used.has(d.index)).index; used.add(o.display); } } pc.simulation = sim; renderProj(); saveProj(); };
+    setInterval(() => { if (!pc || !pc.simulation || $('projectionPanel').hidden) return; document.querySelectorAll('[data-preview]').forEach(img => { if (img.dataset.loading) return; img.dataset.loading = '1'; const next = new Image(); next.onload = () => { img.src = next.src; delete img.dataset.loading; }; next.onerror = () => { delete img.dataset.loading; }; next.src = '/api/projection/preview?index=' + img.dataset.preview + '&t=' + Date.now(); }); }, 600);
+    $('projMode').onchange = () => { if (!pc) return; if ($('projMode').value === 'custom') { for (let i = 0; i < pc.count; i++) { const r = crop(i); Object.assign(pc.outputs[i], { x: r[0], y: r[1], w: r[2], h: r[3] }); } } pc.mode = $('projMode').value; renderProj(); saveProj(); };
+    $('projOverlap').onchange = () => { if (!pc) return; pc.overlap = Math.max(0, Math.min(.2, Number($('projOverlap').value) / 100)); renderProj(); saveProj(); };
+    
+    function renderBlend() {
+      if (!pc) return;
+      const sel = $('blendProjector'), i = Math.min(Number(sel.value) || 0, pc.count - 1);
+      sel.replaceChildren(...Array.from({ length: pc.count }, (_, j) => new Option('Projector ' + (j + 1), j))); sel.value = i;
+      const o = pc.outputs[i], root = $('blendControls');
+      const defaults = { blendMode: 0, left: 0, right: 0, top: 0, bottom: 0, blendPower: 1, blendGamma: 1, red: 1, green: 1, blue: 1, blackLevel: 0 };
+      for (const k in defaults) if (o[k] == null) o[k] = defaults[k];
+      root.innerHTML = `<label>Blend Mode<select id="blendMode" class="form-select"><option value="0">Auto Overlap</option><option value="1">Manual</option><option value="2">Off</option></select></label><div id="blendFields" class="mt-3"></div><button id="blendReset" class="btn btn-outline-secondary mt-3">Reset this projector</button>`;
+      $('blendMode').value = o.blendMode;
+      $('blendMode').onchange = () => { o.blendMode = Number($('blendMode').value); renderBlend(); saveProj(); };
+      const b = pc.mode === 'split' && pc.count > 1 ? pc.overlap / crop(i)[2] : 0;
+      const fields = [['left', 'Left', 0, 50, 1, 100], ['right', 'Right', 0, 50, 1, 100], ['top', 'Top', 0, 50, 1, 100], ['bottom', 'Bottom', 0, 50, 1, 100], ['blendPower', 'Blend Power', .1, 5, .1, 1], ['blendGamma', 'Blend Gamma', .1, 4, .1, 1], ['brightness', 'Brightness', 0, 2, .05, 1], ['gamma', 'Color Gamma', .1, 4, .05, 1], ['red', 'Red', 0, 2, .05, 1], ['green', 'Green', 0, 2, .05, 1], ['blue', 'Blue', 0, 2, .05, 1], ['blackLevel', 'Black Level Lift', 0, .2, .005, 1]];
+      const groups = [
+        ['Edge Width', 'Adjust the overlap width of each edge.', ['left', 'right', 'top', 'bottom']],
+        ['Blend Adjustment', 'Adjust the fade curve across the overlap.', ['blendPower', 'blendGamma']],
+        ['Image Adjustment', 'Adjust brightness, gamma and black level.', ['brightness', 'gamma', 'blackLevel']],
+        ['Color Correction', 'Balance the RGB channels of this projector.', ['red', 'green', 'blue']]
       ];
-      for(const [title,description,keys] of groups){
-        const section=document.createElement('section'); section.className='blend-group';
-        const heading=document.createElement('h5'); heading.textContent=title;
-        const hint=document.createElement('p'); hint.className='small text-secondary mb-3'; hint.textContent=description;
-        const grid=document.createElement('div'); grid.className='blend-group-grid';
-        section.append(heading,hint,grid); $('blendFields').append(section);
-        for(const [k,label,min,max,step,scale] of keys.map(key=>fields.find(field=>field[0]===key))){const edge=scale===100;let v=o[k];if(edge&&o.blendMode!==1)v=o.blendMode===2?0:k==='left'&&i>0?b:k==='right'&&i<pc.count-1?b:0;const el=document.createElement('label');el.className='d-block mb-2';el.innerHTML=`${label} <span>${(v*scale).toFixed(edge?1:2)}${edge?'%':''}</span><input type="range" class="form-range" min="${min}" max="${Math.max(max,v*scale)}" step="${step}" value="${v*scale}" ${edge&&o.blendMode!==1?'disabled':''}>`;const input=el.querySelector('input');input.oninput=()=>{o[k]=Number(input.value)/scale;el.querySelector('span').textContent=Number(input.value).toFixed(edge?1:2)+(edge?'%':'');};input.onchange=()=>saveProj();grid.append(el);}
+      for (const [title, description, keys] of groups) {
+        const section = document.createElement('section'); section.className = 'blend-group';
+        const heading = document.createElement('h5'); heading.textContent = title;
+        const hint = document.createElement('p'); hint.className = 'small text-secondary mb-3'; hint.textContent = description;
+        const grid = document.createElement('div'); grid.className = 'blend-group-grid';
+        section.append(heading, hint, grid); $('blendFields').append(section);
+        for (const [k, label, min, max, step, scale] of keys.map(key => fields.find(field => field[0] === key))) { const edge = scale === 100; let v = o[k]; if (edge && o.blendMode !== 1) v = o.blendMode === 2 ? 0 : k === 'left' && i > 0 ? b : k === 'right' && i < pc.count - 1 ? b : 0; const el = document.createElement('label'); el.className = 'd-block mb-2'; el.innerHTML = `${label} <span>${(v * scale).toFixed(edge ? 1 : 2)}${edge ? '%' : ''}</span><input type="range" class="form-range" min="${min}" max="${Math.max(max, v * scale)}" step="${step}" value="${v * scale}" ${edge && o.blendMode !== 1 ? 'disabled' : ''}>`; const input = el.querySelector('input'); input.oninput = () => { o[k] = Number(input.value) / scale; el.querySelector('span').textContent = Number(input.value).toFixed(edge ? 1 : 2) + (edge ? '%' : ''); }; input.onchange = () => saveProj(); grid.append(el); }
       }
-      $('blendReset').onclick=()=>{Object.assign(o,defaults,{brightness:1,gamma:1});renderBlend();saveProj();};
+      $('blendReset').onclick = () => { Object.assign(o, defaults, { brightness: 1, gamma: 1 }); renderBlend(); saveProj(); };
     }
-    $('blendProjector').onchange=renderBlend;
-    $('blendTab').onclick=()=>switchTab('blend');
-    $('projectionTab').onclick=()=>switchTab('projection');
-    $('warpProjector').onchange=async()=>{if(busy||pending.size||loading||drag>=0){$('warpProjector').value=warpIndex;status('Wait for pending warp updates');return;}warpIndex=Number($('warpProjector').value);ready=false;points=[];activePreset=null;updatePresetButtons();draw();await load();};
+    
+    $('blendProjector').onchange = renderBlend;
+    $('blendTab').onclick = () => switchTab('blend');
+    $('projectionTab').onclick = () => switchTab('projection');
+    $('warpProjector').onchange = async () => { if (busy || pending.size || loading || drag >= 0) { $('warpProjector').value = warpIndex; status('Wait for pending warp updates'); return; } warpIndex = Number($('warpProjector').value); ready = false; points = []; activePreset = null; updatePresetButtons(); draw(); await load(); };
 
     switchTab("cover");
     playback();

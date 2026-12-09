@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ProjectionMaterial
-  m_Shader: {fileID: 4800000, guid: e2f22c95531c774439677b5efdc4cee7, type: 3}
+  m_Shader: {fileID: 4800000, guid: a152073fcc172144692ac8a4aefefa0d, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -41,7 +41,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _BlackLevel: 0
     - _Blackout: 0
+    - _BlendGamma: 1
+    - _BlendPower: 1
+    - _Bottom: 0
     - _Brightness: 1
     - _EnableExternalAlpha: 0
     - _FlipX: 0
@@ -52,10 +56,12 @@ Material:
     - _Left: 0
     - _Right: 0
     - _Test: 0
+    - _Top: 0
     - _ZWrite: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Crop: {r: 0, g: 0, b: 1, a: 1}
+    - _RGB: {r: 1, g: 1, b: 1, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

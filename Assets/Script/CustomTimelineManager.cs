@@ -20,7 +20,7 @@ public class CustomTimelineManager
     bool paused;
     float remaining, deadline;
     public string Error = "";
-    public bool Enabled => config.enabled;
+    public bool Enabled => true;
     public bool Active => index >= 0;
     Clip Current => Active ? config.items[index] : null;
     public CustomTimelineManager(string folder, CoverImageManager cover, VideoPlayer player, Func<string,bool> validVideo, Action<string,string> playVideo, Action stop, Action standard) {
@@ -40,7 +40,7 @@ public class CustomTimelineManager
     }
     public void Load(){try{if(File.Exists(path)){var c=JsonUtility.FromJson<Config>(File.ReadAllText(path));Validate(c,false);config=c;}}catch(Exception e){Error=e.Message;}}
     public bool Contains(string type,string name)=>Array.Exists(config.items,x=>x.type==type&&x.name==name);
-    public void EnterMode(){Stop();if(config.autoPlay&&config.items.Length>0) Start(0);}
+    public void EnterMode(){config.enabled=true;Stop();if(config.autoPlay&&config.items.Length>0) Start(0);}
     void Stop(){index=-1;paused=false;stop();}
     void Start(int i){
         if(!Enabled) throw new IOException("Enable Custom mode first");
@@ -58,7 +58,7 @@ public class CustomTimelineManager
     public void Command(string action,Config c,int i){
         Error="";
         if(action=="custom-save"){
-            Validate(c,true);if(Active && c.enabled)throw new IOException("Stop timeline before editing");
+            Validate(c,true);c.enabled=true;if(Active && c.enabled)throw new IOException("Stop timeline before editing");
             bool was=Enabled;File.WriteAllText(path,JsonUtility.ToJson(c,true));if(was&&!c.enabled){Stop();config=c;standard();}else{config=c;if(!was&&Enabled)EnterMode();}return;
         }
         if(!Enabled)throw new IOException("Enable Custom mode first");

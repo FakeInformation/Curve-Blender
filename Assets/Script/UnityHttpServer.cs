@@ -804,7 +804,7 @@ public class UnityHttpServer : MonoBehaviour
             case "volume": if (!float.IsNaN(j.value) && !float.IsInfinity(j.value)) { volume = Mathf.Clamp01(j.value); ApplyAudio(); } break;
             case "mute": mute = j.enabled; ApplyAudio(); break;
             case "auto": if (j.enabled && (!ValidVideo(j.name) || !File.Exists(Path.Combine(videoPath, j.name)))) throw new IOException("Video not found"); autoFile = j.enabled ? j.name : ""; File.WriteAllText(configPath, autoFile); break;
-            case "delete": if (Array.IndexOf(queueConfig.items,j.name)>=0) throw new IOException("Remove video from queue first"); if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); if (j.name == current) throw new IOException("Select another video before deleting the current video"); File.Delete(Path.Combine(videoPath, j.name)); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
+            case "delete": if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); if (j.name == current) { if (customTimeline != null && customTimeline.Active) throw new IOException("Stop timeline first"); playWhenReady = false; videoPlayer.Stop(); videoPlayer.url = ""; current = ""; } File.Delete(Path.Combine(videoPath, j.name)); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
             default: throw new IOException("Unknown command");
         }
     }

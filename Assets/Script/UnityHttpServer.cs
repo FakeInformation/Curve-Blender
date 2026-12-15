@@ -13,7 +13,7 @@ using System.Collections.Concurrent;
 public class UnityHttpServer : MonoBehaviour
 {
     [Header("Server Settings")]
-    public string host = "localhost";
+    public string host = "+";
     public int port = 8080;
 
     [Header("Geometry Warp")]

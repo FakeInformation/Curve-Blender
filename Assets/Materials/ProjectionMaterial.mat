@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ProjectionMaterial
-  m_Shader: {fileID: 4800000, guid: a152073fcc172144692ac8a4aefefa0d, type: 3}
+  m_Shader: {fileID: 4800000, guid: e2f22c95531c774439677b5efdc4cee7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []

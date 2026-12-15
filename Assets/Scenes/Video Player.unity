@@ -1884,7 +1884,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1215840858}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e78dd600bee46e64fb0475ff455f8548, type: 3}
+  m_Script: {fileID: 11500000, guid: 8a4a5b7b116012840abb024b29a360d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectionManager
   outputs:
@@ -1904,7 +1904,7 @@ MonoBehaviour:
     warp: {fileID: 209218677}
   - camera: {fileID: 976897980}
     warp: {fileID: 928117288}
-  template: {fileID: 2100000, guid: 0a1e2a6bce84b4043a6d2abf3bca0bf7, type: 2}
+  template: {fileID: 2100000, guid: 6e6d1a9d40483cb4082081a2355de121, type: 2}
   sourceTexture: {fileID: 8400000, guid: 4be8a1fcfe0f7594cbf0090db3e4725b, type: 2}
   config:
     blendVersion: 1

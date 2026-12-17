@@ -336,3 +336,6 @@
       .sidebar-footer #status { padding:10px 0; }
     }
   
+.language-control { margin-bottom:14px; }
+.language-control label { display:block; font-size:11px; margin-bottom:6px; }
+@media(max-width:850px){.language-control label{display:none}.language-control select{font-size:10px;padding:5px 2px;background-image:none;text-align:center;min-height:30px}}

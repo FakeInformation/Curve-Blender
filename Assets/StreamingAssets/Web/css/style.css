@@ -339,3 +339,10 @@
 .language-control { margin-bottom:14px; }
 .language-control label { display:block; font-size:11px; margin-bottom:6px; }
 @media(max-width:850px){.language-control label{display:none}.language-control select{font-size:10px;padding:5px 2px;background-image:none;text-align:center;min-height:30px}}
+
+/* Mobile: icon-only brand, keep desktop branding unchanged. */
+@media (max-width: 850px) {
+  .app-sidebar .brand > div:last-child { display: none; }
+  .app-sidebar .brand { min-width: 0; overflow: hidden; justify-content: center; }
+  .app-sidebar .brand-mark { flex: 0 0 36px; margin: 0; }
+}

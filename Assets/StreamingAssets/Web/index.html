@@ -252,6 +252,23 @@
     #summaryPanel .summary-number { color:#a9c9f3; background:#34465e; border-radius:4px; padding:4px 9px; font-size:.85rem; font-variant-numeric:tabular-nums; }
     #summaryPanel li { line-height:1.75; margin-bottom:8px; overflow-wrap:anywhere; }
     #summaryPanel li:last-child { margin-bottom:0; }
+  
+    #advancedWarp { min-width:0; margin-bottom:16px; padding:12px; background:#202225; border:1px solid var(--line); border-radius:6px; }
+    .aw-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:10px; }
+    .aw-group { min-width:0; padding:10px; background:#292b2e; border:1px solid #3b3e42; border-radius:5px; }
+    .aw-caption { font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:#a4a8ae; margin-bottom:8px; }
+    .aw-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:stretch; }
+    #advancedWarp .btn,.aw-toggle { min-height:36px; flex:1 1 auto; white-space:normal; }
+    #advancedWarp .btn { padding:6px 10px; background:#242629; }
+    #advancedWarp .btn:hover:not(:disabled) { background:#34465e; border-color:#729cda; }
+    .aw-toggle { display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 9px; border:1px solid #484b50; border-radius:3px; margin:0; cursor:pointer; }
+    .aw-toggle input { margin:0; flex:none; } .aw-toggle:has(input:checked) { background:#34465e; border-color:#729cda; }
+    .aw-status { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+    .aw-status span { padding:5px 9px; background:#191b1e; border-radius:4px; color:#c7d3e3; overflow-wrap:anywhere; }
+    .aw-status .aw-warning { color:#ffbf62; } .aw-status .aw-ok { color:#91c9aa; }
+    .aw-shortcuts { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:11px; margin-top:10px; }
+    .aw-shortcuts kbd { background:#34373b; color:#ddd; font-size:10px; }
+    @media(max-width:520px) { #advancedWarp { padding:8px; } .aw-groups { gap:8px; } #advancedWarp .btn,.aw-toggle { min-height:44px; } .aw-status span { flex:1 1 auto; } }
   </style>
 </head>
 
@@ -400,7 +417,8 @@
         <div class="warp-point-info"><span class="warp-point-label">Control Points</span><span id="pointCount">0</span></div>
       </div>
 
-      <div class="warp-workspace"><canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
+<div id="advancedWarp"><div class="aw-groups"><div class="aw-group"><div class="aw-caption">History</div><div class="aw-actions"><button class="btn btn-outline-light" id="awUndo">Undo</button><button class="btn btn-outline-light" id="awRedo">Redo</button></div></div><div class="aw-group"><div class="aw-caption">Selection</div><div class="aw-actions"><button class="btn btn-outline-light" id="awAll">Select all</button><button class="btn btn-outline-light" id="awRow">Row</button><button class="btn btn-outline-light" id="awCol">Column</button></div></div><div class="aw-group"><div class="aw-caption">Lock</div><div class="aw-actions"><button class="btn btn-outline-light" id="awLock">Toggle lock</button><button class="btn btn-outline-light" id="awUnlock">Unlock all</button></div></div><div class="aw-group"><div class="aw-caption">View</div><div class="aw-actions"><label class="aw-toggle"><input class="form-check-input" type="checkbox" id="awSnap"> Snap 1%</label><label class="aw-toggle"><input class="form-check-input" type="checkbox" id="awPan"> Pan</label><button class="btn btn-outline-light" id="awMinus">−</button><button class="btn btn-outline-light" id="awPlus">+</button><button class="btn btn-outline-light" id="awResetView">Reset view</button></div></div></div><div id="awInfo" class="aw-status" aria-live="polite"></div><div class="aw-shortcuts"><span><kbd>Shift</kbd> + click: Toggle selection</span><span>Drag empty area: Box select</span><span><kbd>↑ ↓ ← →</kbd> Nudge</span><span><kbd>Shift</kbd> + arrow: 10×</span><span><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd>: Undo / Redo</span></div></div>
+<div class="warp-workspace"><canvas id="canvas" class="border rounded" width="1000" height="600"></canvas>
 
       <section class="card card-body mt-3">
         <label><input id="grid" class="form-check-input me-2" type="checkbox" checked /> Show render grid</label>
@@ -471,7 +489,18 @@
       loading = false;
     const pending = new Map();
     const clamp = (v) => Math.max(-0.5, Math.min(1.5, v));
-    const X = (x) => 180 + x * 640, Y = (y) => 480 - y * 360;
+    let zoom=1, panX=0, panY=0;
+    const X = x => 500+(180+x*640-500)*zoom+panX, Y = y => 300+(480-y*360-300)*zoom+panY;
+    const invX=x=>((x-500-panX)/zoom+320)/640, invY=y=>(180-(y-300-panY)/zoom)/360;
+    let chosen=new Set([0]), locked=new Set(), undo=[], redo=[], gesture=null;
+    const snapshot=()=>points.map(p=>({...p}));
+    const remember=()=>{undo.push(snapshot());if(undo.length>50)undo.shift();redo=[];};
+    function resetAdvanced(){selected=(rows-1)*cols;chosen=new Set([selected]);locked.clear();undo=[];redo=[];gesture=null;}
+    function restoreHistory(from,to){if(!ready||loading||gesture||!from.length)return;to.push(snapshot());const next=from.pop();next.forEach((p,i)=>{points[i]=p;pending.set(i,{type:'warp.update',pointIndex:i,...p});});activePreset=null;updatePresetButtons();controls();draw();flush();}
+    function moveGroup(base,dx,dy){const ids=[...chosen].filter(i=>!locked.has(i)&&base[i]);if(!ids.length)return;dx=Math.max(...ids.map(i=>-.5-base[i].x),Math.min(...ids.map(i=>1.5-base[i].x),dx));dy=Math.max(...ids.map(i=>-.5-base[i].y),Math.min(...ids.map(i=>1.5-base[i].y),dy));for(const i of ids){points[i]={x:base[i].x+dx,y:base[i].y+dy};pending.set(i,{type:'warp.update',pointIndex:i,...points[i]});}activePreset=null;updatePresetButtons();controls();draw();}
+    function selection(ids){chosen=new Set(ids);if(chosen.size)selected=[...chosen][0];controls();draw();}
+    function advancedInfo(){let folds=0;for(let y=0;y<rows-1;y++)for(let x=0;x<cols-1;x++){const a=points[y*cols+x],b=points[y*cols+x+1],d=points[(y+1)*cols+x],e=points[(y+1)*cols+x+1];if(!e)continue;const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);if(cross(a,b,d)<=0||cross(b,e,d)<=0)folds++;}const info=$('awInfo');info.replaceChildren(...[`${chosen.size} selected`,`${locked.size} locked`,`${Math.round(zoom*100)}% zoom`,folds?folds+' possible folded cells':'No control-cell folds detected'].map((value,i)=>{const el=document.createElement('span');el.textContent=value;if(i===3)el.className=folds?'aw-warning':'aw-ok';return el;}));$('awUndo').disabled=!undo.length;$('awRedo').disabled=!redo.length;}
+
 
     function status(message) {
       const el = $("status");
@@ -503,6 +532,17 @@
       );
       if (!r.ok) throw Error("HTTP " + r.status);
       return r.json();
+    }
+
+    // Display numbering starts at the top-left; Unity indices stay unchanged.
+    function getDisplayIndex(i) {
+      return (rows - 1 - Math.floor(i / cols)) * cols + i % cols;
+    }
+
+    function pointOptions() {
+      return points.map((_, displayIndex) =>
+        new Option("Point " + displayIndex, getDisplayIndex(displayIndex))
+      );
     }
 
     function controls() {
@@ -581,7 +621,7 @@
       ctx.clearRect(0, 0, WARP_WIDTH, WARP_HEIGHT);
       ctx.strokeStyle = "#566170";
       ctx.setLineDash([5, 5]);
-      ctx.strokeRect(X(0), Y(1), 640, 360);
+      ctx.strokeRect(X(0), Y(1), 640*zoom, 360*zoom);
       ctx.setLineDash([]);
       if (!points.length) return;
       if ($("grid").checked) {
@@ -614,16 +654,19 @@
         );
       points.forEach((p, i) => {
         ctx.beginPath();
-        ctx.arc(X(p.x), Y(p.y), i === selected ? 8 : 5, 0, Math.PI * 2);
-        ctx.fillStyle = i === selected ? "#ffbf62" : "#eee";
+        ctx.arc(X(p.x), Y(p.y), chosen.has(i) ? 8 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = locked.has(i) ? "#ef7777" : chosen.has(i) ? "#ffbf62" : "#eee";
         ctx.fill();
         ctx.font = "13px Arial";
-        ctx.fillText(i, X(p.x) + 10, Y(p.y) - 9);
+        ctx.fillText(getDisplayIndex(i), X(p.x) + 10, Y(p.y) - 9);
       });
+      if(gesture?.kind==='box'){ctx.strokeStyle='#ffbf62';ctx.strokeRect(gesture.x,gesture.y,gesture.ex-gesture.x,gesture.ey-gesture.y);}
+      advancedInfo();
     }
 
     function setPoint(i, x, y) {
-      if (!ready || loading || !points[i]) return;
+      if (!ready || loading || !points[i] || locked.has(i)) return;
+      remember();
       points[i] = { x: clamp(x), y: clamp(y) };
       pending.set(i, { type: "warp.update", pointIndex: i, ...points[i] });
       controls();
@@ -704,10 +747,10 @@
         cols = s.columns;
         rows = s.rows;
         points = s.points;
-        selected = 0;
+        resetAdvanced();
 
         $("point").replaceChildren(
-          ...points.map((_, i) => new Option("Point " + i, i)),
+          ...pointOptions(),
         );
 
         ready = true;
@@ -777,8 +820,8 @@
         }
         if (!s) throw Error("Resize not confirmed by Unity");
         cols = s.columns; rows = s.rows; points = s.points;
-        selected = 0; activePreset = null;
-        $("point").replaceChildren(...points.map((_, i) => new Option("Point " + i, i)));
+        resetAdvanced(); activePreset = null;
+        $("point").replaceChildren(...pointOptions());
         $("warpStrength").value = 100;
         $("warpStrengthValue").textContent = "100%";
         updatePresetButtons(); syncGridSize(); controls(); draw();
@@ -793,7 +836,7 @@
     };
 
     $("point").onchange = (e) => {
-      selected = Number(e.target.value);
+      selected = Number(e.target.value); chosen=new Set([selected]);
       controls();
       draw();
     };
@@ -822,38 +865,14 @@
     warpCanvasObserver.observe(c);
     window.addEventListener("resize", resizeWarpCanvas);
 
-    c.onpointerdown = (e) => {
-      if (!ready || loading) return;
-      let [x, y] = pos(e),
-        best = 20;
-      drag = -1;
-
-      points.forEach((p, i) => {
-        let d = Math.hypot(x - X(p.x), y - Y(p.y));
-        if (d < best) {
-          best = d;
-          drag = i;
-        }
-      });
-
-      if (drag >= 0) {
-        selected = drag;
-        c.setPointerCapture(e.pointerId);
-        controls();
-        draw();
-      }
-    };
-
-    c.onpointermove = (e) => {
-      if (drag < 0) return;
-      let [x, y] = pos(e);
-      setPoint(drag, (x - 180) / 640, (480 - y) / 360);
-    };
-
-    c.onpointerup = c.onpointercancel = c.onlostpointercapture = () => {
-      drag = -1;
-      flush();
-    };
+    c.onpointerdown=e=>{if(!ready||loading||gesture||e.button!==0)return;const [x,y]=pos(e);let hit=-1,best=16;points.forEach((p,i)=>{const d=Math.hypot(x-X(p.x),y-Y(p.y));if(d<best){best=d;hit=i;}});if($('awPan').checked){gesture={kind:'pan',x,y,px:panX,py:panY};}else if(hit>=0){if(e.shiftKey){const ids=new Set(chosen);ids.has(hit)?ids.delete(hit):ids.add(hit);selection(ids);return;}if(!chosen.has(hit))selection([hit]);selected=hit;if(locked.has(hit))return;gesture={kind:'move',x,y,base:snapshot(),changed:false};}else{gesture={kind:'box',x,y,ex:x,ey:y,add:e.shiftKey};}drag=hit>=0?hit:0;c.setPointerCapture(e.pointerId);draw();};
+    c.onpointermove=e=>{if(!gesture)return;const [x,y]=pos(e),g=gesture;if(g.kind==='pan'){panX=g.px+x-g.x;panY=g.py+y-g.y;}else if(g.kind==='box'){g.ex=x;g.ey=y;}else{let dx=(x-g.x)/(640*zoom),dy=-(y-g.y)/(360*zoom);if($('awSnap').checked){dx=Math.round(dx*100)/100;dy=Math.round(dy*100)/100;}if(!g.changed&&(dx||dy)){remember();g.changed=true;}if(g.changed)moveGroup(g.base,dx,dy);}draw();};
+    c.onpointerup=c.onpointercancel=c.onlostpointercapture=()=>{if(!gesture)return;const g=gesture;gesture=null;drag=-1;if(g.kind==='box'){const ids=g.add?[...chosen]:[];points.forEach((p,i)=>{if(X(p.x)>=Math.min(g.x,g.ex)&&X(p.x)<=Math.max(g.x,g.ex)&&Y(p.y)>=Math.min(g.y,g.ey)&&Y(p.y)<=Math.max(g.y,g.ey))ids.push(i);});selection(ids);}draw();flush();};
+    $('awUndo').onclick=()=>restoreHistory(undo,redo);$('awRedo').onclick=()=>restoreHistory(redo,undo);
+    $('awAll').onclick=()=>selection(points.map((_,i)=>i));$('awRow').onclick=()=>selection(points.map((_,i)=>i).filter(i=>Math.floor(i/cols)===Math.floor(selected/cols)));$('awCol').onclick=()=>selection(points.map((_,i)=>i).filter(i=>i%cols===selected%cols));
+    $('awLock').onclick=()=>{for(const i of chosen)locked.has(i)?locked.delete(i):locked.add(i);draw();};$('awUnlock').onclick=()=>{locked.clear();draw();};
+    $('awPlus').onclick=()=>{zoom=Math.min(4,zoom*1.25);draw();};$('awMinus').onclick=()=>{zoom=Math.max(.5,zoom/1.25);draw();};$('awResetView').onclick=()=>{zoom=1;panX=panY=0;draw();};
+    document.addEventListener('keydown',e=>{if(!ready||loading||gesture||!c.getClientRects().length||/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&['z','y'].includes(k)){e.preventDefault();if(k==='y'||e.shiftKey)restoreHistory(redo,undo);else restoreHistory(undo,redo);return;}const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(d){e.preventDefault();remember();const n=e.shiftKey?.01:.001;moveGroup(snapshot(),d[0]*n,d[1]*n);flush();}});
 
     let activePreset = null;
 
@@ -1061,6 +1080,7 @@
 
       if (!ready || loading || drag >= 0) return;
 
+      remember();
       if (mode === "reset") {
 
         activePreset = null;
@@ -1077,6 +1097,7 @@
 
       for (let i = 0; i < points.length; i++) {
 
+        if(locked.has(i))continue;
         const u = (i % cols) / (cols - 1);
         const v = Math.floor(i / cols) / (rows - 1);
 

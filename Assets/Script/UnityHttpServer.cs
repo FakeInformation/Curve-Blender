@@ -173,7 +173,8 @@ public class UnityHttpServer : MonoBehaviour
             videoPlayer.source = VideoSource.Url;
             LoadVideoAspectRatio();
             LoadQueue();
-            customTimeline = new CustomTimelineManager(videoPath, coverImageManager, videoPlayer, ValidVideo, (name, aspect) => { SetVideoAspectRatio(aspect, false); SelectVideo(name, true); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(false); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(true); });
+            var timelineAudio = gameObject.AddComponent<AudioSource>(); timelineAudio.playOnAwake = false; timelineAudio.spatialBlend = 0;
+            customTimeline = new CustomTimelineManager(videoPath, coverImageManager, videoPlayer, ValidVideo, (name, aspect) => { SetVideoAspectRatio(aspect, false); SelectVideo(name, true); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(false); }, () => { playWhenReady = false; videoPlayer.Stop(); coverImageManager.Idle(true); }, soundFolder, timelineAudio);
             customTimeline.Load();
             videoPlayer.errorReceived += (vp, error) =>
             {
@@ -615,6 +616,7 @@ public class UnityHttpServer : MonoBehaviour
         if (!ValidSound(name)) { SendResponse(c,"Invalid filename","text/plain",400); return; }
         string target = Path.Combine(soundFolder,name);
         if (path == "/api/sound/delete") {
+            if (customTimeline != null && customTimeline.Contains("sound", name)) { SendResponse(c,"Remove from Timeline first","text/plain",409); return; }
             if (!File.Exists(target)) { SendResponse(c,"Not found","text/plain",404); return; }
             File.Delete(target); SendResponse(c,"Deleted","text/plain"); return;
         }
@@ -824,6 +826,7 @@ public class UnityHttpServer : MonoBehaviour
     }
     private void ApplyAudio()
     {
+        customTimeline?.SetAudio(volume, mute);
         if (videoPlayer.audioOutputMode == VideoAudioOutputMode.Direct)
         {
             for (ushort i = 0; i < videoPlayer.controlledAudioTrackCount; i++) { videoPlayer.SetDirectAudioVolume(i, volume); videoPlayer.SetDirectAudioMute(i, mute); }
@@ -956,6 +959,7 @@ public class UnityHttpServer : MonoBehaviour
 
     void OnDestroy()
     {
+        customTimeline?.Dispose();
         StopServer();
     }
 

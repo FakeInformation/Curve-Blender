@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 // Plain C# controller; instantiated by UnityHttpServer on the Unity main thread.
 public class CustomTimelineManager
 {
-    [Serializable] public class Clip { public string type, name; public float duration = 10; public string aspect = "fit"; }
+    [Serializable] public class Clip { public string type, name; public float duration = 10; public string aspect = "fit"; public bool mute; }
     [Serializable] public class Config { public bool enabled, autoPlay, loop; public Clip[] items = new Clip[0]; }
     [Serializable] class Snapshot { public Config config; public int index; public string status, error; public double time, duration; public bool seekable; }
     Config config = new Config();
@@ -27,7 +27,9 @@ public class CustomTimelineManager
         string ext = Path.GetExtension(name).ToLowerInvariant();
         return ext == ".mp3" || ext == ".wav" || ext == ".ogg";
     }
-    public void SetAudio(float volume, bool mute) { audio.volume = volume; audio.mute = mute; }
+    private bool masterMute;
+    public bool CurrentMuted => Active && Current.mute;
+    public void SetAudio(float volume, bool mute) { masterMute = mute; audio.volume = volume; audio.mute = masterMute || CurrentMuted; }
     void ReleaseSound() {
         if (loading != null) { loading.Abort(); loading.Dispose(); loading = null; }
         audio.Stop(); audio.clip = null;
@@ -66,11 +68,11 @@ public class CustomTimelineManager
     public void Load(){try{if(File.Exists(path)){var c=JsonUtility.FromJson<Config>(File.ReadAllText(path));Validate(c,false);config=c;}}catch(Exception e){Error=e.Message;}}
     public bool Contains(string type,string name)=>Array.Exists(config.items,x=>x.type==type&&x.name==name);
     public void EnterMode(){config.enabled=true;Stop();if(config.autoPlay&&config.items.Length>0) Start(0);}
-    void Stop(){ReleaseSound();index=-1;paused=false;stop();}
+    void Stop(){ReleaseSound();index=-1;paused=false;audio.mute=masterMute;stop();}
     void Start(int i){
         if(!Enabled) throw new IOException("Enable Custom mode first");
         Stop(); if(i<0||i>=config.items.Length)return;
-        index=i; var x=Current;
+        index=i; var x=Current; audio.mute = masterMute || x.mute;
         try {
             if(x.type=="image") { if(!cover.ShowCustom(x.name,x.aspect))throw new IOException("Cannot load "+x.name); remaining=x.duration;deadline=Time.unscaledTime+remaining; }
             else if(x.type=="sound") LoadSound(x.name);

@@ -827,13 +827,14 @@ public class UnityHttpServer : MonoBehaviour
     private void ApplyAudio()
     {
         customTimeline?.SetAudio(volume, mute);
+        bool effectiveMute = mute || (customTimeline != null && customTimeline.CurrentMuted);
         if (videoPlayer.audioOutputMode == VideoAudioOutputMode.Direct)
         {
-            for (ushort i = 0; i < videoPlayer.controlledAudioTrackCount; i++) { videoPlayer.SetDirectAudioVolume(i, volume); videoPlayer.SetDirectAudioMute(i, mute); }
+            for (ushort i = 0; i < videoPlayer.controlledAudioTrackCount; i++) { videoPlayer.SetDirectAudioVolume(i, volume); videoPlayer.SetDirectAudioMute(i, effectiveMute); }
         }
         else if (videoPlayer.audioOutputMode == VideoAudioOutputMode.AudioSource)
         {
-            for (ushort i = 0; i < videoPlayer.controlledAudioTrackCount; i++) { var a = videoPlayer.GetTargetAudioSource(i); if (a != null) { a.volume = volume; a.mute = mute; } }
+            for (ushort i = 0; i < videoPlayer.controlledAudioTrackCount; i++) { var a = videoPlayer.GetTargetAudioSource(i); if (a != null) { a.volume = volume; a.mute = effectiveMute; } }
         }
     }
     private void ExecuteVideo(VideoJob j)

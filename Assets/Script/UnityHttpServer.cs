@@ -138,6 +138,8 @@ public class UnityHttpServer : MonoBehaviour
             }
         }
 #endif
+        edgePresetFolder = Path.Combine(root, "presets", "edge-blending");
+        Directory.CreateDirectory(edgePresetFolder);
         htmlPath = Path.Combine(root, "Web", "index.html");
 
         if (Warp(0) == null)
@@ -291,10 +293,47 @@ public class UnityHttpServer : MonoBehaviour
         }
     }
 
+    private string edgePresetFolder;
+    [Serializable] private class EdgeOutput { public int blendMode; public float left,right,top,bottom,blendPower,blendGamma,brightness,gamma,red,green,blue,blackLevel; }
+    [Serializable] private class EdgePreset { public string id,name,updated; public EdgeOutput[] outputs; }
+    [Serializable] private class EdgeList { public EdgePreset[] items; }
+    private bool ValidEdge(EdgePreset p) {
+        if(p==null || string.IsNullOrWhiteSpace(p.name) || p.name.Length>100 || p.outputs==null || p.outputs.Length<1 || p.outputs.Length>ProjectionManager.MaxOutputs) return false;
+        foreach(var o in p.outputs) {
+            if(o==null || o.blendMode<0 || o.blendMode>2) return false;
+            float[] v={o.left,o.right,o.top,o.bottom,o.blendPower,o.blendGamma,o.brightness,o.gamma,o.red,o.green,o.blue,o.blackLevel};
+            float[] lo={0,0,0,0,.1f,.1f,0,.1f,0,0,0,0}, hi={.5f,.5f,.5f,.5f,5,4,2,4,2,2,2,.2f};
+            for(int i=0;i<v.Length;i++) if(float.IsNaN(v[i])||float.IsInfinity(v[i])||v[i]<lo[i]||v[i]>hi[i]) return false;
+        } return true;
+    }
+    private void HandleEdgePreset(HttpListenerContext c,string path,string method) {
+        if(method=="GET" && path=="/api/edge-presets/list") {
+            var items=new System.Collections.Generic.List<EdgePreset>();
+            foreach(var file in Directory.GetFiles(edgePresetFolder,"*.json")) { try { var p=JsonUtility.FromJson<EdgePreset>(File.ReadAllText(file)); Guid g; if(ValidEdge(p)&&Guid.TryParseExact(p.id,"N",out g)&&Path.GetFileNameWithoutExtension(file)==p.id) items.Add(p); } catch {} }
+            items.Sort((a,b)=>string.Compare(b.updated,a.updated,StringComparison.Ordinal));
+            SendResponse(c,JsonUtility.ToJson(new EdgeList{items=items.ToArray()}),"application/json");return;
+        }
+        if(method!="POST" || (path!="/api/edge-presets/save" && path!="/api/edge-presets/delete")) {SendResponse(c,"Not found","text/plain",404);return;}
+        if(c.Request.ContentLength64<=0||c.Request.ContentLength64>65536||!(c.Request.ContentType??"").StartsWith("application/json")){SendResponse(c,"Invalid request","text/plain",400);return;}
+        EdgePreset item; try {using(var r=new StreamReader(c.Request.InputStream)) item=JsonUtility.FromJson<EdgePreset>(r.ReadToEnd());} catch {SendResponse(c,"Invalid JSON","text/plain",400);return;}
+        if(item==null){SendResponse(c,"Invalid preset","text/plain",400);return;}
+        bool create=string.IsNullOrEmpty(item.id); Guid id;
+        if(create && path.EndsWith("/save")) item.id=Guid.NewGuid().ToString("N");
+        if(!Guid.TryParseExact(item.id,"N",out id)){SendResponse(c,"Invalid ID","text/plain",400);return;}
+        string target=Path.Combine(edgePresetFolder,item.id+".json");
+        if(!create&&!File.Exists(target)){SendResponse(c,"Not found","text/plain",404);return;}
+        if(path.EndsWith("/delete")){File.Delete(target);SendResponse(c,"{}","application/json");return;}
+        if(!ValidEdge(item)){SendResponse(c,"Invalid preset values","text/plain",400);return;}
+        item.name=item.name.Trim();item.updated=DateTime.UtcNow.ToString("o");
+        string temp=target+".part";try{File.WriteAllText(temp,JsonUtility.ToJson(item,true));if(File.Exists(target))File.Replace(temp,target,null);else File.Move(temp,target);}finally{if(File.Exists(temp))File.Delete(temp);}
+        SendResponse(c,JsonUtility.ToJson(item),"application/json");
+    }
+
     private void HandleRequest(HttpListenerContext context)
     {
         string path = context.Request.Url.AbsolutePath;
         string method = context.Request.HttpMethod;
+        if(path.StartsWith("/api/edge-presets/",StringComparison.Ordinal)){HandleEdgePreset(context,path,method);return;}
 
         if (method == "GET" && path == "/api/projection/preview") {
             int index;

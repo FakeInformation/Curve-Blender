@@ -10,6 +10,12 @@
 <style id="ep-redesign-css">
 #edgePresets.ep-card{padding:16px;display:grid;gap:12px;min-width:0}#edgePresets .ep-heading{display:flex;align-items:center;gap:9px}#edgePresets .ep-heading h5{font-size:1rem}#edgePresets .ep-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#edgePresets .ep-picker{position:relative;flex:1 1 240px;min-width:0}#edgePresets .ep-picker>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.65}#edgePresets .ep-picker select{padding-left:38px;min-height:40px;width:100%}#edgePresets .ep-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#edgePresets .ep-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;width:40px;min-width:40px;flex:0 0 40px;padding:0;white-space:nowrap}#edgePresets svg{flex-shrink:0}#edgePresets .ep-footer{display:flex;align-items:center;gap:8px;border-top:1px solid rgba(128,128,128,.2);padding-top:10px;min-width:0}#edgePresets .ep-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;flex-shrink:0}#epStatus{overflow-wrap:anywhere}@media(max-width:600px){#edgePresets.ep-card{padding:12px}#edgePresets .ep-picker{flex-basis:100%}#edgePresets .ep-actions{width:100%}#edgePresets .ep-btn{padding:0}}
 </style>
+<style id="media-card-layout">
+.media-card-footer{display:flex;align-items:center;gap:8px;min-width:0;margin-top:auto;padding-top:8px}
+.media-card-name{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.875rem;font-weight:500}
+.media-card-footer .gallery-btn{flex:0 0 auto;margin:0}
+.sound-card audio{width:100%;min-width:0;display:block}
+</style>
 </head>
 
 <body class="bg-dark text-light">
@@ -917,7 +923,8 @@
         img.style.cssText = "width:100%;aspect-ratio:16/9;object-fit:contain;background:black";
 
         const label = document.createElement("div");
-        label.className = "small text-break";
+        label.className = "media-card-name";
+        label.title = name; label.setAttribute("data-no-translate", "");
         label.textContent = name;
 
         const add = document.createElement("button");
@@ -993,11 +1000,11 @@
         };
         const actions = document.createElement("div");
 
-        actions.className = "d-flex justify-content-end gap-2 mt-auto pt-2";
+        actions.className = "media-card-footer";
 
-        actions.append(del);
+        actions.append(label, del);
 
-        card.append(img, label, actions);
+        card.append(img, actions);
 
         col.append(card);
 
@@ -1302,9 +1309,9 @@
       for (const name of files) {
         const col = document.createElement("div");
         col.className = "col";
-        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="fw-medium text-break video-name"></div><div class="small text-body-secondary duration mb-2">Loading metadata…</div><div class="d-flex justify-content-end gap-2 mt-auto"><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div></div></div>`;
+        col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="media-card-footer"><div class="media-card-name video-name" data-no-translate></div><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div><div class="small text-body-secondary duration">Loading metadata…</div></div></div>`;
         const card = col.querySelector(".card"), v = col.querySelector("video"), duration = col.querySelector(".duration");
-        card.dataset.name = name; col.querySelector(".video-name").textContent = name;
+        card.dataset.name = name; col.querySelector(".video-name").textContent = name; col.querySelector(".video-name").title = name;
         v.onloadedmetadata = () => { queueDurations[name] = v.duration; queueSignature=""; if(latestPlayback) renderQueue(latestPlayback); duration.textContent = Number.isFinite(v.duration) ? fmt(v.duration) : "Unknown duration"; if (v.duration > 0.1) v.currentTime = Math.min(0.5, v.duration / 2); };
         v.onerror = () => { duration.textContent = "Browser preview unavailable"; };
         v.onplay = () => { for (const other of root.querySelectorAll("video")) if (other !== v) other.pause(); };
@@ -1609,7 +1616,7 @@
     const soundURL=(action,name)=>'/api/sound/'+action+'?name='+encodeURIComponent(name);
     async function soundRequest(url,options){const r=await fetch(url,options);if(!r.ok)throw new Error(await r.text()||String(r.status));return r;}
     function soundRelease(){soundGeneration++;for(const a of $('soundLibrary').querySelectorAll('audio')){a.pause();a.removeAttribute('src');a.load();}$('soundLibrary').replaceChildren();}
-    async function soundRefresh(){soundRelease();const gen=soundGeneration;try{const files=(await (await soundRequest('/api/sound/list')).json()).files;if(gen!==soundGeneration||$('soundPanel').hidden)return;$('soundCount').textContent=files.length+' audios';for(const f of files){const col=document.createElement('div');col.className='col';const card=document.createElement('div');card.className='card card-body h-100 sound-card';const name=document.createElement('div');name.className='fw-semibold text-break';name.setAttribute('data-no-translate','');name.textContent=f.name;const info=document.createElement('div');info.className='small text-secondary';info.textContent=(f.size/1048576).toFixed(2)+' MB';const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=soundURL("stream",f.name);audio.onplay=()=>{for(const other of $('soundLibrary').querySelectorAll('audio'))if(other!==audio)other.pause();};const del=document.createElement('button');del.className='btn btn-outline-danger btn-sm gallery-btn';del.type='button';del.title='Delete file';del.setAttribute('aria-label','Delete file');del.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>`;del.onclick=async()=>{if(!confirm(document.documentElement.lang==='th'?'ลบไฟล์เสียงนี้?':'Delete this audio file?'))return;try{audio.pause();audio.removeAttribute('src');audio.load();await soundRequest(soundURL('delete',f.name),{method:'POST'});await soundRefresh();}catch(e){$('soundMessage').textContent=e.message;}};const actions=document.createElement('div');actions.className='d-flex justify-content-end gap-2 mt-auto pt-2';actions.append(del);card.append(name,info,audio,actions);col.append(card);$('soundLibrary').append(col);}}catch(e){$('soundMessage').textContent=e.message;}}
+    async function soundRefresh(){soundRelease();const gen=soundGeneration;try{const files=(await (await soundRequest('/api/sound/list')).json()).files;if(gen!==soundGeneration||$('soundPanel').hidden)return;$('soundCount').textContent=files.length+' audios';for(const f of files){const col=document.createElement('div');col.className='col';const card=document.createElement('div');card.className='card card-body p-2 h-100 sound-card';const name=document.createElement('div');name.className='media-card-name';name.title=f.name;name.setAttribute('data-no-translate','');name.textContent=f.name;const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=soundURL("stream",f.name);audio.onplay=()=>{for(const other of $('soundLibrary').querySelectorAll('audio'))if(other!==audio)other.pause();};const del=document.createElement('button');del.className='btn btn-outline-danger btn-sm gallery-btn';del.type='button';del.title='Delete file';del.setAttribute('aria-label','Delete file');del.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>`;del.onclick=async()=>{if(!confirm(document.documentElement.lang==='th'?'ลบไฟล์เสียงนี้?':'Delete this audio file?'))return;try{audio.pause();audio.removeAttribute('src');audio.load();await soundRequest(soundURL('delete',f.name),{method:'POST'});await soundRefresh();}catch(e){$('soundMessage').textContent=e.message;}};const actions=document.createElement('div');actions.className='media-card-footer';actions.append(name,del);card.append(audio,actions);col.append(card);$('soundLibrary').append(col);}}catch(e){$('soundMessage').textContent=e.message;}}
     $('soundTab').onclick=()=>switchTab('sound');
     $('soundFile').onchange=async()=>{const input=$('soundFile'),files=Array.from(input.files);input.disabled=true;let errors=[];try{for(const f of files){try{await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST',soundURL('upload',f.name));xhr.setRequestHeader('Content-Type','application/octet-stream');xhr.upload.onprogress=e=>{if(e.lengthComputable)$('soundMessage').textContent=f.name+' '+Math.round(e.loaded/e.total*100)+'%';};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error(xhr.responseText||xhr.status));xhr.onerror=()=>reject(new Error('Network error'));xhr.send(f);});}catch(e){errors.push(f.name+': '+e.message);}}$('soundMessage').textContent=errors.length?errors.join(' | '):'Audio files saved';}finally{input.value='';input.disabled=false;await soundRefresh();}};
 

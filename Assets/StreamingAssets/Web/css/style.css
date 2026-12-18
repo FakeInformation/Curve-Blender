@@ -346,3 +346,5 @@
   .app-sidebar .brand { min-width: 0; overflow: hidden; justify-content: center; }
   .app-sidebar .brand-mark { flex: 0 0 36px; margin: 0; }
 }
+.sound-card { gap:10px; min-width:0; }
+.sound-card audio { width:100%; min-width:0; }

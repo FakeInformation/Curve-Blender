@@ -35,6 +35,7 @@ public class UnityHttpServer : MonoBehaviour
     public CoverImageManager coverImageManager;
     private readonly ConcurrentQueue<Action> coverJobs = new ConcurrentQueue<Action>();
     private string coverFolder;
+    private string soundFolder;
     private volatile string coverError = "";
 
     private string videoPath, configPath;
@@ -121,7 +122,7 @@ public class UnityHttpServer : MonoBehaviour
         string root = Application.streamingAssetsPath;
 #if UNITY_ANDROID && !UNITY_EDITOR
         root = Application.persistentDataPath;
-        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/js/bootstrap.bundle.min.js" })
+        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/css/style.css", "Web/js/bootstrap.bundle.min.js" })
         {
             string destination = Path.Combine(root, relative);
             using (var request = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + relative))
@@ -149,6 +150,8 @@ public class UnityHttpServer : MonoBehaviour
         configPath = Path.Combine(Application.persistentDataPath, "video-autoplay.txt");
         uploadLimit = Math.Max(1, maxUploadMB) * 1024L * 1024L;
         Directory.CreateDirectory(videoPath);
+        soundFolder = Path.Combine(root, "sound");
+        Directory.CreateDirectory(soundFolder);
 
         if (coverImageManager == null)
             coverImageManager = GetComponent<CoverImageManager>();
@@ -306,6 +309,12 @@ public class UnityHttpServer : MonoBehaviour
             SendResponse(context, "Invalid request", "text/plain", 400); return;
         }
         if (method == "GET" && path == "/api/custom/status") { SendResponse(context, customState, "application/json"); return; }
+        if (path.StartsWith("/api/sound/", StringComparison.Ordinal)) {
+            if ((method == "GET" || method == "HEAD") && path == "/api/sound/stream") {
+                ThreadPool.QueueUserWorkItem(_ => { try { StreamSound(context); } catch { try { context.Response.Abort(); } catch { } } });
+            } else HandleSound(context, path, method);
+            return;
+        }
         if (path.StartsWith("/api/cover/", StringComparison.Ordinal)) { HandleCover(context, path, method); return; }
 
         if (method == "GET" && (path.StartsWith("/css/", StringComparison.Ordinal) || path.StartsWith("/js/", StringComparison.Ordinal)))
@@ -575,6 +584,81 @@ public class UnityHttpServer : MonoBehaviour
             }
             string ext = Path.GetExtension(name).ToLowerInvariant();
             response.ContentType = ext == ".webm" ? "video/webm" : ext == ".mov" ? "video/quicktime" : "video/mp4";
+            long remaining = end - start + 1;
+            response.ContentLength64 = remaining;
+            try { if (c.Request.HttpMethod != "HEAD") { input.Position = start; byte[] buffer = new byte[65536]; while (remaining > 0) { int count = input.Read(buffer, 0, (int)Math.Min(buffer.Length, remaining)); if (count == 0) break; response.OutputStream.Write(buffer, 0, count); remaining -= count; } } }
+            finally { response.Close(); }
+        }
+    }
+
+    [Serializable] private class SoundItem { public string name; public long size; }
+    [Serializable] private class SoundList { public SoundItem[] files; }
+    private static bool ValidSound(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 180 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.IndexOfAny(new[] {'/', '\\', ':', '*', '?', '"', '<', '>', '|'}) >= 0) return false;
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        return ext == ".mp3" || ext == ".wav" || ext == ".ogg" || ext == ".m4a" || ext == ".aac" || ext == ".flac";
+    }
+    private void HandleSound(HttpListenerContext c, string path, string method)
+    {
+        if (method == "GET" && path == "/api/sound/list") {
+            var files = new System.Collections.Generic.List<SoundItem>();
+            foreach (string f in Directory.GetFiles(soundFolder)) {
+                var info = new FileInfo(f);
+                if (ValidSound(info.Name)) files.Add(new SoundItem { name = info.Name, size = info.Length });
+            }
+            files.Sort((a,b) => StringComparer.OrdinalIgnoreCase.Compare(a.name,b.name));
+            SendResponse(c, JsonUtility.ToJson(new SoundList { files = files.ToArray() }), "application/json"); return;
+        }
+        if (method != "POST" || (path != "/api/sound/upload" && path != "/api/sound/delete")) { SendResponse(c,"Not found","text/plain",404); return; }
+        string name = c.Request.QueryString["name"];
+        if (!ValidSound(name)) { SendResponse(c,"Invalid filename","text/plain",400); return; }
+        string target = Path.Combine(soundFolder,name);
+        if (path == "/api/sound/delete") {
+            if (!File.Exists(target)) { SendResponse(c,"Not found","text/plain",404); return; }
+            File.Delete(target); SendResponse(c,"Deleted","text/plain"); return;
+        }
+        long size = c.Request.ContentLength64;
+        if (size <= 0 || size > uploadLimit) { SendResponse(c,"Invalid size or upload limit exceeded","text/plain",413); return; }
+        if (c.Request.ContentType != "application/octet-stream") { SendResponse(c,"Binary required","text/plain",415); return; }
+        if (File.Exists(target)) { SendResponse(c,"File already exists","text/plain",409); return; }
+        string temp = Path.Combine(soundFolder,Guid.NewGuid().ToString("N") + ".part");
+        try {
+            using (var f = new FileStream(temp,FileMode.CreateNew)) {
+                byte[] buffer = new byte[65536]; long total = 0; int n;
+                while ((n = c.Request.InputStream.Read(buffer,0,buffer.Length)) > 0) { total += n; if (total > size) throw new IOException("Invalid size"); f.Write(buffer,0,n); }
+                if (total != size) throw new IOException("Incomplete upload");
+            }
+            File.Move(temp,target); SendResponse(c,"Uploaded","text/plain",201);
+        } finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
+    private void StreamSound(HttpListenerContext c)
+    {
+        string name = c.Request.QueryString["name"];
+        if (!ValidSound(name)) { SendResponse(c, "Invalid filename", "text/plain", 400); return; }
+        string file = Path.Combine(soundFolder, name);
+        if (!File.Exists(file)) { SendResponse(c, "Not found", "text/plain", 404); return; }
+        using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+        {
+            long size = input.Length, start = 0, end = size - 1;
+            var response = c.Response;
+            response.Headers["Accept-Ranges"] = "bytes";
+            response.Headers["Cache-Control"] = "no-store";
+            string range = c.Request.Headers["Range"];
+            if (!string.IsNullOrEmpty(range))
+            {
+                string[] parts = range.StartsWith("bytes=") ? range.Substring(6).Split('-') : new string[0];
+                long n;
+                bool valid = parts.Length == 2 && size > 0;
+                if (valid && parts[0] == "") { valid = long.TryParse(parts[1], out n) && n > 0; if (valid) start = Math.Max(0, size - n); }
+                else if (valid) { valid = long.TryParse(parts[0], out start) && start >= 0 && start < size; if (valid && parts[1] != "") { valid = long.TryParse(parts[1], out n) && n >= start; if (valid) end = Math.Min(n, end); } }
+                if (!valid) { response.StatusCode = 416; response.Headers["Content-Range"] = "bytes */" + size; response.ContentLength64 = 0; response.Close(); return; }
+                response.StatusCode = 206;
+                response.Headers["Content-Range"] = $"bytes {start}-{end}/{size}";
+            }
+            string ext = Path.GetExtension(name).ToLowerInvariant();
+            response.ContentType = ext == ".mp3" ? "audio/mpeg" : ext == ".wav" ? "audio/wav" : ext == ".ogg" ? "audio/ogg" : ext == ".m4a" ? "audio/mp4" : ext == ".aac" ? "audio/aac" : "audio/flac";
             long remaining = end - start + 1;
             response.ContentLength64 = remaining;
             try { if (c.Request.HttpMethod != "HEAD") { input.Position = start; byte[] buffer = new byte[65536]; while (remaining > 0) { int count = input.Read(buffer, 0, (int)Math.Min(buffer.Length, remaining)); if (count == 0) break; response.OutputStream.Write(buffer, 0, count); remaining -= count; } } }

@@ -604,7 +604,7 @@ public class UnityHttpServer : MonoBehaviour
         if (!ValidVideo(name)) { SendResponse(c, "Invalid filename", "text/plain", 400); return; }
         string file = Path.Combine(videoPath, name);
         if (!File.Exists(file)) { SendResponse(c, "Not found", "text/plain", 404); return; }
-        using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
         {
             long size = input.Length, start = 0, end = size - 1;
             var response = c.Response;
@@ -655,9 +655,9 @@ public class UnityHttpServer : MonoBehaviour
         if (!ValidSound(name)) { SendResponse(c,"Invalid filename","text/plain",400); return; }
         string target = Path.Combine(soundFolder,name);
         if (path == "/api/sound/delete") {
-            if (customTimeline != null && customTimeline.Contains("sound", name)) { SendResponse(c,"Remove from Timeline first","text/plain",409); return; }
+            
             if (!File.Exists(target)) { SendResponse(c,"Not found","text/plain",404); return; }
-            File.Delete(target); SendResponse(c,"Deleted","text/plain"); return;
+            File.Delete(target); coverJobs.Enqueue(() => customTimeline?.PruneMissing()); SendResponse(c,"Deleted","text/plain"); return;
         }
         long size = c.Request.ContentLength64;
         if (size <= 0 || size > uploadLimit) { SendResponse(c,"Invalid size or upload limit exceeded","text/plain",413); return; }
@@ -796,7 +796,7 @@ public class UnityHttpServer : MonoBehaviour
         }
         if (method == "POST" && path == "/api/cover/delete" && CoverImageManager.ValidName(name))
         {
-            coverJobs.Enqueue(() => { if (customTimeline != null && customTimeline.Contains("image", name)) throw new IOException("Remove from Custom Timeline first"); coverImageManager.Delete(name); }); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
+            coverJobs.Enqueue(() => { customTimeline?.StopIfCurrent("image", name); coverImageManager.Delete(name); customTimeline?.PruneMissing(); }); SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
         }
         SendResponse(c, "Not found", "text/plain", 404);
     }
@@ -887,7 +887,6 @@ public class UnityHttpServer : MonoBehaviour
             customState = customTimeline.State(); return;
         }
         if (customTimeline != null && customTimeline.Enabled && j.action != "volume" && j.action != "mute" && j.action != "queue-save" && j.action != "delete") throw new IOException("Switch to Standard mode first");
-        if (j.action == "delete" && customTimeline != null && customTimeline.Contains("video", j.name)) throw new IOException("Remove from Custom Timeline first");
         switch (j.action)
         {
             case "aspect": SetVideoAspectRatio(j.name, true); break;
@@ -931,7 +930,7 @@ public class UnityHttpServer : MonoBehaviour
             case "volume": if (!float.IsNaN(j.value) && !float.IsInfinity(j.value)) { volume = Mathf.Clamp01(j.value); ApplyAudio(); } break;
             case "mute": mute = j.enabled; ApplyAudio(); break;
             case "auto": if (j.enabled && (!ValidVideo(j.name) || !File.Exists(Path.Combine(videoPath, j.name)))) throw new IOException("Video not found"); autoFile = j.enabled ? j.name : ""; File.WriteAllText(configPath, autoFile); break;
-            case "delete": if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); if (j.name == current) { if (customTimeline != null && customTimeline.Active) throw new IOException("Stop timeline first"); playWhenReady = false; videoPlayer.Stop(); videoPlayer.url = ""; current = ""; } File.Delete(Path.Combine(videoPath, j.name)); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
+            case "delete": if (!ValidVideo(j.name)) throw new IOException("Invalid filename"); customTimeline?.StopIfCurrent("video", j.name); if (string.Equals(j.name, current, StringComparison.OrdinalIgnoreCase)) { playWhenReady = false; videoPlayer.Stop(); videoPlayer.url = ""; current = ""; } File.Delete(Path.Combine(videoPath, j.name)); customTimeline?.PruneMissing(); if (j.name == autoFile) { autoFile = ""; File.WriteAllText(configPath, autoFile); } break;
             default: throw new IOException("Unknown command");
         }
     }

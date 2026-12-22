@@ -65,7 +65,24 @@ public class CustomTimelineManager
             x.duration=Mathf.Clamp(x.duration,1,86400); x.aspect=x.aspect=="fill"||x.aspect=="stretch"?x.aspect:"fit";
         }
     }
-    public void Load(){try{if(File.Exists(path)){var c=JsonUtility.FromJson<Config>(File.ReadAllText(path));Validate(c,false);config=c;}}catch(Exception e){Error=e.Message;}}
+    public void Load(){try{if(File.Exists(path)){var c=JsonUtility.FromJson<Config>(File.ReadAllText(path));Validate(c,false);config=c;PruneMissing();}}catch(Exception e){Error=e.Message;}}
+    float nextFileCheck;
+    bool Exists(Clip x) => File.Exists(Path.Combine(x.type == "image" ? cover.Folder : x.type == "sound" ? soundFolder : folder, x.name));
+    public bool IsCurrent(string type, string name) => Active && Current.type == type && string.Equals(Current.name, name, StringComparison.OrdinalIgnoreCase);
+    public void StopIfCurrent(string type, string name) { if (IsCurrent(type, name)) Stop(); }
+    public void PruneMissing() {
+        var old = config.items;
+        var kept = Array.FindAll(old, Exists);
+        if (kept.Length == old.Length) return;
+        int newIndex = -1;
+        if (Active) {
+            newIndex = Array.IndexOf(kept, Current);
+            if (newIndex < 0) Stop();
+        }
+        config.items = kept;
+        index = newIndex;
+        File.WriteAllText(path, JsonUtility.ToJson(config, true));
+    }
     public bool Contains(string type,string name)=>Array.Exists(config.items,x=>x.type==type&&x.name==name);
     public void EnterMode(){config.enabled=true;Stop();if(config.autoPlay&&config.items.Length>0) Start(0);}
     void Stop(){ReleaseSound();index=-1;paused=false;audio.mute=masterMute;stop();}
@@ -83,6 +100,10 @@ public class CustomTimelineManager
     void Next(){int i=index+1;if(i>=config.items.Length)i=config.loop?0:-1;Start(i);}
     public void VideoEnded(){if(Active&&Current.type=="video")Next();}
     public void Tick(){
+        if (Time.unscaledTime >= nextFileCheck) {
+            nextFileCheck = Time.unscaledTime + 1f;
+            try { PruneMissing(); } catch (Exception e) { Error = e.Message; }
+        }
         if(!Active) return;
         if(Current.type=="sound") {
             if(loading!=null && loading.isDone) {

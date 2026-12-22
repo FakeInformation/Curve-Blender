@@ -20,14 +20,16 @@ public class ProjectionManager : MonoBehaviour {
     RenderTexture[] previews=new RenderTexture[MaxOutputs];
     byte[][] frames=new byte[MaxOutputs][];
     float nextPreview;
-    public byte[] Preview(int i) => i>=0&&i<MaxOutputs ? System.Threading.Volatile.Read(ref frames[i]) : null;
+    byte[] emptyPreview;
+    public byte[] Preview(int i) => i>=0&&i<MaxOutputs ? (System.Threading.Volatile.Read(ref frames[i]) ?? System.Threading.Volatile.Read(ref emptyPreview)) : null;
     void CapturePreviews(){
         if(!config.simulation||Time.unscaledTime<nextPreview)return;
         nextPreview=Time.unscaledTime+0.5f;
         for(int i=0;i<config.count;i++){
-            if(previews[i]==null)continue;
+            if(previews[i]==null || !previews[i].IsCreated())continue;
             var old=RenderTexture.active; Texture2D image=null;
             try{RenderTexture.active=previews[i];image=new Texture2D(640,360,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,640,360),0,0);image.Apply();System.Threading.Volatile.Write(ref frames[i],image.EncodeToJPG(75));}
+            catch(Exception e){Debug.LogWarning("Projection preview: " + e.Message);}
             finally{RenderTexture.active=old;if(image!=null)Destroy(image);}
         }
     }
@@ -49,6 +51,15 @@ public class ProjectionManager : MonoBehaviour {
         if(vp!=null){vp.renderMode=VideoRenderMode.RenderTexture;vp.targetTexture=sourceTexture;}
         for(int i=0;i<MaxOutputs;i++){var w=GetWarp(i); if(w==null)continue; materials[i]=new Material(template); materials[i].mainTexture=sourceTexture; w.GetComponent<MeshRenderer>().sharedMaterial=materials[i];}
         try { if(File.Exists(SavePath)){var c=JsonUtility.FromJson<Config>(File.ReadAllText(SavePath));Expand(c);if(!File.ReadAllText(SavePath).Contains("\"blendVersion\"")){foreach(var o in c.outputs){if(o==null)continue;o.blendPower=o.blendGamma=o.red=o.green=o.blue=1;}}if(Valid(c,false))config=c;} } catch(Exception e){Debug.LogWarning(e.Message);}
+        // Create a valid fallback JPEG on Unity's main thread.
+        var blank = new Texture2D(640, 360, TextureFormat.RGB24, false);
+        try {
+            var pixels = new Color32[640 * 360];
+            for (int n = 0; n < pixels.Length; n++) pixels[n] = new Color32(0, 0, 0, 255);
+            blank.SetPixels32(pixels);
+            blank.Apply();
+            System.Threading.Volatile.Write(ref emptyPreview, blank.EncodeToJPG(75));
+        } finally { Destroy(blank); }
         initialized=true;
         if(!Valid(config,true)){config.simulation=true;config.count=1;error="Saved outputs unavailable; using simulation";}
         Apply();
@@ -61,7 +72,7 @@ public class ProjectionManager : MonoBehaviour {
         if(i<c.count){if(connected&&((!c.simulation&&s.display>=Display.displays.Length)||GetWarp(i)==null||outputs[i].camera==null))return false;for(int j=0;j<i;j++)if(!c.simulation&&c.outputs[j].display==s.display)return false;}}
         return true;
     }
-    public void Command(string json){try{var j=JsonUtility.FromJson<Job>(json);if(j==null)return;id=j.id;error="";if(!initialized)throw new Exception("Projection not initialized");if(j.action=="identify"){if(j.index>=0&&j.index<config.count&&materials[j.index]!=null)identifyUntil[j.index]=Time.unscaledTime+3;return;}if(j.action!="config"||!Valid(j.config,true))throw new Exception("Invalid settings or unavailable display");config=j.config;Apply();for(int i=0;i<MaxOutputs;i++)System.Threading.Volatile.Write(ref frames[i],null);Directory.CreateDirectory(Application.persistentDataPath);File.WriteAllText(SavePath,JsonUtility.ToJson(config,true));}catch(Exception e){error=e.Message;}}
+    public void Command(string json){try{var j=JsonUtility.FromJson<Job>(json);if(j==null)return;id=j.id;error="";if(!initialized)throw new Exception("Projection not initialized");if(j.action=="identify"){if(j.index>=0&&j.index<config.count&&materials[j.index]!=null)identifyUntil[j.index]=Time.unscaledTime+3;return;}if(j.action!="config"||!Valid(j.config,true))throw new Exception("Invalid settings or unavailable display");config=j.config;Apply();for(int i=config.count;i<MaxOutputs;i++)System.Threading.Volatile.Write(ref frames[i],null);Directory.CreateDirectory(Application.persistentDataPath);File.WriteAllText(SavePath,JsonUtility.ToJson(config,true));}catch(Exception e){error=e.Message;}}
     Vector4 Crop(int i){var s=config.outputs[i];if(config.mode=="mirror")return new Vector4(0,0,1,1);if(config.mode=="custom")return new Vector4(s.x,1-s.y-s.h,s.w,s.h);float overlap=config.count==1?0:config.overlap;float w=(1+overlap*(config.count-1))/config.count;return new Vector4(i*(w-overlap),0,w,1);}
     void Apply(){for(int i=0;i<MaxOutputs;i++){var w=GetWarp(i);if(w==null||outputs[i].camera==null||materials[i]==null)continue;var cam=outputs[i].camera;var s=config.outputs[i];bool active=i<config.count&&(config.simulation||s.display<Display.displays.Length);cam.enabled=false; cam.targetTexture=null; w.GetComponent<MeshRenderer>().enabled=active;
         if(!active)continue;

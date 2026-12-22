@@ -2461,7 +2461,7 @@
           preview.append(region);
           const card = document.createElement("div");
           card.className = "col-lg-4";
-          card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? "disabled" : ""}>${pd.map((d) => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join("")}</select></label><div class="row g-2 my-2">${["x", "y", "w", "h"].map((k, j) => `<label class="col-6">Crop ${["X", "Y", "Width", "Height"][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === "custom" ? "" : "disabled"}></label>`).join("")}</div>${["brightness", "gamma"].map((k) => `<label>${k}<input class="form-range" type="range" min="${k === "gamma" ? 0.1 : 0}" max="${k === "gamma" ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join("")}${["flipX", "flipY", "blackout", "test"].map((k) => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? "checked" : ""}>${k}</label>`).join("")}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;
+          card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? "disabled" : ""}>${pd.map((d) => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join("")}</select></label><div class="row g-2 my-2">${["x", "y", "w", "h"].map((k, j) => `<label class="col-6">Crop ${["X", "Y", "Width", "Height"][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === "custom" ? "" : "disabled"}></label>`).join("")}</div>${["brightness", "gamma"].map((k) => `<label>${k}<input class="form-range" type="range" min="${k === "gamma" ? 0.1 : 0}" max="${k === "gamma" ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join("")}${["flipX", "flipY", "blackout", "test"].map((k) => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? "checked" : ""}>${k === "test" ? "Projection Mapping" : k}</label>`).join("")}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;
           const sel = card.querySelector("select");
           sel.value = s.display;
           card.querySelectorAll("[data-key]").forEach(
@@ -2511,7 +2511,22 @@
       }
       let projSaveOK = false,
         projPending = false;
-      async function saveProj() {
+      const projectionNotice = (message) => {
+        $("projMessage").textContent = $("blendMessage").textContent = message;
+      };
+      const projectionDelay = ms => new Promise(resolve => setTimeout(resolve, ms));
+      async function projectionStatusWithTimeout() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const response = await fetch("/api/projection", {
+            cache: "no-store", signal: controller.signal,
+          });
+          if (!response.ok) throw Error("HTTP " + response.status);
+          return await response.json();
+        } finally { clearTimeout(timer); }
+      }
+      async function saveProj(countChange = false) {
         projPending = true;
         if (saving) return;
         saving = true;
@@ -2520,27 +2535,43 @@
           while (projPending) {
             projPending = false;
             const id = Date.now() + "-" + Math.random();
-            $("projMessage").textContent = $("blendMessage").textContent =
-              "Saving…";
+            const requestedCount = pc.count;
+            projectionNotice("Saving…");
             await api("/api/projection", { action: "config", id, config: pc });
-            let ok = false;
+            let confirmed = null;
             for (let i = 0; i < 50; i++) {
-              const s = await api("/api/projection");
+              const s = await projectionStatusWithTimeout();
               if (s.id === id) {
                 if (s.error) throw Error(s.error);
-                ok = true;
+                if (s.config?.count !== requestedCount)
+                  throw Error("Projector count differs from saved settings");
+                confirmed = s;
                 break;
               }
-              await new Promise((r) => setTimeout(r, 100));
+              await projectionDelay(100);
             }
-            if (!ok) throw Error("No confirmation");
-            $("projMessage").textContent = $("blendMessage").textContent =
-              "Settings saved";
+            if (!confirmed) throw Error("No confirmation");
+            const standby = confirmed.standbyDisplays || [];
+            const suffix = standby.length
+              ? " · Black standby: Display " + standby.map(d => d + 1).join(", ")
+              : "";
+            projectionNotice("Settings saved" + suffix);
             projSaveOK = true;
           }
         } catch (e) {
-          $("projMessage").textContent = $("blendMessage").textContent =
-            e.message;
+          projSaveOK = false;
+          projectionNotice(e.message);
+          if (countChange && !projPending) {
+            // Resync the count after a rejected save, without reloading the page.
+            try {
+              const s = await projectionStatusWithTimeout();
+              if (s.config) {
+                pc = s.config; pd = s.displays; pw = s.width || 0;
+                ph = s.height || 0; capacity = s.capacity || 0;
+                renderProj(); renderBlend();
+              }
+            } catch (_) {}
+          }
         } finally {
           saving = false;
           if (pc) epRender();
@@ -2548,8 +2579,13 @@
       }
       $("projCount").onchange = () => {
         if (!pc) return;
+        if (saving) {
+          $("projCount").value = pc.count;
+          return;
+        }
         const n = Number($("projCount").value);
-        if (n > capacity || (!pc.simulation && n > pd.length)) {
+        if (n === pc.count) return;
+        if (!Number.isInteger(n) || n < 1 || n > capacity || (!pc.simulation && n > pd.length)) {
           $("projCount").value = pc.count;
           $("projMessage").textContent =
             "Windows/Unity detects only " +
@@ -2569,7 +2605,8 @@
         }
         pc.count = n;
         renderProj();
-        saveProj();
+        renderBlend();
+        return saveProj(true);
       };
       $("projOutputMode").onchange = () => {
         if (!pc) return;

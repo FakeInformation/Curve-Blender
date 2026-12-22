@@ -1695,7 +1695,7 @@ MonoBehaviour:
   projectionManager: {fileID: 1215840860}
   videoPlayer: {fileID: 418571509}
   maxUploadMB: 2048
-  coverImageManager: {fileID: 0}
+  coverTargetTexture: {fileID: 8400000, guid: 4be8a1fcfe0f7594cbf0090db3e4725b, type: 2}
 --- !u!1 &1019435694
 GameObject:
   m_ObjectHideFlags: 0

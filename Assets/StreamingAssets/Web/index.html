@@ -522,9 +522,9 @@
         </div>
         <div
           id="customLibrary"
-          class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2"
+          class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 mb-3"
         ></div>
-        <div class="queue-zone tv2 mb-3">
+        <div class="queue-zone tv2 mb-3" style="margin-top: 0 !important;">
           <div>
             <h5 class="mb-3">Playback</h5>
             <div class="ratio ratio-16x9 bg-black">
@@ -642,7 +642,7 @@
             </div>
           </div>
         </div>
-        <div class="queue-zone tv2">
+        <div class="queue-zone tv2" style="margin-top: 0 !important;">
           <div class="tv2-head">
             <h5>Timeline</h5>
             <span id="customTotal" class="small text-secondary"></span
@@ -685,7 +685,6 @@
           <div id="customRows"></div>
           <div class="small text-secondary mt-2" id="tv2Counts"></div>
         </div>
-        <p id="customMessage" role="status" class="small mt-2"></p>
       </section>
       <section id="projectionPanel" class="card card-body" hidden>
         <div class="panel-heading">
@@ -733,7 +732,6 @@
           style="height: 100px"
         ></div>
         <div id="projOutputs" class="row g-3"></div>
-        <p id="projMessage" class="mt-3" role="status"></p>
       </section>
       <section id="blendPanel" class="card card-body" hidden>
         <div class="panel-heading">
@@ -904,8 +902,7 @@
         <label
           >Projector<select id="blendProjector" class="form-select"></select
         ></label>
-        <div id="blendControls" class="mt-3"></div>
-        <p id="blendMessage" role="status"></p>
+        <div id="blendControls"></div>
       </section>
       <section
         id="warpPanel"
@@ -919,7 +916,7 @@
           <h1>Geometry Warp</h1>
           <p>Calibrate the projection surface with precision control points.</p>
         </div>
-        <div class="warp-toolbar">
+        <div class="warp-toolbar" style="padding-top: 0 !important;">
           <div class="warp-field">
             <label for="warpProjector">Projector</label>
             <div class="warp-select">

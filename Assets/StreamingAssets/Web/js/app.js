@@ -1823,7 +1823,7 @@
           await new Promise((r) => setTimeout(r, 350));
         } catch (e) {
           customLocalError = e.message;
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         } finally {
           customBusy = false;
           customSignature = "";
@@ -1834,12 +1834,12 @@
         if (!customState || customBusy || customState.running) return;
         const c = JSON.parse(JSON.stringify(customState.config));
         if (c.version !== 2) {
-          $("customMessage").textContent = "Update Unity CustomTimelineManager before editing.";
+          console.warn("Update Unity CustomTimelineManager before editing.");
           return;
         }
         fn(c);
         const error = mlValidate(c);
-        if (error) { customLocalError = error; $("customMessage").textContent = error; customSignature = ""; customRender(customState); return; }
+        if (error) { customLocalError = error; console.warn(error); customSignature = ""; customRender(customState); return; }
         customCommand("save", { custom: c });
       }
       async function customRefresh() {
@@ -1874,7 +1874,7 @@
               "/api/" + x.type + "/stream?name=" + encodeURIComponent(x.name);
           }
         } catch (e) {
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         }
       }
       let customLibrarySignature = "";
@@ -2008,7 +2008,7 @@
         customEdit(c => {
           const k = audio ? "audioLayers" : "visualLayers";
           if (delta < 0 && c.items.some(x => mlAudio(x) === audio && x.layer === c[k]-1)) {
-            $("customMessage").textContent = "Remove clips from the last layer first.";
+            console.warn("Remove clips from the last layer first.");
             return;
           }
           c[k] = Math.max(1, Math.min(8, c[k]+delta));
@@ -2050,7 +2050,7 @@
       function customRender(s) {
         const c = s.config, locked = !!s.running || s.index >= 0 || c.version !== 2;
         if (c.version !== 2) {
-          $("customMessage").textContent = "Multi-layer timeline requires the updated Unity scripts.";
+          console.warn("Multi-layer timeline requires the updated Unity scripts.");
           return;
         }
         const zoom = Number($("tv2Zoom").value);
@@ -2203,8 +2203,7 @@
               " / " +
               fmt(s.duration);
           }
-          $("customMessage").textContent =
-            s.error || customLocalError || (s.config.version !== 2 ? "Update Unity scripts to enable multi-layer timeline." : "");
+          console.warn(s.error || customLocalError || (s.config.version !== 2 ? "Update Unity scripts to enable multi-layer timeline." : ""));
           for (const id of [
             "customPlay",
             "customPause",
@@ -2214,7 +2213,7 @@
           ])
             $(id).disabled = s.config.version !== 2 || !s.config.items.length;
         } catch (e) {
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         } finally {
           customPolling = false;
         }
@@ -2251,7 +2250,7 @@
             await new Promise((r) => setTimeout(r, 500));
           }
         } catch (e) {
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         } finally {
           customSeekPending = false;
           customSeeking = false;
@@ -2295,7 +2294,7 @@
           const s = await api("/api/video/status");
           if (!customAudioBusy) customAudioDisplay(s);
         } catch (e) {
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         }
       }
       async function customAudio(action, extra) {
@@ -2305,7 +2304,7 @@
           await api("/api/video/control", { action, ...extra });
           await new Promise((r) => setTimeout(r, 350));
         } catch (e) {
-          $("customMessage").textContent = e.message;
+          console.warn(e.message);
         } finally {
           customAudioBusy = false;
           customVolumeEditing = false;
@@ -2395,8 +2394,7 @@
           renderProj();
           renderBlend();
         } catch (e) {
-          $("projMessage").textContent = $("blendMessage").textContent =
-            e.message;
+          console.debug("Projection:", e.message);
         }
       }
       function crop(i) {
@@ -2461,7 +2459,7 @@
           preview.append(region);
           const card = document.createElement("div");
           card.className = "col-lg-4";
-          card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? "disabled" : ""}>${pd.map((d) => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join("")}</select></label><div class="row g-2 my-2">${["x", "y", "w", "h"].map((k, j) => `<label class="col-6">Crop ${["X", "Y", "Width", "Height"][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === "custom" ? "" : "disabled"}></label>`).join("")}</div>${["brightness", "gamma"].map((k) => `<label>${k}<input class="form-range" type="range" min="${k === "gamma" ? 0.1 : 0}" max="${k === "gamma" ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join("")}${["flipX", "flipY", "blackout", "test"].map((k) => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? "checked" : ""}>${k === "test" ? "Projection Mapping" : k}</label>`).join("")}<button class="btn btn-outline-info mt-3">Identify Projector</button></div>`;
+          card.innerHTML = `<div class="card card-body"><h5>Projector ${i + 1}</h5>${pc.simulation ? `<img data-preview="${i}" class="w-100 rounded bg-black mb-2" style="aspect-ratio:16/9;object-fit:contain" alt="Virtual projector ${i + 1}">` : ``}<label>Target Display<select class="form-select" data-key="display" ${pc.simulation ? "disabled" : ""}>${pd.map((d) => `<option value="${d.index}">${d.index + 1} (${d.width} × ${d.height})</option>`).join("")}</select></label><div class="row g-2 my-2">${["x", "y", "w", "h"].map((k, j) => `<label class="col-6">Crop ${["X", "Y", "Width", "Height"][j]}<input class="form-control" type="number" min="0" data-crop="${k}" value="${Math.round(r[j] * (j % 2 ? ph : pw))}" ${pc.mode === "custom" ? "" : "disabled"}></label>`).join("")}</div>${["brightness", "gamma"].map((k) => `<label>${k}<input class="form-range" type="range" min="${k === "gamma" ? 0.1 : 0}" max="${k === "gamma" ? 4 : 2}" step=".05" data-key="${k}" value="${s[k]}"></label>`).join("")}${["flipX", "flipY", "blackout", "test"].map((k) => `<label><input class="form-check-input me-2" type="checkbox" data-key="${k}" ${s[k] ? "checked" : ""}>${k === "test" ? "Projection Mapping" : k}</label>`).join("")}<button type="button" class="btn btn-outline-info mt-3" data-identify-projector>Identify Projector</button><button type="button" class="btn btn-danger mt-2" data-reset-projector>Reset this projector</button></div>`;
           const sel = card.querySelector("select");
           sel.value = s.display;
           card.querySelectorAll("[data-key]").forEach(
@@ -2502,17 +2500,31 @@
                 saveProj();
               }),
           );
-          card.querySelector("button").onclick = () =>
+          card.querySelector("[data-identify-projector]").onclick = () =>
             api("/api/projection", { action: "identify", index: i }).catch(
-              (e) => ($("projMessage").textContent = e.message),
+              (e) => console.warn(e.message),
             );
+          card.querySelector("[data-reset-projector]").onclick = () => {
+            if (saving || !pc || pc.outputs[i] !== s) return;
+            Object.assign(s, {
+              x: 0, y: 0, w: 1, h: 1,
+              brightness: 1, gamma: 1,
+              flipX: false, flipY: false, blackout: false, test: false,
+              blendMode: 0, left: 0, right: 0, top: 0, bottom: 0,
+              blendPower: 1, blendGamma: 1, red: 1, green: 1, blue: 1,
+              blackLevel: 0,
+            });
+            renderProj();
+            renderBlend();
+            saveProj();
+          };
           root.append(card);
         }
       }
       let projSaveOK = false,
         projPending = false;
       const projectionNotice = (message) => {
-        $("projMessage").textContent = $("blendMessage").textContent = message;
+        console.debug("Projection:", message);
       };
       const projectionDelay = ms => new Promise(resolve => setTimeout(resolve, ms));
       async function projectionStatusWithTimeout() {
@@ -2587,10 +2599,9 @@
         if (n === pc.count) return;
         if (!Number.isInteger(n) || n < 1 || n > capacity || (!pc.simulation && n > pd.length)) {
           $("projCount").value = pc.count;
-          $("projMessage").textContent =
-            "Windows/Unity detects only " +
+          console.warn("Windows/Unity detects only " +
             pd.length +
-            " displays. Use Simulation or extend desktop.";
+            " displays. Use Simulation or extend desktop.");
           return;
         }
         const used = new Set();
@@ -2613,8 +2624,7 @@
         const sim = $("projOutputMode").value === "simulation";
         if (!sim && pc.count > pd.length) {
           $("projOutputMode").value = "simulation";
-          $("projMessage").textContent =
-            "Connect more displays or reduce projector count";
+          console.warn("Connect more displays or reduce projector count");
           return;
         }
         if (!sim) {
@@ -2703,7 +2713,7 @@
           blackLevel: 0,
         };
         for (const k in defaults) if (o[k] == null) o[k] = defaults[k];
-        root.innerHTML = `<label>Blend Mode<select id="blendMode" class="form-select"><option value="0">Auto Overlap</option><option value="1">Manual</option><option value="2">Off</option></select></label><div id="blendFields" class="mt-3"></div><button id="blendReset" class="btn btn-outline-secondary mt-3">Reset this projector</button>`;
+        root.innerHTML = `<label>Blend Mode<select id="blendMode" class="form-select"><option value="0">Auto Overlap</option><option value="1">Manual</option><option value="2">Off</option></select></label><div id="blendFields" class="mt-3"></div><button id="blendReset" class="btn btn-danger mt-3">Reset this projector</button>`;
         $("blendMode").value = o.blendMode;
         $("blendMode").onchange = () => {
           o.blendMode = Number($("blendMode").value);

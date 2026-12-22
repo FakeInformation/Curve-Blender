@@ -124,7 +124,7 @@ public class UnityHttpServer : MonoBehaviour
         string root = Application.streamingAssetsPath;
 #if UNITY_ANDROID && !UNITY_EDITOR
         root = Application.persistentDataPath;
-        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/css/style.css", "Web/js/bootstrap.bundle.min.js" })
+        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/css/style.css", "Web/js/bootstrap.bundle.min.js", "Web/js/app.js", "Web/js/language.js", "Web/js/summary.js", "Web/css/timeline.css" })
         {
             string destination = Path.Combine(root, relative);
             using (var request = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + relative))
@@ -189,6 +189,8 @@ public class UnityHttpServer : MonoBehaviour
             videoPlayer.prepareCompleted += vp =>
             {
                 ApplyAudio();
+
+                if (customTimeline != null && customTimeline.Active) { customTimeline.VideoPrepared(); return; }
 
                 if (playWhenReady)
                 {

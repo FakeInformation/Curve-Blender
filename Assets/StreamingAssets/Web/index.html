@@ -6,6 +6,7 @@
     <title>Screen Tools</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/timeline.css" />
   </head>
 
   <body class="bg-dark text-light">
@@ -523,6 +524,124 @@
           id="customLibrary"
           class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2"
         ></div>
+        <div class="queue-zone tv2 mb-3">
+          <div>
+            <h5 class="mb-3">Playback</h5>
+            <div class="ratio ratio-16x9 bg-black">
+              <img id="customImage" hidden style="object-fit: contain" /><video
+                id="customVideo"
+                muted
+                playsinline
+                hidden
+                style="object-fit: contain"
+              ></video>
+            </div>
+            <input
+              id="customSeek"
+              type="range"
+              class="form-range mt-2"
+              min="0"
+              max="0"
+              step="0.01"
+              value="0"
+              aria-label="Playback position"
+              disabled
+            />
+            <p id="customStatus" class="text-center mt-2"></p>
+            <div class="d-flex justify-content-center gap-2">
+              <button
+                id="customPrev"
+                class="btn btn-outline-light playback-btn"
+                title="Prev"
+                aria-label="Prev"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M5 4h3v16H5zM20 4L9 12l11 8z" />
+                </svg></button
+              ><button
+                id="customPlay"
+                class="btn btn-success playback-btn"
+                title="Play"
+                aria-label="Play"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6 3L21 12L6 21Z" />
+                </svg></button
+              ><button
+                id="customPause"
+                class="btn btn-outline-light playback-btn"
+                title="Pause"
+                aria-label="Pause"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="3" width="5" height="18" rx="1" />
+                  <rect x="14" y="3" width="5" height="18" rx="1" />
+                </svg></button
+              ><button
+                id="customStop"
+                class="btn btn-outline-danger playback-btn"
+                title="Stop"
+                aria-label="Stop"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="1" />
+                </svg></button
+              ><button
+                id="customNext"
+                class="btn btn-outline-light playback-btn"
+                title="Next"
+                aria-label="Next"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16 4h3v16h-3zM4 4l11 8-11 8z" />
+                </svg>
+              </button>
+            </div>
+            <div
+              class="d-flex align-items-center justify-content-center gap-2 mt-3"
+            >
+              <button
+                id="customMute"
+                type="button"
+                class="btn btn-outline-light playback-btn"
+                title="Mute"
+                aria-label="Mute"
+                aria-pressed="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 9h4l5-4v14l-5-4H3z" />
+                  <path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14" />
+                  <path
+                    id="customSoundOff"
+                    d="m16 9 6 6m0-6-6 6"
+                    style="display: none"
+                  />
+                </svg></button
+              ><input
+                id="customVolume"
+                type="range"
+                class="form-range mb-0"
+                style="max-width: 220px"
+                min="0"
+                max="100"
+                step="1"
+                value="100"
+                aria-label="Volume"
+              /><span
+                id="customVolumeLabel"
+                class="small text-body-secondary"
+                style="min-width: 42px"
+                >100%</span
+              >
+            </div>
+          </div>
+        </div>
         <div class="queue-zone tv2">
           <div class="tv2-head">
             <h5>Timeline</h5>
@@ -538,6 +657,24 @@
                 aria-label="Timeline zoom"
             /></label>
           </div>
+          <div class="ml-toolbar">
+            <div class="ml-layer-group ml-layer-visual">
+              <div class="ml-layer-heading"><label for="mlVisualTarget"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><span>Visual Layers</span></label><span id="mlVisualCount" class="ml-layer-count">1 layer</span></div>
+              <div class="ml-layer-controls">
+                <select id="mlVisualTarget" class="form-select form-select-sm" aria-label="Visual layer"></select>
+                <button type="button" id="mlAddVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Add visual layer" aria-label="Add visual layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>
+                <button type="button" id="mlRemoveVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove visual layer" aria-label="Remove visual layer" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="ml-layer-group ml-layer-audio">
+              <div class="ml-layer-heading"><label for="mlAudioTarget"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4 M7 6v12 M12 3v18 M17 6v12 M21 10v4"/></svg><span>Audio Layers</span></label><span id="mlAudioCount" class="ml-layer-count">1 layer</span></div>
+              <div class="ml-layer-controls">
+                <select id="mlAudioTarget" class="form-select form-select-sm" aria-label="Audio layer"></select>
+                <button type="button" id="mlAddAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Add audio layer" aria-label="Add audio layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>
+                <button type="button" id="mlRemoveAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove audio layer" aria-label="Remove audio layer" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              </div>
+            </div>
+          </div>
           <div id="tv2Scroll">
             <div id="tv2Canvas">
               <div id="tv2Ruler"></div>
@@ -545,123 +682,8 @@
               <div id="tv2Playhead" hidden></div>
             </div>
           </div>
-          <div class="tv2-head mt-3"><h6>Sequence</h6></div>
           <div id="customRows"></div>
           <div class="small text-secondary mt-2" id="tv2Counts"></div>
-        </div>
-        <h5 class="mt-4">Playback</h5>
-        <div class="ratio ratio-16x9 bg-black">
-          <img id="customImage" hidden style="object-fit: contain" /><video
-            id="customVideo"
-            muted
-            playsinline
-            hidden
-            style="object-fit: contain"
-          ></video>
-        </div>
-        <input
-          id="customSeek"
-          type="range"
-          class="form-range mt-2"
-          min="0"
-          max="0"
-          step="0.01"
-          value="0"
-          aria-label="Playback position"
-          disabled
-        />
-        <p id="customStatus" class="text-center mt-2"></p>
-        <div class="d-flex justify-content-center gap-2">
-          <button
-            id="customPrev"
-            class="btn btn-outline-light playback-btn"
-            title="Prev"
-            aria-label="Prev"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M5 4h3v16H5zM20 4L9 12l11 8z" />
-            </svg></button
-          ><button
-            id="customPlay"
-            class="btn btn-success playback-btn"
-            title="Play"
-            aria-label="Play"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6 3L21 12L6 21Z" />
-            </svg></button
-          ><button
-            id="customPause"
-            class="btn btn-outline-light playback-btn"
-            title="Pause"
-            aria-label="Pause"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="5" y="3" width="5" height="18" rx="1" />
-              <rect x="14" y="3" width="5" height="18" rx="1" />
-            </svg></button
-          ><button
-            id="customStop"
-            class="btn btn-outline-danger playback-btn"
-            title="Stop"
-            aria-label="Stop"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="4" y="4" width="16" height="16" rx="1" />
-            </svg></button
-          ><button
-            id="customNext"
-            class="btn btn-outline-light playback-btn"
-            title="Next"
-            aria-label="Next"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M16 4h3v16h-3zM4 4l11 8-11 8z" />
-            </svg>
-          </button>
-        </div>
-        <div
-          class="d-flex align-items-center justify-content-center gap-2 mt-3"
-        >
-          <button
-            id="customMute"
-            type="button"
-            class="btn btn-outline-light playback-btn"
-            title="Mute"
-            aria-label="Mute"
-            aria-pressed="false"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="M3 9h4l5-4v14l-5-4H3z" />
-              <path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14" />
-              <path
-                id="customSoundOff"
-                d="m16 9 6 6m0-6-6 6"
-                style="display: none"
-              />
-            </svg></button
-          ><input
-            id="customVolume"
-            type="range"
-            class="form-range mb-0"
-            style="max-width: 220px"
-            min="0"
-            max="100"
-            step="1"
-            value="100"
-            aria-label="Volume"
-          /><span
-            id="customVolumeLabel"
-            class="small text-body-secondary"
-            style="min-width: 42px"
-            >100%</span
-          >
         </div>
         <p id="customMessage" role="status" class="small mt-2"></p>
       </section>
@@ -1319,37 +1341,30 @@
               <ul>
                 <li>
                   <span class="sum-en" lang="en"
-                    >Filter and add images, videos and sounds; reuse files in a
-                    sequential playlist.</span
+                    >Add image/video layers and mix multiple independent audio layers on one timeline.</span
                   ><span class="sum-th" lang="th"
-                    >กรองและเพิ่มภาพ วิดีโอ และเสียง
-                    เล่นตามลำดับและใช้ไฟล์ซ้ำได้</span
+                    >เพิ่มเลเยอร์ภาพ/วิดีโอ และเล่นเสียงหลายเลเยอร์พร้อมกันบนไทม์ไลน์เดียว</span
                   >
                 </li>
                 <li>
                   <span class="sum-en" lang="en"
-                    >Color-coded tracks, time ruler, playhead and zoom 0–200
-                    (default 0).</span
+                    >Color-coded layers share a time ruler, playhead and zoom.</span
                   ><span class="sum-th" lang="th"
-                    >แถบสื่อแยกสี มี Time Ruler, Playhead และ Zoom 0–200
-                    ค่าเริ่มต้น 0</span
+                    >เลเยอร์แยกสี ใช้ Time Ruler, Playhead และ Zoom ร่วมกัน</span
                   >
                 </li>
                 <li>
                   <span class="sum-en" lang="en"
-                    >Drag to reorder or use up/down controls; remove items
-                    individually.</span
+                    >Drag clips between compatible layers or edit their start times; remove clips individually.</span
                   ><span class="sum-th" lang="th"
-                    >ลากจัดลำดับหรือใช้ปุ่มขึ้นลง และลบรายการแยกได้</span
+                    >ลากคลิปข้ามเลเยอร์ชนิดเดียวกัน หรือแก้เวลาเริ่มต้นและลบคลิปได้</span
                   >
                 </li>
                 <li>
                   <span class="sum-en" lang="en"
-                    >Sequence duration uses mm:ss; edit image duration, read
-                    actual video/audio duration.</span
+                    >Edit clip duration and placement in seconds. The highest active visual layer is displayed.</span
                   ><span class="sum-th" lang="th"
-                    >เวลาใน Sequence เป็น mm:ss แก้ระยะเวลาภาพได้
-                    วิดีโอและเสียงใช้เวลาจริง</span
+                    >แก้ระยะเวลาและตำแหน่งคลิปเป็นวินาที โดยแสดงภาพจากเลเยอร์บนสุดที่กำลังเล่น</span
                   >
                 </li>
                 <li>

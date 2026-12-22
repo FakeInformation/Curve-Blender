@@ -1,23 +1,5 @@
       (() => {
         const dict = {
-          "Visual Layers": "เลเยอร์ภาพ",
-          "Audio Layers": "เลเยอร์เสียง",
-          "Add visual layer": "เพิ่มเลเยอร์ภาพ",
-          "Remove visual layer": "ลบเลเยอร์ภาพ",
-          "Add audio layer": "เพิ่มเลเยอร์เสียง",
-          "Remove audio layer": "ลบเลเยอร์เสียง",
-          "Visual layer": "เลเยอร์ภาพ",
-          "Audio layer": "เลเยอร์เสียง",
-          "+ Visual layer": "+ เลเยอร์ภาพ",
-          "+ Audio layer": "+ เลเยอร์เสียง",
-          "− Visual layer": "− เลเยอร์ภาพ",
-          "− Audio layer": "− เลเยอร์เสียง",
-          "Clip properties": "คุณสมบัติคลิป",
-          "Start (s)": "เวลาเริ่ม (วินาที)",
-          "Duration (s)": "ระยะเวลา (วินาที)",
-          Layer: "เลเยอร์",
-          Aspect: "สัดส่วนภาพ",
-
           Presets: "พรีเซ็ต",
           "New Preset": "สร้างพรีเซ็ต",
           Save: "บันทึก",
@@ -208,7 +190,6 @@
           let v = dict[t];
           if (!v) {
             const patterns = [
-              [/^(\d+) layers?$/, "$1 เลเยอร์"],
               [/^(\d+) audio files$/, "$1 ไฟล์เสียง"],
               [/^(Projector) (\d+)$/, "โปรเจคเตอร์ $2"],
               [/^(\d+) images$/, "$1 รูป"],

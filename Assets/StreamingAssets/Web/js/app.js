@@ -1340,6 +1340,7 @@
         "projection",
         "warp",
         "blend",
+        "lidar",
         "summary",
       ];
       const lastTabKey = "screenTools.lastTab";
@@ -3027,6 +3028,7 @@
           $("epStatus").textContent = e.message;
         }
       };
+      $("lidarTab").onclick = () => switchTab("lidar");
       $("summaryTab").onclick = () => switchTab("summary");
       $("projectionTab").onclick = () => switchTab("projection");
       $("warpProjector").onchange = async () => {

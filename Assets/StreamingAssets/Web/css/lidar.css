@@ -1,0 +1,56 @@
+/* Standalone Lidar module: keep other modules' styles intact. */
+#lidarPanel [data-no-translate]{display:grid;gap:14px;min-width:0}
+#lidarPanel .ld-th{display:none}html[lang="th"] #lidarPanel .ld-en{display:none}html[lang="th"] #lidarPanel .ld-th{display:inline}
+#lidarPanel .panel-heading{margin:0}
+#lidarPanel .panel-heading p{display:block;margin-top:5px}
+#lidarPanel .ld-card{background:#242629;border:1px solid var(--line,#3b3e42);border-radius:7px;padding:14px;min-width:0}
+#lidarPanel .ld-connect{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#lidarPanel .ld-connect-actions,.ld-connection,.ld-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#lidarPanel .ld-connect-actions{align-items:end}
+#lidarPanel .ld-port{width:128px}
+#lidarPanel .ld-dot{width:8px;height:8px;background:#8d929b;border-radius:50%}
+#lidarPanel .ld-dot.live{background:#49c99a;box-shadow:0 0 8px #49c99a55}
+#lidarPanel .ld-dot.wait{background:#ffc46a}
+#lidarPanel .ld-btn{height:36px;display:inline-flex;align-items:center;gap:6px}
+#lidarPanel .ld-btn svg{width:17px;height:17px;flex:none}
+#lidarPanel .ld-muted,#lidarPanel .ld-heading small,#lidarPanel .ld-metrics small{color:var(--muted,#a4a8ae)}
+#lidarPanel .ld-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#lidarPanel .ld-metrics .ld-card{display:flex;flex-direction:column;gap:5px}
+#lidarPanel .ld-metrics strong{font-size:23px;font-variant-numeric:tabular-nums}
+#lidarPanel .ld-plots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+#lidarPanel .ld-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#lidarPanel .ld-heading h5{margin:0}
+#lidarPanel canvas{display:block;width:100%;height:auto;background:#17191c;border:1px solid #3b3e42;border-radius:4px}
+#lidarPanel #ldScan{aspect-ratio:1;max-width:600px;margin-inline:auto}
+#lidarPanel .ld-legend{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:10px;font-size:11px}
+#lidarPanel .ld-legend span{display:inline-flex;gap:5px;align-items:center}
+#lidarPanel .ld-key{width:8px;height:8px;border-radius:50%;background:#aaa}
+#lidarPanel .ld-white{background:#becfd7}#lidarPanel .ld-mint{background:#56d8c1}#lidarPanel .ld-green{background:#46eb6e}#lidarPanel .ld-red{background:#ff5067}
+#lidarPanel .ld-table-wrap{margin-top:12px;max-height:200px;overflow:auto}
+#lidarPanel .ld-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lidarPanel .ld-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+#lidarPanel .ld-field{display:grid;gap:4px;min-width:0;font-size:12px}
+#lidarPanel .ld-checks{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+#lidarPanel .ld-check{display:inline-flex;align-items:center;gap:7px;margin:0}
+#lidarPanel .ld-check input{margin:0;flex:none}
+#lidarPanel .ld-row{margin-top:10px}
+#lidarPanel .ld-save{justify-content:flex-end}
+#lidarPanel .ld-corners{font-variant-numeric:tabular-nums;padding-left:26px;margin:12px 0}
+#lidarPanel .ld-corners li{padding:3px 0}
+#lidarPanel #ldMessage{min-height:20px;overflow-wrap:anywhere}
+#lidarPanel #ldMessage.ld-error{color:#ff8290}
+@media(max-width:1100px){#lidarPanel .ld-plots,#lidarPanel .ld-settings{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#lidarPanel .ld-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#lidarPanel .ld-card{padding:10px}#lidarPanel .ld-connect-actions{width:100%}#lidarPanel .ld-port{width:100%}#lidarPanel .ld-fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Connection and statistics layout */
+#lidarPanel .ld-connect{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:16px}
+#lidarPanel .ld-connect-heading{margin:0;padding-bottom:12px;border-bottom:1px solid var(--line,#3b3e42)}
+#lidarPanel .ld-connect-actions{display:flex;align-items:flex-end;gap:8px}
+#lidarPanel .ld-port{flex:1;min-width:120px;width:auto}
+#lidarPanel .ld-connection{padding-top:10px;border-top:1px solid var(--line,#3b3e42)}
+#lidarPanel #ldHz{margin-left:auto}
+#lidarPanel .ld-statistics{padding:16px}
+#lidarPanel .ld-metric{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center;padding:12px;border:1px solid var(--line,#3b3e42);border-radius:7px;background:rgba(0,0,0,.10)}
+#lidarPanel .ld-metric small{grid-column:1;grid-row:2;overflow-wrap:anywhere}
+#lidarPanel .ld-metric strong{grid-column:1;grid-row:1;line-height:1.2}
+@media(max-width:600px){#lidarPanel .ld-port{flex:1 0 100%}#lidarPanel .ld-connect-actions .ld-btn{flex:1;justify-content:center}#lidarPanel .ld-metric{padding:10px}}

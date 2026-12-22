@@ -38,6 +38,8 @@ public class UnityHttpServer : MonoBehaviour
     private readonly ConcurrentQueue<Action> coverJobs = new ConcurrentQueue<Action>();
     private string coverFolder;
     private string soundFolder;
+    private LidarA1.LidarWebController lidar;
+    public LidarA1.LidarWebController Lidar => lidar;
     private volatile string coverError = "";
 
     private string videoPath, configPath;
@@ -124,7 +126,7 @@ public class UnityHttpServer : MonoBehaviour
         string root = Application.streamingAssetsPath;
 #if UNITY_ANDROID && !UNITY_EDITOR
         root = Application.persistentDataPath;
-        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/css/style.css", "Web/js/bootstrap.bundle.min.js", "Web/js/app.js", "Web/js/language.js", "Web/js/summary.js", "Web/css/timeline.css" })
+        foreach (string relative in new[] { "Web/index.html", "Web/css/bootstrap.min.css", "Web/css/style.css", "Web/js/bootstrap.bundle.min.js", "Web/js/app.js", "Web/js/language.js", "Web/js/summary.js", "Web/js/lidar.js", "Web/css/timeline.css", "Web/css/lidar.css" })
         {
             string destination = Path.Combine(root, relative);
             using (var request = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + relative))
@@ -190,8 +192,6 @@ public class UnityHttpServer : MonoBehaviour
             {
                 ApplyAudio();
 
-                if (customTimeline != null && customTimeline.Active) { customTimeline.VideoPrepared(); return; }
-
                 if (playWhenReady)
                 {
                     coverImageManager.BeginVideo();
@@ -223,6 +223,7 @@ public class UnityHttpServer : MonoBehaviour
 
         PublishVideo();
         UpdateWarpState();
+        lidar = new LidarA1.LidarWebController();
         StartServer();
         yield break;
     }
@@ -332,6 +333,7 @@ public class UnityHttpServer : MonoBehaviour
     {
         string path = context.Request.Url.AbsolutePath;
         string method = context.Request.HttpMethod;
+        if (path.StartsWith("/api/lidar/", StringComparison.Ordinal)) { HandleLidar(context, path, method); return; }
         if(path.StartsWith("/api/edge-presets/",StringComparison.Ordinal)){HandleEdgePreset(context,path,method);return;}
 
         if (method == "GET" && path == "/api/projection/preview") {
@@ -510,6 +512,7 @@ public class UnityHttpServer : MonoBehaviour
 
     void Update()
     {
+        try { lidar?.Tick(); } catch (Exception e) { Debug.LogWarning("LiDAR: " + e.Message); }
         if (projectionManager != null) {
             for (int i = 0; i < 32 && projectionJobs.TryDequeue(out string jobJson); i++) { projectionManager.Command(jobJson); UpdateWarpState(); }
             projectionState = projectionManager.State();
@@ -754,6 +757,32 @@ public class UnityHttpServer : MonoBehaviour
                 videoJobs.Enqueue(job);
             }
             SendResponse(c, "{\"status\":\"queued\"}", "application/json", 202); return;
+        }
+        SendResponse(c, "Not found", "text/plain", 404);
+    }
+
+    private void HandleLidar(HttpListenerContext c, string path, string method)
+    {
+        if (lidar == null) { SendResponse(c, "LiDAR unavailable", "text/plain", 503); return; }
+        if (method == "GET" && path == "/api/lidar/state") {
+            SendResponse(c, lidar.StateJson, "application/json"); return;
+        }
+        if (method == "GET" && path == "/api/lidar/result") {
+            string id = c.Request.QueryString["id"];
+            if (!Guid.TryParseExact(id, "N", out _)) { SendResponse(c, "Invalid ID", "text/plain", 400); return; }
+            if (lidar.TryResult(id, out string result)) SendResponse(c, result, "application/json");
+            else SendResponse(c, "{\"done\":false}", "application/json");
+            return;
+        }
+        if (method == "POST" && path == "/api/lidar/command") {
+            if (c.Request.ContentLength64 <= 0 || c.Request.ContentLength64 > 65536 ||
+                !(c.Request.ContentType ?? "").StartsWith("application/json", StringComparison.OrdinalIgnoreCase)) {
+                SendResponse(c, "Invalid command", "text/plain", 400); return;
+            }
+            string json;
+            using (var reader = new StreamReader(c.Request.InputStream, c.Request.ContentEncoding)) json = reader.ReadToEnd();
+            if (!lidar.TryEnqueue(json, out string id)) { SendResponse(c, "LiDAR busy", "text/plain", 503); return; }
+            SendResponse(c, "{\"id\":\"" + id + "\"}", "application/json", 202); return;
         }
         SendResponse(c, "Not found", "text/plain", 404);
     }
@@ -1003,6 +1032,7 @@ public class UnityHttpServer : MonoBehaviour
     void OnDestroy()
     {
         StopServer();
+        lidar?.Dispose();
         customTimeline?.Dispose();
         if (coverImageManager != null)
         {

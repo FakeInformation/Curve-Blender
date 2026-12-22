@@ -1031,15 +1031,20 @@
               </div>
             </div>
           </div>
-          <div id="awInfo" class="aw-status" aria-live="polite"></div>
-          <div class="aw-shortcuts">
-            <span><kbd>Shift</kbd> + click: Toggle selection</span
-            ><span>Drag empty area: Box select</span
-            ><span><kbd>↑ ↓ ← →</kbd> Nudge</span
-            ><span><kbd>Shift</kbd> + arrow: 10×</span
-            ><span
-              ><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd>: Undo / Redo</span
-            >
+          <div class="warp-reset-footer d-flex flex-wrap align-items-end justify-content-between gap-2" style="border-top: 1px solid rgba(255,255,255,.15); margin-top: 12px; padding-top: 12px;">
+            <div class="flex-grow-1" style="min-width: 0; flex-basis: 480px;">
+              <div id="awInfo" class="aw-status" aria-live="polite" style="border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important;"></div>
+              <div class="aw-shortcuts">
+                <span><kbd>Shift</kbd> + click: Toggle selection</span
+                ><span>Drag empty area: Box select</span
+                ><span><kbd>↑ ↓ ← →</kbd> Nudge</span
+                ><span><kbd>Shift</kbd> + arrow: 10×</span
+                ><span
+                  ><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd>: Undo / Redo</span
+                >
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger w-auto ms-auto flex-shrink-0" style="width: auto !important; min-width: 0 !important; flex: 0 0 auto !important; background: #dc3545 !important; border-color: #dc3545 !important; color: #fff !important; padding: 8px 12px !important;" data-preset="reset">Reset this projector</button>
           </div>
         </div>
         <div class="warp-workspace">
@@ -1080,13 +1085,7 @@
 
               <div id="warpPresets"></div>
 
-              <button
-                type="button"
-                class="btn btn-outline-danger w-100 mt-3"
-                data-preset="reset"
-              >
-                Reset All
-              </button>
+
             </div>
 
             <div class="border-top pt-3 mt-3">
@@ -1498,10 +1497,10 @@
                 <li>
                   <span class="sum-en" lang="en"
                     >17 shape presets across Curvature, Keystone, Arc &amp; Wave
-                    and Transform; Reset All.</span
+                    and Transform; Reset this projector.</span
                   ><span class="sum-th" lang="th"
                     >Preset รูปทรง 17 แบบในกลุ่ม Curvature, Keystone, Arc &amp;
-                    Wave และ Transform พร้อม Reset All</span
+                    Wave และ Transform พร้อม Reset this projector</span
                   >
                 </li>
               </ul>

@@ -979,14 +979,7 @@
           add.setAttribute("aria-label", "Add to playlist");
 
           add.innerHTML = `
-          <svg viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
         `;
 
           add.onclick = () => {
@@ -1008,15 +1001,7 @@
           del.setAttribute("aria-label", "Delete file");
 
           del.innerHTML = `
-          <svg viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true">
-            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
-          </svg>
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>
         `;
 
           del.onclick = async () => {
@@ -1419,7 +1404,7 @@
         for (const name of files) {
           const col = document.createElement("div");
           col.className = "col";
-          col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="media-card-footer"><div class="media-card-name video-name" data-no-translate></div><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div><div class="small text-body-secondary duration">Loading metadata…</div></div></div>`;
+          col.innerHTML = `<div class="card h-100"><div class="ratio ratio-16x9 bg-black rounded-top overflow-hidden"><video muted playsinline preload="metadata" style="object-fit:contain" controls></video></div><div class="card-body p-2 d-flex flex-column"><div class="media-card-footer"><div class="media-card-name video-name" data-no-translate></div><button class="btn btn-outline-danger btn-sm gallery-btn delete-video" type="button" title="Delete" aria-label="Delete"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div><div class="small text-body-secondary duration">Loading metadata…</div></div></div>`;
           const card = col.querySelector(".card"),
             v = col.querySelector("video"),
             duration = col.querySelector(".duration");
@@ -1803,12 +1788,8 @@
         b.title = label;
         b.setAttribute("aria-label", label);
         if (kind !== "delete") b.setAttribute("aria-pressed", String(!!muted));
-        const paths = kind === "delete"
-          ? '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/>'
-          : '<path d="M11 5 6 9H3v6h3l5 4z"/>' + (muted
-            ? '<path d="m16 9 6 6m0-6-6 6"/>'
-            : '<path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>');
-        b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+        const icon = kind === "delete" ? "trash" : muted ? "volume-xmark" : "volume-high";
+        b.innerHTML = '<i class="fa-solid fa-' + icon + ' fa-size-18" aria-hidden="true"></i>';
         return b;
       };
       const customDuration = (x) => Number(x.duration) || 0;
@@ -2039,10 +2020,10 @@
       function mlNumber(value, min, max, label, locked, change) {
         const el = document.createElement("input");
         el.type = "number"; el.step = ".01"; el.min = min; el.max = max;
-        el.value = value; el.className = "form-control form-control-sm";
+        el.value = mlRound(value); el.className = "form-control form-control-sm";
         el.setAttribute("aria-label", label); el.disabled = locked;
         el.onchange = () => {
-          if (!el.checkValidity() || el.value === "") { el.value = value; return; }
+          if (!el.checkValidity() || el.value === "") { el.value = mlRound(value); return; }
           change(Number(el.value));
         };
         const wrap = document.createElement("label"); wrap.textContent = label; wrap.append(el);
@@ -2109,7 +2090,7 @@
               block.type = "button";
               block.className = "ml-clip ml-"+x.type+(customSelected===i?" selected":"")+(s.activeIndices?.includes(i)?" playing":"")+(s.visualIndex===i?" visible-clip":"")+(x.mute?" muted":"");
               block.style.left = x.start*scale+"px"; block.style.width = Math.max(1,x.duration*scale)+"px";
-              block.title = x.name+" · "+x.start+"s – "+mlRound(x.start+x.duration)+"s";
+              block.title = x.name+" · "+mlRound(x.start)+"s – "+mlRound(x.start+x.duration)+"s";
               const name=document.createElement("span"); name.textContent = x.name; name.setAttribute("data-no-translate","");
               block.append(name);
               block.onclick = () => { customSelected=i; customSignature=""; customRender(s); };
@@ -2282,8 +2263,8 @@
         $("customMute").setAttribute("aria-pressed", String(customMuted));
         $("customMute").title = customMuted ? "Unmute" : "Mute";
         $("customMute").setAttribute("aria-label", $("customMute").title);
-        $("customSoundWave").style.display = customMuted ? "none" : "";
-        $("customSoundOff").style.display = customMuted ? "" : "none";
+        $("customSoundIcon").classList.toggle("fa-volume-high", !customMuted);
+        $("customSoundIcon").classList.toggle("fa-volume-xmark", customMuted);
         if (!customVolumeEditing) {
           cv.value = Math.round((s.volume ?? 1) * 100);
           $("customVolumeLabel").textContent = cv.value + "%";
@@ -3094,7 +3075,7 @@
             del.type = "button";
             del.title = "Delete file";
             del.setAttribute("aria-label", "Delete file");
-            del.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>`;
+            del.innerHTML = `<i class="fa-solid fa-trash" aria-hidden="true"></i>`;
             del.onclick = async () => {
               if (
                 !confirm(

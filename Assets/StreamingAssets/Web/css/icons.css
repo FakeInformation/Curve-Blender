@@ -1,0 +1,29 @@
+/* Icon sizing */
+
+.brand-mark .fa-solid { font-size: 27px; }
+.nav-link .fa-solid { font-size: 19px; }
+.gallery-btn .fa-solid { font-size: 17px; }
+.playback-btn .fa-solid { font-size: 22px; }
+.warp-select > .fa-solid {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  font-size: 17px;
+  color: #a9adb3;
+}
+#edgePresets .ep-picker > .fa-solid {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .65;
+}
+#summaryPanel .sum-icon .fa-solid { font-size: 21px; }
+#lidarPanel .ld-btn .fa-solid { font-size: 17px; }
+.fa-size-16 { font-size: 16px; }
+.fa-size-17 { font-size: 17px; }
+.fa-size-18 { font-size: 18px; }
+@media (max-width: 850px) {
+  .app-sidebar .nav-link .fa-solid { font-size: 21px; }
+}

@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/timeline.css" />
     <link rel="stylesheet" href="/css/lidar.css" />
+    <link rel="stylesheet" href="/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="/css/icons.css" />
   </head>
 
   <body class="bg-dark text-light">
@@ -15,18 +17,7 @@
       <aside class="app-sidebar" aria-label="Screen Tools navigation">
         <div class="brand">
           <div class="brand-mark">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4" width="20" height="13" rx="2" />
-              <path d="M8 21h8m-4-4v4" />
-            </svg>
+            <i class="fa-solid fa-desktop" aria-hidden="true"></i>
           </div>
           <div>
             <div class="eyebrow">Projection control</div>
@@ -46,19 +37,7 @@
             aria-selected="true"
             title="Image Library"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <circle cx="8" cy="9" r="1.5" />
-              <path d="m3 17 6-5 4 4 3-3 5 5" />
-            </svg>
+            <i class="fa-solid fa-image" aria-hidden="true"></i>
             Image Library
           </button>
           <button
@@ -69,18 +48,7 @@
             aria-selected="false"
             title="Video Library"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="m10 8 6 4-6 4z" />
-            </svg>
+            <i class="fa-solid fa-video" aria-hidden="true"></i>
             Video Library
           </button>
           <button
@@ -91,16 +59,7 @@
             aria-selected="false"
             title="Sound Library"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-            >
-              <path
-                d="M9 18V5l12-2v13M9 18a3 2 0 1 1-6 0 3 2 0 1 1 6 0M21 16a3 2 0 1 1-6 0 3 2 0 1 1 6 0"
-              />
-            </svg>
+            <i class="fa-solid fa-music" aria-hidden="true"></i>
             Sound Library
           </button>
           <button
@@ -111,15 +70,7 @@
             aria-selected="false"
             title="Timeline"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="M9 5v14M15 5v14" />
-            </svg>
+            <i class="fa-solid fa-film" aria-hidden="true"></i>
             Timeline
           </button>
           <div class="nav-group-title" role="presentation">
@@ -132,18 +83,7 @@
             aria-controls="projectionPanel"
             title="Projection"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4" width="20" height="13" rx="2" />
-              <path d="M8 21h8m-4-4v4" />
-            </svg>
+            <i class="fa-solid fa-desktop" aria-hidden="true"></i>
             Projection
           </button>
           <button
@@ -154,18 +94,7 @@
             aria-selected="false"
             title="Geometry Warp"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 3h18v18H3zM3 12h18M12 3v18" />
-              <circle cx="12" cy="12" r="2" />
-            </svg>
+            <i class="fa-solid fa-draw-polygon" aria-hidden="true"></i>
             Geometry Warp
           </button>
           <button
@@ -175,23 +104,12 @@
             aria-controls="blendPanel"
             title="Edge Blending"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="5" width="13" height="14" rx="2" />
-              <rect x="9" y="5" width="13" height="14" rx="2" />
-            </svg>
+            <i class="fa-solid fa-object-group" aria-hidden="true"></i>
             Edge Blending
           </button>
           <div class="nav-group-title" role="presentation" data-no-translate>Tools Control</div>
           <button id="lidarTab" class="nav-link" role="tab" aria-controls="lidarPanel" aria-selected="false" title="Lidar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12 19 5M12 2v2M22 12h-2M12 22v-2M2 12h2"/></svg>
+            <i class="fa-solid fa-satellite-dish" aria-hidden="true"></i>
             Lidar
           </button>
           <div class="nav-group-title" role="presentation">Information</div>
@@ -203,18 +121,7 @@
             aria-selected="false"
             title="Summary"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="5" y="3" width="14" height="18" rx="2" />
-              <path d="M9 8h6M9 12h6M9 16h6" />
-            </svg>
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             Summary
           </button>
         </nav>
@@ -409,9 +316,7 @@
                 title="Play"
                 aria-label="Play"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M6 3L21 12L6 21Z" />
-                </svg>
+                <i class="fa-solid fa-play" aria-hidden="true"></i>
               </button>
               <button
                 id="pause"
@@ -419,10 +324,7 @@
                 title="Pause"
                 aria-label="Pause"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="5" y="3" width="5" height="18" rx="1" />
-                  <rect x="14" y="3" width="5" height="18" rx="1" />
-                </svg>
+                <i class="fa-solid fa-pause" aria-hidden="true"></i>
               </button>
               <button
                 id="stop"
@@ -430,9 +332,7 @@
                 title="Stop"
                 aria-label="Stop"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="1" />
-                </svg>
+                <i class="fa-solid fa-stop" aria-hidden="true"></i>
               </button>
             </div>
             <label for="seek" class="form-label"
@@ -561,46 +461,35 @@
                 title="Prev"
                 aria-label="Prev"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M5 4h3v16H5zM20 4L9 12l11 8z" />
-                </svg></button
+                <i class="fa-solid fa-backward-step" aria-hidden="true"></i></button
               ><button
                 id="customPlay"
                 class="btn btn-success playback-btn"
                 title="Play"
                 aria-label="Play"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M6 3L21 12L6 21Z" />
-                </svg></button
+                <i class="fa-solid fa-play" aria-hidden="true"></i></button
               ><button
                 id="customPause"
                 class="btn btn-outline-light playback-btn"
                 title="Pause"
                 aria-label="Pause"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="5" y="3" width="5" height="18" rx="1" />
-                  <rect x="14" y="3" width="5" height="18" rx="1" />
-                </svg></button
+                <i class="fa-solid fa-pause" aria-hidden="true"></i></button
               ><button
                 id="customStop"
                 class="btn btn-outline-danger playback-btn"
                 title="Stop"
                 aria-label="Stop"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="1" />
-                </svg></button
+                <i class="fa-solid fa-stop" aria-hidden="true"></i></button
               ><button
                 id="customNext"
                 class="btn btn-outline-light playback-btn"
                 title="Next"
                 aria-label="Next"
               >
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M16 4h3v16h-3zM4 4l11 8-11 8z" />
-                </svg>
+                <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
               </button>
             </div>
             <div
@@ -614,21 +503,7 @@
                 aria-label="Mute"
                 aria-pressed="false"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <path d="M3 9h4l5-4v14l-5-4H3z" />
-                  <path id="customSoundWave" d="M15 8q5 4 0 8M18 5q8 7 0 14" />
-                  <path
-                    id="customSoundOff"
-                    d="m16 9 6 6m0-6-6 6"
-                    style="display: none"
-                  />
-                </svg></button
+                <i class="fa-solid fa-volume-high" id="customSoundIcon" aria-hidden="true"></i></button
               ><input
                 id="customVolume"
                 type="range"
@@ -665,19 +540,19 @@
           </div>
           <div class="ml-toolbar">
             <div class="ml-layer-group ml-layer-visual">
-              <div class="ml-layer-heading"><label for="mlVisualTarget"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><span>Visual Layers</span></label><span id="mlVisualCount" class="ml-layer-count">1 layer</span></div>
+              <div class="ml-layer-heading"><label for="mlVisualTarget"><i class="fa-solid fa-layer-group fa-size-16" aria-hidden="true"></i><span>Visual Layers</span></label><span id="mlVisualCount" class="ml-layer-count">1 layer</span></div>
               <div class="ml-layer-controls">
                 <select id="mlVisualTarget" class="form-select form-select-sm" aria-label="Visual layer"></select>
-                <button type="button" id="mlAddVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Add visual layer" aria-label="Add visual layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>
-                <button type="button" id="mlRemoveVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove visual layer" aria-label="Remove visual layer" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button type="button" id="mlAddVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Add visual layer" aria-label="Add visual layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlRemoveVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove visual layer" aria-label="Remove visual layer" disabled><i class="fa-solid fa-minus fa-size-16" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="ml-layer-group ml-layer-audio">
-              <div class="ml-layer-heading"><label for="mlAudioTarget"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4 M7 6v12 M12 3v18 M17 6v12 M21 10v4"/></svg><span>Audio Layers</span></label><span id="mlAudioCount" class="ml-layer-count">1 layer</span></div>
+              <div class="ml-layer-heading"><label for="mlAudioTarget"><i class="fa-solid fa-wave-square fa-size-16" aria-hidden="true"></i><span>Audio Layers</span></label><span id="mlAudioCount" class="ml-layer-count">1 layer</span></div>
               <div class="ml-layer-controls">
                 <select id="mlAudioTarget" class="form-select form-select-sm" aria-label="Audio layer"></select>
-                <button type="button" id="mlAddAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Add audio layer" aria-label="Add audio layer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>
-                <button type="button" id="mlRemoveAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove audio layer" aria-label="Remove audio layer" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button type="button" id="mlAddAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Add audio layer" aria-label="Add audio layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlRemoveAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove audio layer" aria-label="Remove audio layer" disabled><i class="fa-solid fa-minus fa-size-16" aria-hidden="true"></i></button>
               </div>
             </div>
           </div>
@@ -752,36 +627,12 @@
         </p>
         <div id="edgePresets" class="ep-card border rounded-3 mb-3">
           <div class="ep-heading">
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5" />
-            </svg>
+            <i class="fa-solid fa-layer-group fa-size-17" aria-hidden="true"></i>
             <h5 class="mb-0">Presets</h5>
           </div>
           <div class="ep-toolbar">
             <div class="ep-picker">
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 7V5h6l2 2h10v12H3z" /></svg
-              ><select
+              <i class="fa-solid fa-folder fa-size-17" aria-hidden="true"></i><select
                 id="epSelect"
                 class="form-select"
                 aria-label="Presets"
@@ -795,19 +646,7 @@
                 title="New Preset"
                 aria-label="New Preset"
               >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg></button
+                <i class="fa-solid fa-plus fa-size-17" aria-hidden="true"></i></button
               ><button
                 type="button"
                 id="epSave"
@@ -815,22 +654,7 @@
                 title="Save"
                 aria-label="Save"
               >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"
-                  />
-                  <path d="M7 3v6h10V3M7 21v-8h10v8" />
-                </svg></button
+                <i class="fa-solid fa-floppy-disk fa-size-17" aria-hidden="true"></i></button
               ><button
                 type="button"
                 id="epRename"
@@ -838,19 +662,7 @@
                 title="Rename"
                 aria-label="Rename"
               >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m16 3 5 5-12 12-6 1 1-6zM14 5l5 5" />
-                </svg></button
+                <i class="fa-solid fa-pen fa-size-17" aria-hidden="true"></i></button
               ><button
                 type="button"
                 id="epRevert"
@@ -858,19 +670,7 @@
                 title="Revert"
                 aria-label="Revert"
               >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12a9 9 0 1 1 3 7M3 4v8h8" />
-                </svg></button
+                <i class="fa-solid fa-rotate-left fa-size-17" aria-hidden="true"></i></button
               ><button
                 type="button"
                 id="epDelete"
@@ -878,21 +678,7 @@
                 title="Delete"
                 aria-label="Delete"
               >
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"
-                  />
-                </svg>
+                <i class="fa-solid fa-trash fa-size-17" aria-hidden="true"></i>
               </button>
             </div>
           </div>
@@ -926,16 +712,7 @@
           <div class="warp-field">
             <label for="warpProjector">Projector</label>
             <div class="warp-select">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="13" rx="1" />
-                <path d="M8 21h8M12 16v5" /></svg
-              ><select id="warpProjector" class="form-select">
+              <i class="fa-solid fa-desktop" aria-hidden="true"></i><select id="warpProjector" class="form-select">
                 <option value="0">Projector 1</option>
                 <option value="1">Projector 2</option>
                 <option value="2">Projector 3</option>
@@ -946,16 +723,7 @@
           <div class="warp-field">
             <label for="gridSize">Control Grid Size</label>
             <div class="warp-select">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="1" />
-                <path d="M12 3v18M3 12h18" /></svg
-              ><select id="gridSize" class="form-select" disabled></select>
+              <i class="fa-solid fa-table-cells" aria-hidden="true"></i><select id="gridSize" class="form-select" disabled></select>
             </div>
           </div>
           <label class="warp-preserve"
@@ -1159,9 +927,9 @@
           <div class="ld-card ld-connect">
 <div class="ld-connect-actions">
               <label class="ld-port"><span class="ld-en">Serial port</span><span class="ld-th" lang="th">พอร์ตอนุกรม</span><input id="ldPort" class="form-control" list="ldPorts" type="text" value="COM3" autocomplete="off" aria-label="COM port"><datalist id="ldPorts"></datalist></label>
-              <button type="button" id="ldRefresh" class="btn btn-outline-secondary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M4.9 9a8 8 0 0 1 13-4L20 8M4 16l2 3a8 8 0 0 0 13-4"/></svg><span class="ld-en">Refresh</span><span class="ld-th" lang="th">ค้นหาพอร์ต</span></button>
-              <button type="button" id="ldConnect" class="btn btn-success ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v2a7 7 0 0 1-7 7v4"/></svg><span class="ld-en">Connect</span><span class="ld-th" lang="th">เชื่อมต่อ</span></button>
-              <button type="button" id="ldDisconnect" class="btn btn-danger ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg><span class="ld-en">Disconnect</span><span class="ld-th" lang="th">ตัดการเชื่อมต่อ</span></button>
+              <button type="button" id="ldRefresh" class="btn btn-outline-secondary ld-btn" title="Refresh" aria-label="Refresh"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button>
+              <button type="button" id="ldConnect" class="btn btn-success ld-btn" title="Connect" aria-label="Connect"><i class="fa-solid fa-plug" aria-hidden="true"></i></button>
+              <button type="button" id="ldDisconnect" class="btn btn-danger ld-btn" title="Disconnect" aria-label="Disconnect"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="ld-connection"><span id="ldDot" class="ld-dot"></span><strong id="ldStatus">—</strong><span id="ldHz" class="ld-muted">— Hz</span></div>
           </div>
@@ -1171,17 +939,19 @@
             <div class="ld-metric"><small><span class="ld-en">Accepted clusters</span><span class="ld-th" lang="th">กลุ่มที่ผ่าน</span></small><strong id="ldClusters">0</strong></div>
             <div class="ld-metric"><small><span class="ld-en">Touch points</span><span class="ld-th" lang="th">จุดสัมผัส</span></small><strong id="ldTouches">0</strong></div>
           </div></div>
-          <div class="ld-plots">
-            <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Live scan</span><span class="ld-th" lang="th">จุดสแกนสด</span></h5><small>mm</small></div><canvas id="ldScan" aria-label="Live LiDAR point cloud" width="640" height="640"></canvas><div class="ld-legend"><span><i class="ld-key ld-white"></i><span class="ld-en">Raw</span><span class="ld-th" lang="th">จุดดิบ</span></span><span><i class="ld-key ld-mint"></i><span class="ld-en">ROI / foreground</span><span class="ld-th" lang="th">ROI / จุดตรวจจับ</span></span><span><i class="ld-key ld-green"></i><span class="ld-en">Accepted</span><span class="ld-th" lang="th">ผ่าน</span></span><span><i class="ld-key ld-red"></i><span class="ld-en">Rejected</span><span class="ld-th" lang="th">ไม่ผ่าน</span></span></div></div>
-            <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Unity output</span><span class="ld-th" lang="th">ผลลัพธ์บน Unity</span></h5><small id="ldResolution">1920 × 1080</small></div><canvas id="ldOutput" aria-label="Mapped touch points" width="640" height="360"></canvas><label class="ld-check mt-2"><input id="ldTestMode" class="form-check-input" type="checkbox"><span class="ld-en">Click preview to test a point</span><span class="ld-th" lang="th">คลิกตัวอย่างเพื่อทดสอบจุด</span></label><div class="ld-row"><label class="ld-check"><input id="ldMarkers" class="form-check-input" type="checkbox" checked><span class="ld-en">Show markers on Unity</span><span class="ld-th" lang="th">แสดงจุดบน Unity</span></label><label><span class="ld-en">Display</span><span class="ld-th" lang="th">จอแสดงผล</span><select id="ldDisplay" class="form-select"></select></label></div><div class="ld-table-wrap"><table class="table table-sm mb-0"><thead><tr><th>ID</th><th>X (px)</th><th>Y (px)</th></tr></thead><tbody id="ldContacts"></tbody></table></div></div>
+          <div class="ld-plots ld-scan-full">
+            <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Live scan</span><span class="ld-th" lang="th">จุดสแกนสด</span></h5><small>mm</small></div><div class="ld-preview-stage"><canvas id="ldScan" aria-label="Live LiDAR point cloud" width="1280" height="640"></canvas></div><div class="ld-legend"><span><i class="ld-key ld-white"></i><span class="ld-en">Raw</span><span class="ld-th" lang="th">จุดดิบ</span></span><span><i class="ld-key ld-mint"></i><span class="ld-en">ROI / foreground</span><span class="ld-th" lang="th">ROI / จุดตรวจจับ</span></span><span><i class="ld-key ld-green"></i><span class="ld-en">Accepted</span><span class="ld-th" lang="th">ผ่าน</span></span><span><i class="ld-key ld-red"></i><span class="ld-en">Rejected</span><span class="ld-th" lang="th">ไม่ผ่าน</span></span></div></div>
           </div>
           <form id="ldSettings"><div class="ld-settings">
             <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">ROI & mapping</span><span class="ld-th" lang="th">พื้นที่ ROI และการแมป</span></h5></div><div class="ld-fields"><label class="ld-field"><span class="ld-en">Min X (mm)</span><span class="ld-th" lang="th">X ต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minX" min="-100000" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max X (mm)</span><span class="ld-th" lang="th">X สูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxX" min="-100000" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Min Y (mm)</span><span class="ld-th" lang="th">Y ต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minY" min="-100000" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max Y (mm)</span><span class="ld-th" lang="th">Y สูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxY" min="-100000" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">ROI rotation (°)</span><span class="ld-th" lang="th">หมุน ROI (°)</span><input class="form-control" type="number" data-ld-field="roiRotation" min="-360" max="360" step="1" required></label><label class="ld-field"><span class="ld-en">View rotation (°)</span><span class="ld-th" lang="th">หมุนมุมมอง (°)</span><input class="form-control" type="number" data-ld-field="plotRotation" min="-360" max="360" step="1" required></label><label class="ld-field"><span class="ld-en">View ±mm</span><span class="ld-th" lang="th">ช่วงมุมมอง ±มม.</span><input class="form-control" type="number" data-ld-field="viewRange" min="100" max="20000" step="1" required></label><label class="ld-field"><span class="ld-en">Output width (px)</span><span class="ld-th" lang="th">ความกว้างจอ (px)</span><input class="form-control" type="number" data-ld-field="outputWidth" min="1" max="16384" step="1" required></label><label class="ld-field"><span class="ld-en">Output height (px)</span><span class="ld-th" lang="th">ความสูงจอ (px)</span><input class="form-control" type="number" data-ld-field="outputHeight" min="1" max="16384" step="1" required></label></div><div class="ld-checks"><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="mirrorPlotX"><span class="ld-en">Mirror scan X</span><span class="ld-th" lang="th">กลับซ้าย-ขวา</span></label><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="flipOutputX"><span class="ld-en">Flip output X</span><span class="ld-th" lang="th">กลับแกน X ผลลัพธ์</span></label><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="flipOutputY"><span class="ld-en">Flip output Y</span><span class="ld-th" lang="th">กลับแกน Y ผลลัพธ์</span></label><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="useHomography"><span class="ld-en">Use 4-point calibration</span><span class="ld-th" lang="th">ใช้การเทียบพิกัด 4 จุด</span></label></div></div>
             <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Detection filters</span><span class="ld-th" lang="th">ตัวกรองการตรวจจับ</span></h5></div><div class="ld-fields"><label class="ld-field"><span class="ld-en">Cluster radius (mm)</span><span class="ld-th" lang="th">รัศมีกลุ่ม (มม.)</span><input class="form-control" type="number" data-ld-field="clusterRadius" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Max cluster (mm)</span><span class="ld-th" lang="th">กลุ่มสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxClusterSize" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Min points</span><span class="ld-th" lang="th">จำนวนจุดขั้นต่ำ</span><input class="form-control" type="number" data-ld-field="minPoints" min="1" max="4000" step="1" required></label><label class="ld-field"><span class="ld-en">Max points (0 = unlimited)</span><span class="ld-th" lang="th">จำนวนจุดสูงสุด (0 = ไม่จำกัด)</span><input class="form-control" type="number" data-ld-field="maxObjectPoints" min="0" max="4000" step="1" required></label><label class="ld-field"><span class="ld-en">Object min (mm)</span><span class="ld-th" lang="th">วัตถุต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minObjectSize" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Object max (mm)</span><span class="ld-th" lang="th">วัตถุสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxObjectSize" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">BG delta (mm)</span><span class="ld-th" lang="th">ระยะต่างพื้นหลัง (มม.)</span><input class="form-control" type="number" data-ld-field="backgroundDelta" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Capture frames</span><span class="ld-th" lang="th">รอบเก็บพื้นหลัง</span><input class="form-control" type="number" data-ld-field="captureFrames" min="1" max="200" step="1" required></label><label class="ld-field"><span class="ld-en">Smoothing</span><span class="ld-th" lang="th">ความลื่นไหล</span><input class="form-control" type="number" data-ld-field="smoothing" min="0" max="1" step=".01" required></label><label class="ld-field"><span class="ld-en">Min distance (mm)</span><span class="ld-th" lang="th">ระยะต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minDistance" min="0" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max distance (mm)</span><span class="ld-th" lang="th">ระยะสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxDistance" min="1" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max touches</span><span class="ld-th" lang="th">จุดสัมผัสสูงสุด</span><input class="form-control" type="number" data-ld-field="maxTouches" min="1" max="32" step="1" required></label><label class="ld-field"><span class="ld-en">Match radius (px)</span><span class="ld-th" lang="th">รัศมีติดตาม (px)</span><input class="form-control" type="number" data-ld-field="matchPixels" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Missed scans</span><span class="ld-th" lang="th">รอบสแกนที่ขาดได้</span><input class="form-control" type="number" data-ld-field="missedFrames" min="0" max="10" step="1" required></label></div><div class="ld-checks"><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="objectSizeFilter"><span class="ld-en">Object size filter</span><span class="ld-th" lang="th">กรองขนาดวัตถุ</span></label><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="backgroundEnabled"><span class="ld-en">Background filter</span><span class="ld-th" lang="th">กรองพื้นหลัง</span></label></div></div>
-          </div><div class="ld-row ld-save"><span id="ldDirty" class="ld-muted"></span><button id="ldApply" type="submit" class="btn btn-primary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg><span class="ld-en">Apply & save</span><span class="ld-th" lang="th">ใช้และบันทึก</span></button></div></form>
+          </div><div class="ld-row ld-save"><span id="ldDirty" class="ld-muted"></span></div></form>
           <div class="ld-settings">
-            <div class="ld-card"><h5><span class="ld-en">Background capture</span><span class="ld-th" lang="th">เก็บพื้นหลัง</span></h5><p class="ld-muted"><span class="ld-en">Clear the scan area before capture.</span><span class="ld-th" lang="th">นำมือและวัตถุชั่วคราวออกจากพื้นที่สแกนก่อนเก็บพื้นหลัง</span></p><div class="ld-row"><button type="button" id="ldCapture" class="btn btn-primary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><span class="ld-en">Capture</span><span class="ld-th" lang="th">เก็บพื้นหลัง</span></button><button type="button" id="ldClearBg" class="btn btn-outline-secondary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg><span class="ld-en">Clear</span><span class="ld-th" lang="th">ล้างพื้นหลัง</span></button></div><p id="ldCaptureStatus" class="ld-muted mb-0 mt-2"></p></div>
-            <div class="ld-card"><h5><span class="ld-en">4-point calibration</span><span class="ld-th" lang="th">เทียบพิกัด 4 จุด</span></h5><p class="ld-muted"><span class="ld-en">Enable picking, then click the scan plot in TL → TR → BR → BL order.</span><span class="ld-th" lang="th">เปิดเลือกจุด แล้วคลิกกราฟตามลำดับ บนซ้าย → บนขวา → ล่างขวา → ล่างซ้าย</span></p><label class="ld-check"><input id="ldCalMode" type="checkbox" class="form-check-input"><span class="ld-en">Pick calibration points</span><span class="ld-th" lang="th">เลือกจุดเทียบพิกัด</span></label><ol id="ldCorners" class="ld-corners"></ol><div class="ld-row"><button type="button" id="ldUndo" class="btn btn-outline-secondary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/></svg><span class="ld-en">Undo point</span><span class="ld-th" lang="th">ย้อนจุด</span></button><button type="button" id="ldCalApply" class="btn btn-primary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg><span class="ld-en">Calibrate</span><span class="ld-th" lang="th">ใช้ค่าการเทียบ</span></button><button type="button" id="ldCalReset" class="btn btn-outline-secondary ld-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M4.9 9a8 8 0 0 1 13-4L20 8M4 16l2 3a8 8 0 0 0 13-4"/></svg><span class="ld-en">Reset</span><span class="ld-th" lang="th">คืนค่า</span></button></div></div>
+            <div class="ld-card"><h5><span class="ld-en">Background capture</span><span class="ld-th" lang="th">เก็บพื้นหลัง</span></h5><p class="ld-muted"><span class="ld-en">Clear the scan area before capture.</span><span class="ld-th" lang="th">นำมือและวัตถุชั่วคราวออกจากพื้นที่สแกนก่อนเก็บพื้นหลัง</span></p><div class="ld-row"><button type="button" id="ldCapture" class="btn btn-primary ld-btn"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span class="ld-en">Capture</span><span class="ld-th" lang="th">เก็บพื้นหลัง</span></button><button type="button" id="ldClearBg" class="btn btn-outline-secondary ld-btn"><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="ld-en">Clear</span><span class="ld-th" lang="th">ล้างพื้นหลัง</span></button></div><p id="ldCaptureStatus" class="ld-muted mb-0 mt-2"></p></div>
+            <div class="ld-card"><h5><span class="ld-en">4-point calibration</span><span class="ld-th" lang="th">เทียบพิกัด 4 จุด</span></h5><p class="ld-muted"><span class="ld-en">Enable picking, then click the scan plot in TL → TR → BR → BL order.</span><span class="ld-th" lang="th">เปิดเลือกจุด แล้วคลิกกราฟตามลำดับ บนซ้าย → บนขวา → ล่างขวา → ล่างซ้าย</span></p><label class="ld-check"><input id="ldCalMode" type="checkbox" class="form-check-input"><span class="ld-en">Pick calibration points</span><span class="ld-th" lang="th">เลือกจุดเทียบพิกัด</span></label><ol id="ldCorners" class="ld-corners"></ol><div class="ld-row"><button type="button" id="ldUndo" class="btn btn-outline-secondary ld-btn"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span class="ld-en">Undo point</span><span class="ld-th" lang="th">ย้อนจุด</span></button><button type="button" id="ldCalApply" class="btn btn-primary ld-btn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span class="ld-en">Calibrate</span><span class="ld-th" lang="th">ใช้ค่าการเทียบ</span></button><button type="button" id="ldCalReset" class="btn btn-outline-secondary ld-btn"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span class="ld-en">Reset</span><span class="ld-th" lang="th">คืนค่า</span></button></div></div>
+          </div>
+          <div class="ld-plots ld-output-full">
+            <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Unity output</span><span class="ld-th" lang="th">ผลลัพธ์บน Unity</span></h5><small id="ldResolution">1920 × 1080</small></div><div class="ld-preview-stage"><canvas id="ldOutput" aria-label="Mapped touch points" width="1280" height="720"></canvas></div><label class="ld-check mt-2"><input id="ldTestMode" class="form-check-input" type="checkbox"><span class="ld-en">Click preview to test a point</span><span class="ld-th" lang="th">คลิกตัวอย่างเพื่อทดสอบจุด</span></label><div class="ld-row"><label class="ld-check"><input id="ldMarkers" class="form-check-input" type="checkbox" checked><span class="ld-en">Show markers on Unity</span><span class="ld-th" lang="th">แสดงจุดบน Unity</span></label><label><span class="ld-en">Display</span><span class="ld-th" lang="th">จอแสดงผล</span><select id="ldDisplay" class="form-select"></select></label></div><div class="ld-table-wrap"><table class="table table-sm mb-0"><thead><tr><th>ID</th><th>X (px)</th><th>Y (px)</th></tr></thead><tbody id="ldContacts"></tbody></table></div></div>
           </div>
           <div id="ldMessage" class="ld-muted" role="status" aria-live="polite"></div>
         </div>
@@ -1218,19 +988,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="4" width="18" height="16" rx="2" />
-                    <circle cx="8" cy="9" r="1.5" />
-                    <path d="m3 17 6-5 4 4 3-3 5 5" /></svg
-                ></span>
+                  ><i class="fa-solid fa-image" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Image Library</span
                   ><span class="sum-th" lang="th">คลังรูปภาพ</span>
@@ -1265,18 +1023,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="4" width="18" height="16" rx="2" />
-                    <path d="m10 8 6 4-6 4z" /></svg
-                ></span>
+                  ><i class="fa-solid fa-video" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Video Library</span
                   ><span class="sum-th" lang="th">คลังวิดีโอ</span>
@@ -1311,16 +1058,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                  >
-                    <path
-                      d="M9 18V5l12-2v13M9 18a3 2 0 1 1-6 0 3 2 0 1 1 6 0M21 16a3 2 0 1 1-6 0 3 2 0 1 1 6 0"
-                    /></svg
-                ></span>
+                  ><i class="fa-solid fa-music" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Sound Library</span
                   ><span class="sum-th" lang="th">คลังเสียง</span>
@@ -1359,15 +1097,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                  >
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="M9 5v14M15 5v14" /></svg
-                ></span>
+                  ><i class="fa-solid fa-film" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Timeline</span
                   ><span class="sum-th" lang="th">ไทม์ไลน์</span>
@@ -1421,18 +1151,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="2" y="4" width="20" height="13" rx="2" />
-                    <path d="M8 21h8m-4-4v4" /></svg
-                ></span>
+                  ><i class="fa-solid fa-desktop" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Projection</span
                   ><span class="sum-th" lang="th">การฉายภาพ</span>
@@ -1471,18 +1190,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3h18v18H3zM3 12h18M12 3v18" />
-                    <circle cx="12" cy="12" r="2" /></svg
-                ></span>
+                  ><i class="fa-solid fa-draw-polygon" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Geometry Warp</span
                   ><span class="sum-th" lang="th">ปรับรูปทรงภาพ</span>
@@ -1547,18 +1255,7 @@
             <article class="sum-card">
               <header>
                 <span class="sum-icon"
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="2" y="5" width="13" height="14" rx="2" />
-                    <rect x="9" y="5" width="13" height="14" rx="2" /></svg
-                ></span>
+                  ><i class="fa-solid fa-object-group" aria-hidden="true"></i></span>
                 <h3>
                   <span class="sum-en" lang="en">Edge Blending</span
                   ><span class="sum-th" lang="th">ปรับรอยต่อภาพ</span>
@@ -1615,7 +1312,7 @@
           </div>
           <h2 class="sum-section"><span class="sum-en" lang="en">LiDAR Touch</span><span class="sum-th" lang="th">ตรวจจับจุดสัมผัส LiDAR</span></h2>
           <article class="sum-card">
-            <header><span class="sum-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5"/></svg></span><h3>Lidar</h3></header>
+            <header><span class="sum-icon"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i></span><h3>Lidar</h3></header>
             <ul><li><span class="sum-en" lang="en">RPLIDAR A1M8 serial scan on Windows; live point cloud and touch coordinates.</span><span class="sum-th" lang="th">รับข้อมูล RPLIDAR A1M8 ผ่าน COM บน Windows แสดงจุดสแกนและพิกัดสัมผัสสด</span></li>
             <li><span class="sum-en" lang="en">ROI mapping, four-point calibration, cluster and background filters.</span><span class="sum-th" lang="th">แมป ROI เทียบพิกัด 4 จุด กรองกลุ่มจุดและพื้นหลัง</span></li>
             <li><span class="sum-en" lang="en">Unity touch markers, configurable resolution, test points and persistent settings.</span><span class="sum-th" lang="th">แสดงจุดสัมผัสบน Unity กำหนดความละเอียด ทดสอบจุด และบันทึกค่าตั้ง</span></li></ul>

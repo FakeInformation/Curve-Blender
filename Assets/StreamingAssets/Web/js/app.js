@@ -1813,7 +1813,7 @@
         }
       }
       function customEdit(fn) {
-        if (!customState || customBusy || customState.running) return;
+        if (!customState || customBusy || customState.running || mlDrag) return;
         const c = JSON.parse(JSON.stringify(customState.config));
         if (c.version !== 2) {
           console.warn("Update Unity CustomTimelineManager before editing.");
@@ -1977,6 +1977,115 @@
         }
         return "";
       };
+      // Pointer drag keeps the clip DOM stable while Unity status is polled.
+      const mlConfigKey = c => JSON.stringify([c.version, c.visualLayers, c.audioLayers, c.items]);
+      const mlCanDrag = () => !!customState && !customBusy &&
+        !customState.running && !(customState.index >= 0) &&
+        customState.config?.version === 2 && !$("customPanel").hidden;
+
+      function mlClearPreview(d) {
+        d.ghost?.remove();
+        d.ghost = null;
+        d.area?.classList.remove("ml-drop");
+        d.area = null;
+        d.target = null;
+      }
+      function mlPreviewDrag(d, e) {
+        mlClearPreview(d);
+        const area = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ml-area");
+        if (!area || !$("customTrack").contains(area) ||
+            area.dataset.mlAudio !== String(d.audio)) return;
+        const layer = Number(area.dataset.mlLayer);
+        const start = mlRound(Math.max(0, (e.clientX - area.getBoundingClientRect().left - d.offset) / d.scale));
+        const config = JSON.parse(JSON.stringify(d.config));
+        config.items[d.index].start = start;
+        config.items[d.index].layer = layer;
+        const error = mlValidate(config);
+
+        const ghost = d.source.cloneNode(true);
+        ghost.removeAttribute("title");
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.tabIndex = -1;
+        ghost.draggable = false;
+        ghost.style.left = start * d.scale + "px";
+        ghost.style.pointerEvents = "none";
+        ghost.style.opacity = ".85";
+        ghost.style.zIndex = "5";
+        ghost.style.outline = error ? "2px solid #dc3545" : "2px solid #22c55e";
+        ghost.style.cursor = "grabbing";
+        area.append(ghost);
+        if (!error) area.classList.add("ml-drop");
+        d.ghost = ghost;
+        d.area = area;
+        d.target = { start, layer, error };
+      }
+      function mlFinishDrag(e, cancel = false) {
+        const d = mlDrag;
+        if (!d || (e && e.pointerId !== d.pointerId)) return;
+        const stillEditable = mlCanDrag() && mlConfigKey(customState.config) === d.key;
+        if (!cancel && stillEditable && d.moved) mlPreviewDrag(d, e);
+        const target = d.target;
+        mlClearPreview(d);
+        d.source.style.opacity = "";
+        d.source.style.cursor = d.cursor;
+        mlDrag = null;
+        if (d.source.hasPointerCapture(d.pointerId)) d.source.releasePointerCapture(d.pointerId);
+        if (!cancel && stillEditable) {
+          customSelected = d.index;
+          if (d.moved && target && !target.error &&
+              (d.config.items[d.index].start !== target.start ||
+               d.config.items[d.index].layer !== target.layer)) {
+            customEdit(c => {
+              c.items[d.index].start = target.start;
+              c.items[d.index].layer = target.layer;
+            });
+          } else if (d.moved && target?.error) {
+            console.warn(target.error);
+          }
+        }
+        customSignature = "";
+        if (customState && !$("customPanel").hidden) customRender(customState);
+      }
+      function mlBindDrag(block, x, i, c, scale, locked) {
+        block.draggable = false;
+        if (locked) return;
+        block.style.touchAction = "none";
+        block.style.userSelect = "none";
+        block.style.cursor = "grab";
+        block.onpointerdown = e => {
+          if (e.button !== 0 || mlDrag || !mlCanDrag() ||
+              mlConfigKey(customState.config) !== mlConfigKey(c)) return;
+          e.preventDefault();
+          try { block.setPointerCapture(e.pointerId); } catch (_) { return; }
+          mlDrag = {
+            pointerId: e.pointerId, source: block, index: i, audio: mlAudio(x),
+            config: JSON.parse(JSON.stringify(c)), key: mlConfigKey(c), scale,
+            offset: e.clientX - block.getBoundingClientRect().left,
+            x: e.clientX, y: e.clientY, moved: false, cursor: block.style.cursor
+          };
+          block.style.cursor = "grabbing";
+        };
+        block.onpointermove = e => {
+          const d = mlDrag;
+          if (!d || d.source !== block || d.pointerId !== e.pointerId) return;
+          e.preventDefault();
+          if (!d.moved && Math.hypot(e.clientX-d.x, e.clientY-d.y) < 4) return;
+          d.moved = true;
+          block.style.opacity = ".4";
+          mlPreviewDrag(d, e);
+        };
+        block.onpointerup = e => {
+          if (mlDrag?.source !== block || mlDrag.pointerId !== e.pointerId) return;
+          e.preventDefault();
+          if (Math.hypot(e.clientX-mlDrag.x, e.clientY-mlDrag.y) >= 4) mlDrag.moved = true;
+          mlFinishDrag(e);
+        };
+        block.onpointercancel = block.onlostpointercapture = e => {
+          if (mlDrag?.source === block) mlFinishDrag(e, true);
+        };
+      }
+      window.addEventListener("blur", () => mlFinishDrag(null, true));
+
       function mlAddClip(x) {
         customEdit(c => {
           const layer = Number($(mlAudio(x) ? "mlAudioTarget" : "mlVisualTarget").value) || 0;
@@ -2030,6 +2139,7 @@
         return wrap;
       }
       function customRender(s) {
+        if (mlDrag) return;
         const c = s.config, locked = !!s.running || s.index >= 0 || c.version !== 2;
         if (c.version !== 2) {
           console.warn("Multi-layer timeline requires the updated Unity scripts.");
@@ -2073,17 +2183,8 @@
             label.textContent = (audio?"A":"V")+(layer+1);
             label.title = audio ? "Audio layer" : "Visual layer";
             area.style.backgroundSize = step*scale+"px 100%";
-            area.ondragover = e => {
-              if (!locked && mlDrag && mlDrag.audio === audio) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; area.classList.add("ml-drop"); }
-            };
-            area.ondragleave = () => area.classList.remove("ml-drop");
-            area.ondrop = e => {
-              e.preventDefault(); area.classList.remove("ml-drop");
-              if (!mlDrag || mlDrag.audio !== audio || locked) return;
-              const {index, offset} = mlDrag; mlDrag = null;
-              const start = mlRound(Math.max(0,(e.clientX-area.getBoundingClientRect().left-offset)/scale));
-              customEdit(d => { d.items[index].start=start; d.items[index].layer=layer; });
-            };
+            area.dataset.mlAudio = String(audio);
+            area.dataset.mlLayer = String(layer);
             c.items.forEach((x,i) => {
               if (mlAudio(x) !== audio || x.layer !== layer) return;
               const block = document.createElement("button");
@@ -2093,10 +2194,13 @@
               block.title = x.name+" · "+mlRound(x.start)+"s – "+mlRound(x.start+x.duration)+"s";
               const name=document.createElement("span"); name.textContent = x.name; name.setAttribute("data-no-translate","");
               block.append(name);
-              block.onclick = () => { customSelected=i; customSignature=""; customRender(s); };
-              block.draggable = !locked;
-              block.ondragstart = e => { mlDrag={index:i,audio,offset:e.clientX-block.getBoundingClientRect().left}; e.dataTransfer.setData("text/plain",String(i)); e.dataTransfer.effectAllowed="move"; };
-              block.ondragend = () => { mlDrag=null; track.querySelectorAll(".ml-drop").forEach(el=>el.classList.remove("ml-drop")); };
+              block.onclick = e => {
+                // Pointer users select on release; keep keyboard activation available.
+                if (!locked && e.detail !== 0) return;
+                customSelected = i; customSignature = "";
+                customRender(customState || s);
+              };
+              mlBindDrag(block, x, i, c, scale, locked);
               area.append(block);
             });
             lane.append(label,area); track.append(lane);

@@ -541,16 +541,16 @@
               <div class="ml-layer-heading"><label for="mlVisualTarget"><i class="fa-solid fa-layer-group fa-size-16" aria-hidden="true"></i><span>Visual Layers</span></label><span id="mlVisualCount" class="ml-layer-count">1 layer</span></div>
               <div class="ml-layer-controls">
                 <select id="mlVisualTarget" class="form-select form-select-sm" aria-label="Visual layer"></select>
-                <button type="button" id="mlAddVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Add visual layer" aria-label="Add visual layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
-                <button type="button" id="mlRemoveVisual" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove visual layer" aria-label="Remove visual layer" disabled><i class="fa-solid fa-minus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlAddVisual" class="btn btn-sm btn-success ml-layer-button" title="Add visual layer" aria-label="Add visual layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlRemoveVisual" class="btn btn-sm btn-danger ml-layer-button" title="Remove visual layer" aria-label="Remove visual layer" disabled><i class="fa-solid fa-trash fa-size-16" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="ml-layer-group ml-layer-audio">
               <div class="ml-layer-heading"><label for="mlAudioTarget"><i class="fa-solid fa-wave-square fa-size-16" aria-hidden="true"></i><span>Audio Layers</span></label><span id="mlAudioCount" class="ml-layer-count">1 layer</span></div>
               <div class="ml-layer-controls">
                 <select id="mlAudioTarget" class="form-select form-select-sm" aria-label="Audio layer"></select>
-                <button type="button" id="mlAddAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Add audio layer" aria-label="Add audio layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
-                <button type="button" id="mlRemoveAudio" class="btn btn-sm btn-outline-light ml-layer-button" title="Remove audio layer" aria-label="Remove audio layer" disabled><i class="fa-solid fa-minus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlAddAudio" class="btn btn-sm btn-success ml-layer-button" title="Add audio layer" aria-label="Add audio layer"><i class="fa-solid fa-plus fa-size-16" aria-hidden="true"></i></button>
+                <button type="button" id="mlRemoveAudio" class="btn btn-sm btn-danger ml-layer-button" title="Remove audio layer" aria-label="Remove audio layer" disabled><i class="fa-solid fa-trash fa-size-16" aria-hidden="true"></i></button>
               </div>
             </div>
           </div>
@@ -579,9 +579,7 @@
             <option value="simulation">Simulation / Preview</option>
           </select></label
         >
-        <p class="small text-body-secondary">
-          Simulation renders virtual outputs without physical displays.
-        </p>
+        
         <label
           >Number of Projectors<select id="projCount" class="form-select">
             <option>1</option>
@@ -618,11 +616,6 @@
           <h1>Edge Blending</h1>
           <p>Fine-tune overlap, brightness and color across projectors.</p>
         </div>
-        <h5>Edge Blending</h5>
-        <p class="small text-body-secondary">
-          Auto uses Projection overlap. Manual widths are percentages of each
-          output. Match both sides of each physical overlap.
-        </p>
         <div id="edgePresets" class="ep-card border rounded-3 mb-3">
           <div class="ep-heading">
             <i class="fa-solid fa-layer-group fa-size-17" aria-hidden="true"></i>
@@ -952,7 +945,7 @@
 <div class="tab-pane" id="ldPane-filters" role="tabpanel" aria-labelledby="ldTab-filters" tabindex="0"><div class="ld-card"><div class="ld-fields"><label class="ld-field"><span class="ld-en">Cluster radius (mm)</span><span class="ld-th" lang="th">รัศมีกลุ่ม (มม.)</span><input class="form-control" type="number" data-ld-field="clusterRadius" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Max cluster (mm)</span><span class="ld-th" lang="th">กลุ่มสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxClusterSize" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Min points</span><span class="ld-th" lang="th">จำนวนจุดขั้นต่ำ</span><input class="form-control" type="number" data-ld-field="minPoints" min="1" max="4000" step="1" required></label><label class="ld-field"><span class="ld-en">Max points (0 = unlimited)</span><span class="ld-th" lang="th">จำนวนจุดสูงสุด (0 = ไม่จำกัด)</span><input class="form-control" type="number" data-ld-field="maxObjectPoints" min="0" max="4000" step="1" required></label><label class="ld-field"><span class="ld-en">Object min (mm)</span><span class="ld-th" lang="th">วัตถุต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minObjectSize" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Object max (mm)</span><span class="ld-th" lang="th">วัตถุสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxObjectSize" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">BG delta (mm)</span><span class="ld-th" lang="th">ระยะต่างพื้นหลัง (มม.)</span><input class="form-control" type="number" data-ld-field="backgroundDelta" min="0" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Capture frames</span><span class="ld-th" lang="th">รอบเก็บพื้นหลัง</span><input class="form-control" type="number" data-ld-field="captureFrames" min="1" max="200" step="1" required></label><label class="ld-field"><span class="ld-en">Smoothing</span><span class="ld-th" lang="th">ความลื่นไหล</span><input class="form-control" type="number" data-ld-field="smoothing" min="0" max="1" step=".01" required></label><label class="ld-field"><span class="ld-en">Min distance (mm)</span><span class="ld-th" lang="th">ระยะต่ำสุด (มม.)</span><input class="form-control" type="number" data-ld-field="minDistance" min="0" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max distance (mm)</span><span class="ld-th" lang="th">ระยะสูงสุด (มม.)</span><input class="form-control" type="number" data-ld-field="maxDistance" min="1" max="100000" step="1" required></label><label class="ld-field"><span class="ld-en">Max touches</span><span class="ld-th" lang="th">จุดสัมผัสสูงสุด</span><input class="form-control" type="number" data-ld-field="maxTouches" min="1" max="32" step="1" required></label><label class="ld-field"><span class="ld-en">Match radius (px)</span><span class="ld-th" lang="th">รัศมีติดตาม (px)</span><input class="form-control" type="number" data-ld-field="matchPixels" min="1" max="10000" step="1" required></label><label class="ld-field"><span class="ld-en">Missed scans</span><span class="ld-th" lang="th">รอบสแกนที่ขาดได้</span><input class="form-control" type="number" data-ld-field="missedFrames" min="0" max="10" step="1" required></label></div><div class="ld-checks"><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="objectSizeFilter"><span class="ld-en">Object size filter</span><span class="ld-th" lang="th">กรองขนาดวัตถุ</span></label><label class="ld-check"><input class="form-check-input" type="checkbox" data-ld-field="backgroundEnabled"><span class="ld-en">Background filter</span><span class="ld-th" lang="th">กรองพื้นหลัง</span></label></div></div></div>
 <div class="tab-pane" id="ldPane-background" role="tabpanel" aria-labelledby="ldTab-background" tabindex="0"><div class="ld-card"><div class="ld-section-toolbar"><div class="ld-section-copy"><h5><span class="ld-en">Background capture</span><span class="ld-th" lang="th">เก็บพื้นหลัง</span></h5><p class="ld-muted"><span class="ld-en">Clear the scan area before capture.</span><span class="ld-th" lang="th">นำมือและวัตถุชั่วคราวออกจากพื้นที่สแกนก่อนเก็บพื้นหลัง</span></p></div><div class="ld-row"><button type="button" id="ldCapture" class="btn btn-success ld-btn ld-icon-action" title="Capture" aria-label="Capture"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button><button type="button" id="ldClearBg" class="btn btn-danger ld-btn ld-icon-action" title="Clear" aria-label="Clear"><i class="fa-solid fa-trash" aria-hidden="true"></i></button></div></div><p id="ldCaptureStatus" class="ld-muted mb-0 mt-2"></p></div></div>
 <div class="tab-pane" id="ldPane-calibration" role="tabpanel" aria-labelledby="ldTab-calibration" tabindex="0"><div class="ld-card ld-cal-card"><div class="ld-section-toolbar"><div class="ld-section-copy"><h5><span class="ld-en">4-point calibration</span><span class="ld-th" lang="th">เทียบพิกัด 4 จุด</span></h5><p class="ld-muted"><span class="ld-en">Enable picking, then click the scan plot in TL → TR → BR → BL order.</span><span class="ld-th" lang="th">เปิดเลือกจุด แล้วคลิกกราฟตามลำดับ บนซ้าย → บนขวา → ล่างขวา → ล่างซ้าย</span></p></div><div class="ld-row"><button type="button" id="ldUndo" class="btn btn-outline-secondary ld-btn ld-icon-action" title="Undo point" aria-label="Undo point"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button><button type="button" id="ldCalApply" class="btn btn-success ld-btn ld-icon-action" title="Calibrate" aria-label="Calibrate"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></button><button type="button" id="ldCalReset" class="btn btn-danger ld-btn ld-icon-action" title="Reset" aria-label="Reset"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button></div></div><div class="ld-cal-mode"><label class="ld-check"><input id="ldCalMode" type="checkbox" class="form-check-input"><span class="ld-en">Pick calibration points</span><span class="ld-th" lang="th">เลือกจุดเทียบพิกัด</span></label></div><ol id="ldCorners" class="ld-corners"></ol></div></div>
-</div><div class="ld-row ld-save"><span id="ldDirty" class="ld-muted"></span></div></form>
+</div></form>
           <div class="ld-plots ld-output-full">
             <div class="ld-card"><div class="ld-heading"><h5><span class="ld-en">Unity output</span><span class="ld-th" lang="th">ผลลัพธ์บน Unity</span></h5><small id="ldResolution">1920 × 1080</small></div><div class="ld-preview-stage"><canvas id="ldOutput" aria-label="Mapped touch points" width="1280" height="720"></canvas></div><div class="ld-output-toolbar">
 <label class="ld-output-toggle"><span class="ld-en">Test point</span><span class="ld-th" lang="th">ทดสอบจุด</span><input id="ldTestMode" class="form-check-input ld-switch" type="checkbox" role="switch" title="Click preview to test a point"></label>
@@ -960,7 +953,7 @@
 <label class="ld-output-display"><span class="ld-en">Display</span><span class="ld-th" lang="th">จอแสดงผล</span><select id="ldDisplay" class="form-select"></select></label>
 </div><div class="ld-table-wrap"><table class="table table-sm mb-0"><thead><tr><th>ID</th><th>X (px)</th><th>Y (px)</th></tr></thead><tbody id="ldContacts"></tbody></table></div></div>
           </div>
-          <div id="ldMessage" class="ld-muted" role="status" aria-live="polite"></div>
+
         </div>
       </section>
       <section

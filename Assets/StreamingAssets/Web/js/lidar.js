@@ -10,8 +10,7 @@
   let lastMessage = "", portDirty = false;
   let saveTimer, revision = 0, saveDue = false;
   function message(msg, isError = false) {
-    $("ldMessage").textContent = msg;
-    $("ldMessage").classList.toggle("ld-error", isError);
+    if (isError) console.warn("[LiDAR]", msg);
   }
   async function request(url, data) {
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 6000);
@@ -75,7 +74,7 @@
     $("ldMarkers").disabled = blocked;
     $("ldDisplay").disabled = blocked;
     $("ldPort").disabled = pending || !!state?.running;
-    $("ldDirty").textContent = dirty ? tr("Waiting to save…", "รอบันทึกอัตโนมัติ…") : "";
+
     $("ldTestMode").disabled = blocked || state?.captureRemaining > 0;
   }
   async function poll(force = false) {

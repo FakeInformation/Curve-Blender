@@ -8,6 +8,7 @@
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   let state = null, pending = false, loading = false, dirty = false, draft = [], settingsSignature = "", portsSignature = "", displaySignature = "";
   let lastMessage = "", portDirty = false;
+  let saveTimer, revision = 0, saveDue = false;
   function message(msg, isError = false) {
     $("ldMessage").textContent = msg;
     $("ldMessage").classList.toggle("ld-error", isError);
@@ -45,6 +46,7 @@
     } finally {
       pending = false;
       controls();
+      if (saveDue) saveSettings();
     }
   }
   function syncInputs(s) {
@@ -53,7 +55,10 @@
     for (const el of fields) {
       const value = s[el.dataset.ldField];
       if (el.type === "checkbox") el.checked = !!value;
-      else el.value = value;
+      else if (typeof value === 'number' && el.type === 'number') {
+        const step = Number(el.step); const digits = step > 0 ? Math.max(0, (String(step).split('.')[1] || '').length) : 6;
+        el.value = Number(value.toFixed(digits));
+      } else el.value = value;
     }
     settingsSignature = signature;
   }
@@ -64,14 +69,13 @@
     $("ldRefresh").disabled = blocked;
     $("ldCapture").disabled = blocked || !state?.hasFrames || state?.captureRemaining > 0;
     $("ldClearBg").disabled = blocked;
-    $("ldApply").disabled = blocked || !dirty || state?.captureRemaining > 0;
     $("ldCalApply").disabled = blocked || draft.length !== 4;
     $("ldUndo").disabled = pending || draft.length === 0;
     $("ldCalReset").disabled = blocked;
     $("ldMarkers").disabled = blocked;
     $("ldDisplay").disabled = blocked;
     $("ldPort").disabled = pending || !!state?.running;
-    $("ldDirty").textContent = dirty ? tr("Unsaved settings", "ยังไม่ได้บันทึกค่าตั้ง") : "";
+    $("ldDirty").textContent = dirty ? tr("Waiting to save…", "รอบันทึกอัตโนมัติ…") : "";
     $("ldTestMode").disabled = blocked || state?.captureRemaining > 0;
   }
   async function poll(force = false) {
@@ -93,7 +97,7 @@
       output.getContext("2d").clearRect(0,0,output.width,output.height);
       message(tr("Check Unity server and LiDAR scripts. ", "ตรวจสอบ Unity Server และสคริปต์ LiDAR: ") + (e.message || e), true);
       controls();
-    } finally { loading = false; }
+    } finally { loading = false; if (saveDue) saveSettings(); }
   }
   function render() {
     if (!state) return;
@@ -135,7 +139,7 @@
   }
   // Sensor coordinates are mm; screen plot mirrors before applying view rotation.
   function plotTransform() {
-    const s = state.settings, scale = Math.min(scan.width,scan.height) / (2 * s.viewRange);
+    const s = previewSettings(), scale = Math.min(scan.width,scan.height) / (2 * s.viewRange);
     const angle = s.plotRotation * Math.PI / 180, cs = Math.cos(angle), sn = Math.sin(angle);
     const apply = p => {
       const x = s.mirrorPlotX ? -p.x : p.x, y = p.y;
@@ -171,7 +175,13 @@
     for (const [points,color,size] of [[state.raw,"#becfd7",2],[state.foreground,"#56d8c1",3]]) {
       ctx.fillStyle=color; for(const p of points||[]) { const q=apply(p); ctx.fillRect(q.x-size/2,q.y-size/2,size,size); }
     }
-    poly(ctx,(state.roi||[]).map(apply),"#56d8c1");
+    const roi = roiCorners(previewSettings()).map(apply);
+    poly(ctx,roi,"#56d8c1");
+    if (!$('ldCalMode').checked) {
+      const r=scan.getBoundingClientRect(), w=8*scan.width/(r.width||scan.width), h=8*scan.height/(r.height||scan.height);
+      ctx.fillStyle="#56d8c1";
+      for(const q of roi) ctx.fillRect(q.x-w/2,q.y-h/2,w,h);
+    }
     for(const c of state.clusters||[]) circle(ctx,apply(c.center),8,c.accepted?"#46eb6e":"#ff5067");
     circle(ctx,apply({x:0,y:0}),5,"#ffc46a",true);
     const corners = $("ldCalMode").checked ? draft : (state.settings.corners || []);
@@ -179,7 +189,7 @@
     corners.forEach((p,i) => {const q=apply(p);circle(ctx,q,7,"#ffc46a");ctx.fillStyle="#ffc46a";ctx.font="12px sans-serif";ctx.fillText(["TL","TR","BR","BL"][i],q.x+10,q.y-5);});
   }
   function outputRect() {
-    const s = state.settings, scale = Math.min(output.width / s.outputWidth, output.height / s.outputHeight);
+    const s = previewSettings(), scale = Math.min(output.width / s.outputWidth, output.height / s.outputHeight);
     const w = s.outputWidth * scale, h = s.outputHeight * scale;
     return { x: (output.width-w)/2, y:(output.height-h)/2, w,h,scale };
   }
@@ -205,6 +215,86 @@
     const r = canvas.getBoundingClientRect();
     return { x:(e.clientX-r.left)*canvas.width/r.width, y:(e.clientY-r.top)*canvas.height/r.height };
   }
+  function previewSettings() {
+    const s = {...state.settings};
+    if (dirty) for (const el of fields) {
+      if (el.type === 'checkbox') s[el.dataset.ldField] = el.checked;
+      else if (el.value.trim() && el.checkValidity()) s[el.dataset.ldField] = Number(el.value);
+    }
+    return s;
+  }
+  function rotate(p, degrees) {
+    const a = degrees * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+    return {x:p.x*c-p.y*n,y:p.x*n+p.y*c};
+  }
+  function roiCorners(s) {
+    const cx=(s.minX+s.maxX)/2, cy=(s.minY+s.maxY)/2;
+    return [[s.minX,s.minY],[s.maxX,s.minY],[s.maxX,s.maxY],[s.minX,s.maxY]].map(([x,y])=>{
+      const p=rotate({x:x-cx,y:y-cy},s.roiRotation);return {x:p.x+cx,y:p.y+cy};
+    });
+  }
+  let drag=null;
+  scan.style.touchAction='none';
+  const field = key => fields.find(el=>el.dataset.ldField===key);
+  const center = s => ({x:(s.minX+s.maxX)/2,y:(s.minY+s.maxY)/2});
+  function inside(p,s){const c=center(s),q=rotate({x:p.x-c.x,y:p.y-c.y},-s.roiRotation);return Math.abs(q.x)<=(s.maxX-s.minX)/2&&Math.abs(q.y)<=(s.maxY-s.minY)/2;}
+  function hitCorner(p,s,t){
+    const r=scan.getBoundingClientRect();
+    let best=12, index=-1;
+    roiCorners(s).map(t.apply).forEach((q,i)=>{const d=Math.hypot((p.x-q.x)*r.width/scan.width,(p.y-q.y)*r.height/scan.height);if(d<best){best=d;index=i;}});
+    return index;
+  }
+  function resizeCursor(i,s,t){
+    const q=roiCorners(s).map(t.apply), a=q[i], b=q[(i+2)%4];
+    const angle=(Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI+180)%180;
+    return ['ew-resize','nwse-resize','ns-resize','nesw-resize'][Math.round(angle/45)%4];
+  }
+  const angleAt = p => Math.atan2(scan.height/2-p.y,p.x-scan.width/2);
+  scan.addEventListener('contextmenu',e=>e.preventDefault());
+  scan.addEventListener('pointerdown',e=>{
+    if(!state||drag||![0,2].includes(e.button))return;
+    const s=previewSettings(), transform=plotTransform(), q=eventPoint(e,scan), p=transform.inverse(q);
+    if(e.button===2){
+      drag={id:e.pointerId,mode:'rotate',angle:angleAt(q),rotation:s.plotRotation};
+    }else{
+      if($('ldCalMode').checked)return;
+      const corner=hitCorner(q,s,transform);
+      if(corner<0&&!inside(p,s))return;
+      drag={id:e.pointerId,mode:corner<0?'move':'resize',s,p,transform,corner};
+    }
+    scan.setPointerCapture(e.pointerId);scan.style.cursor=drag.mode==='resize'?resizeCursor(drag.corner,s,transform):'grabbing';e.preventDefault();
+  });
+  scan.addEventListener('pointermove',e=>{
+    if(!state)return;
+    const q=eventPoint(e,scan);
+    if(!drag){const s=previewSettings(),t=plotTransform(),i=hitCorner(q,s,t);scan.style.cursor=$('ldCalMode').checked?'crosshair':i>=0?resizeCursor(i,s,t):inside(t.inverse(q),s)?'grab':'default';return;}
+    if(e.pointerId!==drag.id)return;
+    if(drag.mode==='rotate'){
+      if(Math.hypot(q.x-scan.width/2,q.y-scan.height/2)<5)return;
+      const a=angleAt(q), delta=a-drag.angle;
+      drag.rotation+=Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI;drag.angle=a;
+      field('plotRotation').value=Math.round(((drag.rotation+180)%360+360)%360-180);scheduleSave();return;
+    }
+    const p=drag.transform.inverse(q),s=drag.s;
+    let values;
+    if(drag.mode==='move'){
+      const dx=Math.round(Math.max(-100000-s.minX,Math.min(100000-s.maxX,p.x-drag.p.x))),dy=Math.round(Math.max(-100000-s.minY,Math.min(100000-s.maxY,p.y-drag.p.y)));
+      values={minX:s.minX+dx,maxX:s.maxX+dx,minY:s.minY+dy,maxY:s.maxY+dy};
+    }else{
+      const i=drag.corner, corners=roiCorners(s), anchor=corners[(i+2)%4], start=corners[i];
+      const target={x:start.x+p.x-drag.p.x,y:start.y+p.y-drag.p.y};
+      const d=rotate({x:target.x-anchor.x,y:target.y-anchor.y},-s.roiRotation);
+      const sx=[-1,1,1,-1][i],sy=[-1,-1,1,1][i];
+      const w=Math.max(2,sx*d.x),h=Math.max(2,sy*d.y);
+      const offset=rotate({x:sx*w/2,y:sy*h/2},s.roiRotation),c={x:anchor.x+offset.x,y:anchor.y+offset.y};
+      values={minX:c.x-w/2,maxX:c.x+w/2,minY:c.y-h/2,maxY:c.y+h/2};
+      if(Object.values(values).some(v=>v < -100000 || v > 100000))return;
+    }
+    for(const [key,v] of Object.entries(values))field(key).value=Math.round(v);
+    scheduleSave();
+  });
+  function endDrag(e){if(!drag||e.pointerId!==drag.id)return;drag=null;scan.style.cursor='default';if(dirty)scheduleSave();}
+  scan.addEventListener('pointerup',endDrag);scan.addEventListener('pointercancel',endDrag);scan.addEventListener('lostpointercapture',endDrag);
   scan.addEventListener("click", e => {
     if (!state || !$("ldCalMode").checked || draft.length >= 4 || pending) return;
     let mm=plotTransform().inverse(eventPoint(e,scan)), best=80*80;
@@ -234,14 +324,27 @@
   $("ldCalReset").onclick=()=>command("resetCalibration",{},()=>{$("ldCalMode").checked=false;draft=[];fields.find(el=>el.dataset.ldField==="useHomography").checked=false;settingsSignature="";});
   const setMarkers=()=>command("markers",{display:Number($("ldDisplay").value),enabled:$("ldMarkers").checked});
   $("ldMarkers").onchange=setMarkers;$("ldDisplay").onchange=setMarkers;
-  for(const el of fields) el.addEventListener("input",()=>{dirty=true;controls();});
-  $("ldSettings").onsubmit=e=>{
-    e.preventDefault();
-    if (!state || pending || !$("ldSettings").reportValidity())return;
-    const proposed={...state.settings};
-    for(const el of fields){proposed[el.dataset.ldField]=el.type==="checkbox"?el.checked:Number(el.value);}
-    command("settings",{settings:proposed},()=>{dirty=false;settingsSignature="";});
-  };
+  function scheduleSave() {
+    dirty = true; revision++; saveDue = false; controls(); if(state){drawScan();drawOutput();}
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveDue = true; saveSettings(); }, 500);
+  }
+  function saveSettings() {
+    if (!saveDue || !dirty || !state || pending || loading || drag || state.captureRemaining > 0) return;
+    if (fields.some(el => !el.checkValidity())) { saveDue = false; message(tr('Check settings values.', 'ตรวจสอบค่าตั้ง'), true); return; }
+    saveDue = false;
+    const version = revision;
+    const proposed = {...state.settings};
+    for (const el of fields) {
+      if (el.type !== 'checkbox' && (el.value.trim() === '' || !Number.isFinite(Number(el.value)))) return;
+      proposed[el.dataset.ldField] = el.type === 'checkbox' ? el.checked : Number(el.value);
+    }
+    command('settings', {settings: proposed}, () => {
+      if (version === revision) { dirty = false; settingsSignature = ''; }
+    });
+  }
+  for (const el of fields) el.addEventListener('input', scheduleSave);
+  $('ldSettings').onsubmit = e => { e.preventDefault(); scheduleSave(); };
   new MutationObserver(()=>{if(!panel.hidden){render();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   new MutationObserver(()=>{if(!panel.hidden)poll(true);}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
   controls();

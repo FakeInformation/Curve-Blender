@@ -362,7 +362,52 @@
 
 
 /* summary-v2-css */
-#summaryPanel .sum-th{display:none}html[lang="th"] #summaryPanel .sum-en{display:none}html[lang="th"] #summaryPanel .sum-th{display:inline}#summaryPanel .sum-hero{padding:22px;border:1px solid var(--bs-border-color);border-radius:12px;background:linear-gradient(120deg,rgba(66,106,158,.19),transparent)}#summaryPanel .sum-hero h1{font-size:1.8rem;margin:8px 0}#summaryPanel .sum-hero p{margin:0;color:var(--bs-secondary-color)}#summaryPanel .sum-kicker{font-size:.72rem;letter-spacing:.14em;color:var(--bs-secondary-color)}#summaryPanel .sum-section{font-size:1.05rem;margin:24px 0 12px}#summaryPanel .sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#summaryPanel .sum-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid var(--bs-border-color);border-radius:10px;background:var(--bs-tertiary-bg)}#summaryPanel .sum-card header{display:flex;align-items:center;gap:10px}#summaryPanel .sum-card h3{font-size:1rem;margin:0}#summaryPanel .sum-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:rgba(66,106,158,.22);color:var(--bs-body-color);flex-shrink:0}#summaryPanel .sum-icon svg{width:21px;height:21px}#summaryPanel ul{padding-left:1.2rem;margin:0;font-size:.875rem;line-height:1.65}#summaryPanel li+li{margin-top:5px}#summaryPanel .sum-open{align-self:flex-start;margin-top:auto}#summaryPanel .sum-note{font-size:.8rem;color:var(--bs-secondary-color);margin:16px 0 0}@media(max-width:900px){#summaryPanel .sum-grid{grid-template-columns:1fr}}@media(max-width:480px){#summaryPanel .sum-hero,#summaryPanel .sum-card{padding:12px}}
+/* ===== Summary ===== */
+#summaryPanel .sum-th{display:none!important}
+html[lang="th"] #summaryPanel .sum-en{display:none!important}
+html[lang="th"] #summaryPanel .sum-th{display:inline!important}
+#summaryPanel .sum-page{max-width:1440px;min-width:0;display:grid;gap:24px}
+#summaryPanel .sum-heading{padding-bottom:16px;border-bottom:1px solid var(--line,#3b3e42)}
+#summaryPanel .sum-heading h1{font-size:23px;font-weight:600;margin:0;letter-spacing:0}
+#summaryPanel .sum-group{display:grid;gap:12px;min-width:0}
+#summaryPanel .sum-section{font-size:15px;font-weight:600;color:#d9dce1;margin:0}
+#summaryPanel .sum-grid{display:grid;gap:12px;min-width:0;align-items:stretch}
+#summaryPanel .sum-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#summaryPanel .sum-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#summaryPanel .sum-card{display:flex;flex-direction:column;gap:13px;min-width:0;padding:16px;background:#242629;border:1px solid var(--line,#3b3e42);border-radius:8px}
+#summaryPanel .sum-card header{display:flex;align-items:center;gap:10px}
+#summaryPanel .sum-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:7px;color:#9dbce9;background:#2f3c4d;font-size:16px}
+#summaryPanel h3{margin:0;font-size:15px;font-weight:600;color:#eef0f3;overflow-wrap:anywhere}
+#summaryPanel h4{font-size:13px;font-weight:600;color:#e4e6e9;margin:0 0 7px}
+#summaryPanel .sum-card ul{display:grid;gap:7px;margin:0;padding-left:16px;font-size:13px;line-height:1.6;color:#bfc4cc;overflow-wrap:anywhere}
+#summaryPanel .sum-card li::marker{color:#7796c1}
+#summaryPanel .sum-formats{display:block;color:#a8b9cf;font-size:12px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+#summaryPanel .sum-layer-grid,#summaryPanel .sum-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#summaryPanel .sum-layer{display:grid;gap:10px;min-width:0;background:#1b1d21;padding:12px;border:1px solid #3b3e42;border-radius:6px}
+#summaryPanel .sum-layer-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px}
+#summaryPanel .sum-layer-limit{color:#a6abb3;font-size:12px}
+#summaryPanel .sum-layer-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+#summaryPanel .sum-layer-chip{min-width:0;text-align:center;border-radius:3px;padding:7px 1px;background:#324d70;color:#d2e0f4;font-size:11px;font-variant-numeric:tabular-nums}
+#summaryPanel .sum-layer.audio .sum-layer-chip{background:#59416b;color:#e6d7f0}
+#summaryPanel .sum-layer p,#summaryPanel .sum-description,#summaryPanel .sum-setting p{margin:0;font-size:13px;line-height:1.6;color:#bfc4cc}
+#summaryPanel .sum-detail-grid{padding-top:14px;border-top:1px solid var(--line,#3b3e42)}
+#summaryPanel .sum-detail-grid>div{min-width:0}
+#summaryPanel .sum-setting-list{display:grid;gap:0}
+#summaryPanel .sum-setting{padding:9px 0;border-top:1px solid #373a3e;min-width:0}
+#summaryPanel .sum-setting h4{margin-bottom:3px}
+#summaryPanel .sum-marker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#summaryPanel .sum-marker-kind{display:grid;justify-items:center;align-content:center;min-width:0;gap:6px;text-align:center;padding:12px 5px;background:#1b1d21;border:1px solid #3b3e42;border-radius:6px;overflow-wrap:anywhere}
+#summaryPanel .sum-marker-kind>span{display:grid;place-items:center;width:34px;height:34px;color:#a5c2e8;font-size:22px}
+#summaryPanel .sum-marker-kind strong{font-size:12px;font-weight:600;color:#e9ebed;min-width:0}
+#summaryPanel .sum-marker-kind small{font-size:11px;color:#9fa8b4;min-width:0}
+#summaryPanel .sum-marker-detail{gap:14px}
+#summaryPanel .sum-foot{margin:auto 0 0;border-top:1px solid #373a3e;padding-top:11px;font-size:12px;line-height:1.6;color:#a6afba;overflow-wrap:anywhere}
+#summaryPanel .sum-note{margin:0;font-size:12px;color:#a5a9af;line-height:1.6}
+@media(max-width:1250px){#summaryPanel .sum-three{grid-template-columns:repeat(2,minmax(0,1fr))}#summaryPanel .sum-three>.sum-card:last-child:nth-child(odd){grid-column:1/-1}#summaryPanel .sum-marker-detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){#summaryPanel .sum-two{grid-template-columns:minmax(0,1fr)}#summaryPanel .sum-marker-detail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#summaryPanel .sum-page{gap:20px}#summaryPanel .sum-three,#summaryPanel .sum-two,#summaryPanel .sum-layer-grid,#summaryPanel .sum-detail-grid{grid-template-columns:minmax(0,1fr)}#summaryPanel .sum-card{padding:12px;gap:11px}#summaryPanel .sum-heading h1{font-size:20px}#summaryPanel .sum-layer{padding:10px}#summaryPanel .sum-marker-kind{padding:10px 3px}}
+@media(max-width:480px){#summaryPanel .sum-marker-grid{grid-template-columns:minmax(0,1fr)}#summaryPanel .sum-marker-kind{grid-template-columns:30px minmax(0,1fr) auto;justify-items:start;align-items:center;text-align:left;padding:7px 10px}#summaryPanel .sum-marker-kind>span{width:30px;height:30px;font-size:19px}}
+@media(max-width:360px){#summaryPanel .sum-layer-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 
 /* ===== timeline(3).css ===== */

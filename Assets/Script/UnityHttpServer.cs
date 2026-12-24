@@ -764,9 +764,12 @@ public class UnityHttpServer : MonoBehaviour
     private void HandleLidar(HttpListenerContext c, string path, string method)
     {
         if (lidar == null) { SendResponse(c, "LiDAR unavailable", "text/plain", 503); return; }
+
+        if (lidar.TryHandleMarkerRequest(c, path, method)) return;
+
         if (method == "GET" && path == "/api/lidar/state") {
             SendResponse(c, lidar.StateJson, "application/json"); return;
-        }
+        }   
         if (method == "GET" && path == "/api/lidar/result") {
             string id = c.Request.QueryString["id"];
             if (!Guid.TryParseExact(id, "N", out _)) { SendResponse(c, "Invalid ID", "text/plain", 400); return; }

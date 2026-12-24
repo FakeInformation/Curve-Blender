@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Net;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,7 +13,8 @@ namespace LidarA1
     {
         [Serializable] public sealed class Command
         {
-            public string action, port;
+            public string action, port, name;
+            public MarkerSettings marker;
             public Settings settings;
             public Vector2[] corners;
             public bool enabled;
@@ -66,11 +68,9 @@ namespace LidarA1
         public Vector2 OutputSize => new Vector2(config.settings.outputWidth, config.settings.outputHeight);
         public bool IsTesting => testingUntil > 0;
 
-        Canvas overlay;
-        RectTransform markerRoot;
-        Texture2D markerTexture;
-        Sprite markerSprite;
-        readonly Dictionary<int,RectTransform> markers = new Dictionary<int,RectTransform>();
+        readonly LidarMarkerController marker;
+        public bool TryHandleMarkerRequest(HttpListenerContext c, string path, string method) =>
+            marker.Handle(c, path, method);
 
         public LidarWebController()
         {
@@ -78,6 +78,7 @@ namespace LidarA1
             tracker.Down += c => TouchDown?.Invoke(c);
             tracker.Move += c => TouchMove?.Invoke(c);
             tracker.Up += c => TouchUp?.Invoke(c);
+            marker = new LidarMarkerController();
             Load();
             RefreshPorts();
             Publish();
@@ -163,7 +164,7 @@ namespace LidarA1
         void RefreshPorts() { ports = RPLidarSerial.Ports(); }
         void ClearScan()
         {
-            tracker.Clear(); detector.raw.Clear(); detector.foreground.Clear();
+            tracker.Clear(); marker.ClearSlots(); detector.raw.Clear(); detector.foreground.Clear();
             detector.clusters.Clear(); detector.clusterInfo.Clear();
             hasFrames = false; scanHz = 0; lastScan = -100;
         }
@@ -204,20 +205,24 @@ namespace LidarA1
                     Validate(proposed);
                     var h = Calibration(proposed);
                     config.settings = proposed; calibration = h;
-                    tracker.Clear(); testingUntil = 0; Save(); break;
+                    tracker.Clear(); marker.ClearSlots(); testingUntil = 0; Save(); break;
                 case "capture":
                     if (!hasFrames || !acceptScans || !serial.Running) throw new IOException("Connect LiDAR and wait for scan frames");
-                    testingUntil = 0; tracker.Clear(); detector.StartCapture(s); capturingWasActive = true; break;
+                    testingUntil = 0; tracker.Clear(); marker.ClearSlots(); detector.StartCapture(s); capturingWasActive = true; break;
                 case "clearBackground":
                     detector.CancelCapture(); capturingWasActive = false; s.backgroundEnabled = false;
-                    s.background = Array.Empty<float>(); tracker.Clear(); Save(); break;
+                    s.background = Array.Empty<float>(); tracker.Clear(); marker.ClearSlots(); Save(); break;
                 case "calibrate":
                     if (!Homography.TryCreate(c.corners, out Homography newH)) throw new IOException("Invalid four corners (TL, TR, BR, BL)");
                     s.corners = (Vector2[])c.corners.Clone(); s.useHomography = true;
-                    calibration = newH; testingUntil = 0; tracker.Clear(); Save(); break;
+                    calibration = newH; testingUntil = 0; tracker.Clear(); marker.ClearSlots(); Save(); break;
                 case "resetCalibration":
                     s.corners = Array.Empty<Vector2>(); s.useHomography = false; calibration = null;
-                    tracker.Clear(); Save(); break;
+                    tracker.Clear(); marker.ClearSlots(); Save(); break;
+                case "markerSettings":
+                    marker.Apply(c.marker); break;
+                case "markerDelete":
+                    marker.DeleteModel(c.name); break;
                 case "markers":
                     if (c.display < 0 || c.display >= Display.displays.Length) throw new IOException("Invalid display");
                     config.showMarkers = c.enabled; config.display = c.display; Save(); break;
@@ -225,7 +230,7 @@ namespace LidarA1
                     if (detector.Remaining > 0) throw new IOException("Background capture in progress");
                     if (float.IsNaN(c.x) || float.IsNaN(c.y) || float.IsInfinity(c.x) || float.IsInfinity(c.y) ||
                         c.x < 0 || c.x > s.outputWidth || c.y < 0 || c.y > s.outputHeight) throw new IOException("Invalid output pixel");
-                    tracker.Clear(); mapped.Clear(); mapped.Add(new Vector2(c.x, c.y));
+                    tracker.Clear(); marker.ClearSlots(); mapped.Clear(); mapped.Add(new Vector2(c.x, c.y));
                     testingUntil = Time.unscaledTime + 1.2f; tracker.Step(mapped, s); break;
                 default: throw new IOException("Unknown LiDAR command");
             }
@@ -283,7 +288,8 @@ namespace LidarA1
                 if (testingUntil <= 0 && tracker.Active.Count > 0) tracker.Clear();
                 if (detector.Remaining > 0) { detector.CancelCapture(); capturingWasActive = false; }
             }
-            UpdateMarkers();
+            marker.Tick(tracker.Active, OutputSize, config.showMarkers,
+                Mathf.Clamp(config.display, 0, Mathf.Max(0, Display.displays.Length - 1)));
             if (now >= nextPublish) { nextPublish = now + .2f; Publish(); }
         }
 
@@ -308,61 +314,11 @@ namespace LidarA1
                 clusters = SamplePoints(detector.clusterInfo, 500), roi = roi, touches = tracker.Active.ToArray()
             });
         }
-        void EnsureOverlay()
-        {
-            if (overlay != null) return;
-            var go = new GameObject("LiDAR Touch Overlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            // Screen-space overlay must be a root Canvas. Dispose destroys it explicitly.
-            overlay = go.GetComponent<Canvas>(); overlay.renderMode = RenderMode.ScreenSpaceOverlay;
-            overlay.sortingOrder = 1000;
-            var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            markerRoot = go.GetComponent<RectTransform>();
-            markerTexture = new Texture2D(64, 64, TextureFormat.RGBA32, false);
-            var pixels = new Color32[64 * 64];
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-            {
-                float d = Mathf.Sqrt((x-31.5f)*(x-31.5f)+(y-31.5f)*(y-31.5f));
-                byte alpha = (byte)(Mathf.Clamp01(Mathf.Max(1 - Mathf.Abs(d-25)/2.8f, 1-d/5)) * 255);
-                pixels[y*64+x] = new Color32(255,80,103,alpha);
-            }
-            markerTexture.SetPixels32(pixels); markerTexture.Apply();
-            markerSprite = Sprite.Create(markerTexture, new Rect(0,0,64,64), new Vector2(.5f,.5f));
-        }
-        void UpdateMarkers()
-        {
-            if (!config.showMarkers || tracker.Active.Count == 0)
-            {
-                if (overlay != null) overlay.enabled = false;
-                return;
-            }
-            EnsureOverlay();
-            overlay.enabled = true;
-            overlay.targetDisplay = Mathf.Clamp(config.display, 0, Mathf.Max(0, Display.displays.Length-1));
-            overlay.GetComponent<CanvasScaler>().referenceResolution = OutputSize;
-            foreach (var m in markers.Values) m.gameObject.SetActive(false);
-            // Reuse a bounded pool by touch slot, not ever-increasing contact IDs.
-            for (int i = 0; i < tracker.Active.Count; i++)
-            {
-                var c = tracker.Active[i];
-                if (!markers.TryGetValue(i, out RectTransform rt) || rt == null)
-                {
-                    var go = new GameObject("LiDAR marker", typeof(RectTransform), typeof(Image));
-                    go.transform.SetParent(markerRoot, false);
-                    var img = go.GetComponent<Image>(); img.sprite = markerSprite; img.raycastTarget = false;
-                    rt = go.GetComponent<RectTransform>(); rt.sizeDelta = new Vector2(48,48);
-                    markers[i] = rt;
-                }
-                rt.anchorMin = rt.anchorMax = new Vector2(c.pixel.x / config.settings.outputWidth, 1 - c.pixel.y / config.settings.outputHeight);
-                rt.anchoredPosition = Vector2.zero; rt.gameObject.SetActive(true);
-            }
-        }
         public void Dispose()
         {
             lock (queueGate) { if (disposed) return; disposed = true; }
             serial.Dispose(); tracker.Clear();
-            if (overlay != null) UnityEngine.Object.Destroy(overlay.gameObject);
-            if (markerSprite != null) UnityEngine.Object.Destroy(markerSprite);
-            if (markerTexture != null) UnityEngine.Object.Destroy(markerTexture);
+            marker.Dispose();
         }
     }
 }

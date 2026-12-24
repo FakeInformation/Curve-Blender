@@ -547,3 +547,30 @@ html[lang="th"] #lidarPanel .ld-legend .ld-th{display:inline!important}
 #lidarPanel .ld-output-toggle .ld-switch:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){#lidarPanel .ld-output-toolbar{gap:12px;align-items:stretch}#lidarPanel .ld-output-toggle,#lidarPanel .ld-output-display{flex:1 1 100%;justify-content:space-between;margin:0}}
 
+
+/* LiDAR Marker: fifth settings tab; all controls remain in this stylesheet. */
+#lidarPanel .ld-tab-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lidarPanel .ld-marker-card{display:grid;gap:18px}
+#lidarPanel .ld-marker-toolbar{display:flex;gap:12px;align-items:center}
+#lidarPanel .ld-marker-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#191b1e;border:1px solid #36393f;border-radius:8px;flex:1;min-width:0}
+#lidarPanel .ld-marker-type{font-size:13px;white-space:normal;padding:9px 4px;border:1px solid transparent;color:#bfc4cb;min-width:0}
+#lidarPanel .ld-marker-type[aria-pressed=true]{background:#204d86;border-color:#4076b7;color:#fff}
+#lidarPanel .ld-marker-type:hover:not([aria-pressed=true]){background:#30343b;color:#fff}
+#lidarPanel .ld-marker-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:20px;align-items:stretch}
+#lidarPanel .ld-marker-fields{display:grid;align-content:start;gap:15px;min-width:0}
+#lidarPanel .ld-marker-field{display:grid;gap:7px;font-size:13px;margin:0;color:var(--bs-body-color)}
+#lidarPanel .ld-marker-range-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lidarPanel .ld-marker-range-label output{font-variant-numeric:tabular-nums;color:#bac5d3}
+#lidarPanel .ld-marker-field .form-range{margin:0}
+#lidarPanel .ld-marker-library-row{display:flex;align-items:center;gap:7px;margin:7px 0 4px;min-width:0}
+#lidarPanel .ld-marker-library-row select{flex:1;min-width:0;font-size:13px}
+#lidarPanel .ld-marker-preview{display:flex;flex-direction:column;min-width:0;gap:10px;border:1px solid #383d43;background:#181a1e;border-radius:9px;padding:10px}
+#lidarPanel .ld-marker-preview-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#bfc4cb}
+#lidarPanel .ld-marker-preview-head .ld-icon-action{width:30px;height:30px;font-size:13px}
+#lidarPanel .ld-marker-stage{display:flex;flex:1;align-items:center;justify-content:center;min-height:160px;background:#12161a;border-radius:5px;overflow:hidden}
+#lidarPanel #ldMarkerPreview{width:100%;height:auto;max-height:300px;object-fit:contain;display:block}
+#lidarPanel .ld-marker-behavior{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid #373a40;padding-top:15px}
+#lidarPanel #ldMarkerLifetimeField{grid-column:1/-1}
+#lidarPanel .ld-marker-card [hidden]{display:none!important}
+@media(max-width:760px){#lidarPanel .ld-tab-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#lidarPanel .ld-tab-nav .nav-item:last-child{grid-column:1/-1}#lidarPanel .ld-marker-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:450px){#lidarPanel .ld-marker-behavior{grid-template-columns:1fr}#lidarPanel .ld-marker-toolbar{gap:6px}#lidarPanel .ld-marker-library-row{flex-wrap:wrap}#lidarPanel .ld-marker-library-row select{flex-basis:100%}}

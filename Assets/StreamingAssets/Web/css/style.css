@@ -624,7 +624,7 @@ html[lang="th"] #lidarPanel .ld-legend .ld-th{display:inline!important}
 #lidarPanel .ld-multi-controls{display:grid;gap:12px;background:#1b1d21;border:1px solid #36393f;border-radius:8px;padding:12px;margin:0 0 12px}
 #lidarPanel .ld-multi-mode-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,140px);gap:14px;align-items:end}
 #lidarPanel .ld-multi-mode-field,#lidarPanel .ld-multi-count{display:grid;gap:6px;min-width:0;font-size:13px;margin:0}
-#lidarPanel .ld-multi-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#222428;border:1px solid #3b3e42;border-radius:7px}
+#lidarPanel .ld-multi-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#222428;border:1px solid #3b3e42;border-radius:7px}
 #lidarPanel .ld-multi-mode{position:relative;display:flex;align-items:center;justify-content:center;min-height:34px;padding:7px 5px;text-align:center;border-radius:5px;color:#bfc4cb;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
 #lidarPanel .ld-multi-mode input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
 #lidarPanel .ld-multi-mode:has(input:checked){background:#34465e;color:#eef3f9}
@@ -634,7 +634,5 @@ html[lang="th"] #lidarPanel .ld-legend .ld-th{display:inline!important}
 #lidarPanel .ld-display-slot{display:grid;gap:5px;min-width:0;color:#bfc4cb;font-size:12px;margin:0}
 #lidarPanel .ld-display-slot select{min-width:0;font-size:13px}
 #lidarPanel .ld-multi-options{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #373a40}
-#lidarPanel .ld-region-control{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 0 0;margin-top:12px;border-top:1px solid #373a40}
-#lidarPanel .ld-region-control select{width:auto;min-width:130px}
-#lidarPanel .ld-region-control[hidden],#lidarPanel .ld-multi-controls [hidden]{display:none!important}
+#lidarPanel .ld-multi-controls [hidden]{display:none!important}
 @media(max-width:600px){#lidarPanel .ld-multi-mode-row{grid-template-columns:1fr}#lidarPanel .ld-multi-count{grid-template-columns:1fr 100px;align-items:center}#lidarPanel .ld-multi-mode{font-size:11px}#lidarPanel .ld-display-slots{grid-template-columns:repeat(2,minmax(0,1fr))}#lidarPanel .ld-multi-options{gap:12px}#lidarPanel .ld-multi-controls{padding:10px}}

@@ -179,12 +179,10 @@ namespace LidarA1
                 else File.Move(tmp, configPath);
             } finally { if (File.Exists(tmp)) File.Delete(tmp); }
         }
-        void ApplyLayout(OutputLayout proposed, bool preserveRegions = true)
+        void ApplyLayout(OutputLayout proposed)
         {
             if (proposed == null) throw new IOException("Missing output layout");
             if (detector.Remaining > 0) throw new IOException("Wait for background capture");
-            // Only calibration commands may change the stored quadrilaterals.
-            if (preserveRegions) proposed.regions = config.outputLayout.regions;
             var next = new LidarOutputRouter(proposed, AvailableDisplays);
             var old = config.outputLayout;
             int oldDisplay = config.display;
@@ -192,19 +190,6 @@ namespace LidarA1
             try { Save(); } catch { config.outputLayout = old; config.display = oldDisplay; throw; }
             router = next;
             testingUntil = 0; tracker.Clear(); marker.ClearSlots();
-        }
-        void CalibrateRegion(int display, Vector2[] corners)
-        {
-            if (!router.Independent || Array.IndexOf(router.Layout.displays, display) < 0)
-                throw new IOException("Select an independent display first");
-            if (corners == null || (corners.Length != 0 && !Homography.TryCreate(corners, out _)))
-                throw new IOException("Invalid four corners (TL, TR, BR, BL)");
-            var next = JsonUtility.FromJson<OutputLayout>(JsonUtility.ToJson(config.outputLayout));
-            var list = new List<OutputRegion>(next.regions);
-            list.RemoveAll(r => r.display == display);
-            if (corners.Length != 0) list.Add(new OutputRegion { display=display, corners=(Vector2[])corners.Clone() });
-            next.regions = list.ToArray();
-            ApplyLayout(next, false);
         }
         void RefreshPorts() { ports = RPLidarSerial.Ports(); }
         void ClearScan()
@@ -270,10 +255,6 @@ namespace LidarA1
                     marker.DeleteModel(c.name); break;
                 case "outputLayout":
                     ApplyLayout(c.layout); break;
-                case "calibrateRegion":
-                    CalibrateRegion(c.display, c.corners); break;
-                case "resetRegion":
-                    CalibrateRegion(c.display, Array.Empty<Vector2>()); break;
                 case "markerVisibility":
                     config.showMarkers = c.enabled; Save(); break;
                 case "markers":
@@ -310,9 +291,7 @@ namespace LidarA1
                 if (hasFrames && now > lastScan) scanHz = Mathf.Lerp(scanHz, 1 / (now - lastScan), .3f);
                 lastScan = now; hasFrames = true;
                 bool capturing = detector.Remaining > 0;
-                if (router.Independent)
-                    detector.Process(scan, s, p => router.TryMapIndependent(s, p, out _));
-                else detector.Process(scan, s);
+                detector.Process(scan, s);
                 if (capturing && detector.Remaining == 0) { try { Save(); } catch (Exception e) { error = e.Message; } }
                 if (testingUntil <= 0)
                 {

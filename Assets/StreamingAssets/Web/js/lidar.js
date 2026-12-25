@@ -6,7 +6,67 @@
   const scan = $("ldScan"), output = $("ldOutput");
   const tr = (en, th) => document.documentElement.lang === "th" ? th : en;
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  let state = null, pending = false, loading = false, dirty = false, draft = [], settingsSignature = "", portsSignature = "", displaySignature = "";
+  let state = null, pending = false, loading = false, dirty = false, draft = [], settingsSignature = "", portsSignature = "", layoutSignature = "", regionDisplay = 0, layoutError = "";
+  const modes = [...panel.querySelectorAll('input[name="ld-output-mode"]')];
+  function getLayout() { return state?.layout || {mode:"extended",displays:[state?.display||0],regions:[],throughProjection:false}; }
+  function independent() { return getLayout().mode==="independent"; }
+  function regionCorners() { return (getLayout().regions||[]).find(r=>r.display===regionDisplay)?.corners || []; }
+  function projectionTiles() {
+    const l=getLayout(), tiles=state?.projectionTiles;
+    return l.throughProjection && !state?.projectionError && tiles?.length===l.displays.length && tiles.every((t,i)=>t.display===l.displays[i]&&t.w>0) ? tiles : null;
+  }
+  function routesForTouch(t) {
+    const l=getLayout(), {outputWidth:w,outputHeight:h}=state.settings, tiles=projectionTiles();
+    if(tiles) {
+      const u=t.pixel.x/(state.logicalWidth||w), v=t.pixel.y/h;
+      return tiles.flatMap((tile,i)=>{
+        if(u<tile.x-1e-6||u>tile.x+tile.w+1e-6)return [];
+        const x=Math.max(0,Math.min(1,(u-tile.x)/tile.w));
+        return [{i,display:tile.display,x:(tile.flipX?1-x:x)*w,y:(tile.flipY?1-v:v)*h}];
+      });
+    }
+    if(l.mode==="duplicate")return l.displays.map((display,i)=>({i,display,x:t.pixel.x,y:t.pixel.y}));
+    const i=Math.max(0,Math.min(l.displays.length-1,Math.floor(t.pixel.x/w)));
+    return [{i,display:l.displays[i],x:t.pixel.x-i*w,y:t.pixel.y}];
+  }
+  function renderLayout() {
+    const l=getLayout(), available=state.displayCount||1;
+    const sig=JSON.stringify([l.mode,l.displays,available,document.documentElement.lang]);
+    if(sig!==layoutSignature) {
+      const previousRegion=regionDisplay;
+      if(!l.displays.includes(regionDisplay))regionDisplay=l.displays[0];
+      if(previousRegion!==regionDisplay) {draft=[];$("ldCalMode").checked=false;}
+      $("ldOutputCount").replaceChildren(...Array.from({length:available},(_,i)=>new Option(String(i+1),String(i+1))));
+      $("ldDisplaySlots").replaceChildren(...l.displays.map((display,i)=>{
+        const label=document.createElement("label"), title=document.createElement("span"), select=document.createElement("select");
+        label.className="ld-display-slot";title.textContent=tr("Position ","ตำแหน่ง ")+(i+1);select.className="form-select";select.setAttribute("aria-label",title.textContent);
+        for(let d=0;d<available;d++){const opt=new Option(tr("Display ","จอ ")+(d+1),String(d));opt.disabled=d!==display&&l.displays.includes(d);select.add(opt);}
+        select.value=String(display); select.onchange=()=>{const ids=[...getLayout().displays];ids[i]=Number(select.value);changeLayout(getLayout().mode,ids,false);};
+        label.append(title,select); return label;
+      }));
+      $("ldRegionDisplay").replaceChildren(...l.displays.map(d=>new Option(tr("Display ","จอ ")+(d+1),String(d))));
+      layoutSignature=sig;
+    }
+    modes.forEach(el=>el.checked=el.value===l.mode);
+    $("ldOutputCount").value=String(l.displays.length);
+    $("ldRegionDisplay").value=String(regionDisplay);
+    $("ldRegionControls").hidden=!independent();
+    $("ldProjectionMarkers").checked=!!l.throughProjection;
+    $("ldRegionStatus").textContent=regionCorners().length===4?tr("Calibrated","เทียบพิกัดแล้ว"):tr("Not calibrated","ยังไม่ได้เทียบพิกัด");
+    const hint=independent()?tr("Calibrate each display in the Calibration tab. The global ROI is not used.","เทียบพิกัดแต่ละจอในแท็บ Calibration โหมดนี้ไม่ใช้ ROI รวม"):
+      l.throughProjection?tr("Uses the existing Projection crop, warp and blending.","ใช้ Crop, Warp และ Blend จาก Projection"):
+      !state.projectionAvailable?tr("Connect ProjectionManager to enable Warp & Blend.","เชื่อม ProjectionManager เพื่อเปิด Warp & Blend"):"";
+    $("ldLayoutHint").textContent=hint;$("ldLayoutHint").hidden=!hint;
+    const err=layoutError||state.projectionError||"";
+    $("ldLayoutError").textContent=err;$("ldLayoutError").hidden=!err;
+  }
+  function changeLayout(mode,displays,throughProjection) {
+    if(pending||dirty||!state)return;
+    const old=getLayout();
+    command("outputLayout",{layout:{mode,displays,throughProjection}},()=>{
+      if(old.mode!==mode||JSON.stringify(old.displays)!==JSON.stringify(displays)){draft=[];$("ldCalMode").checked=false;}
+    });
+  }
   let lastMessage = "", portDirty = false;
   let saveTimer, revision = 0, saveDue = false;
   function message(msg, isError = false) {
@@ -37,11 +97,13 @@
       }
       if (!reply?.done) throw Error(tr("Unity did not confirm the command.", "Unity ยังไม่ยืนยันคำสั่ง"));
       if (!reply.ok) throw Error(reply.message);
+      layoutError = "";
       if (after) after();
       await poll(true);
       message(tr("Command applied", "ใช้คำสั่งเรียบร้อย"));
     } catch (e) {
       message(e.message || String(e), true);
+      if (["outputLayout","calibrateRegion","resetRegion","markerVisibility"].includes(action)) { layoutError=e.message||String(e); await poll(true); if(state)renderLayout(); }
     } finally {
       pending = false;
       controls();
@@ -72,7 +134,12 @@
     $("ldUndo").disabled = pending || draft.length === 0;
     $("ldCalReset").disabled = blocked;
     $("ldMarkers").disabled = blocked;
-    $("ldDisplay").disabled = blocked;
+    const locked=blocked||dirty||!!drag||state?.captureRemaining>0;
+    modes.forEach(el=>el.disabled=locked);
+    $("ldOutputCount").disabled=locked;
+    $("ldDisplaySlots").querySelectorAll("select").forEach(el=>el.disabled=locked);
+    $("ldRegionDisplay").disabled=locked;
+    $("ldProjectionMarkers").disabled=locked||independent()||(!state?.projectionAvailable&&!getLayout().throughProjection);
     $("ldPort").disabled = pending || !!state?.running;
 
     $("ldTestMode").disabled = blocked || state?.captureRemaining > 0;
@@ -108,12 +175,7 @@
       $("ldPorts").replaceChildren(...(state.ports || []).map(v => new Option(v, v)));
       portsSignature = p;
     }
-    const d = String(state.displayCount);
-    if (d !== displaySignature) {
-      $("ldDisplay").replaceChildren(...Array.from({ length: state.displayCount || 1 }, (_, i) => new Option(String(i + 1), String(i))));
-      displaySignature = d;
-    }
-    $("ldDisplay").value = String(state.display);
+    renderLayout();
     $("ldMarkers").checked = !!state.showMarkers;
     $("ldDot").className = "ld-dot" + (state.hasFrames ? " live" : state.running ? " wait" : "");
     $("ldStatus").textContent = state.testing ? tr("Test point", "กำลังทดสอบจุด") : state.supported ? (state.hasFrames ? tr("Scanning", "กำลังสแกน") : state.status) : tr("Windows only · simulation available", "รองรับเซนเซอร์บน Windows · ใช้ทดสอบจุดได้");
@@ -122,15 +184,15 @@
     $("ldForeground").textContent = state.foregroundCount;
     $("ldClusters").textContent = state.acceptedCount ?? (state.clusters || []).filter(c => c.accepted).length;
     $("ldTouches").textContent = (state.touches || []).length;
-    $("ldResolution").textContent = s.outputWidth + " × " + s.outputHeight;
+    $("ldResolution").textContent = (state.logicalWidth||s.outputWidth) + " × " + s.outputHeight;
     $("ldCaptureStatus").textContent = state.captureRemaining > 0 ? tr("Capturing: ", "กำลังเก็บ: ") + state.captureRemaining : (s.backgroundEnabled ? tr("Background enabled", "เปิดตัวกรองพื้นหลัง") : tr("Background disabled", "ปิดตัวกรองพื้นหลัง"));
-    const rows = (state.touches || []).map(t => {
+    const rows = (state.touches || []).flatMap(t => routesForTouch(t).map(route => {
       const row = document.createElement("tr");
-      for (const v of [t.id, t.pixel.x.toFixed(1), t.pixel.y.toFixed(1)]) {
+      for (const v of [t.id, route.display+1, route.x.toFixed(1), route.y.toFixed(1)]) {
         const td = document.createElement("td"); td.textContent = v; row.append(td);
       }
       return row;
-    });
+    }));
     $("ldContacts").replaceChildren(...rows);
     if (state.error && state.error !== lastMessage) message(state.error, true);
     lastMessage = state.error;
@@ -175,37 +237,52 @@
       ctx.fillStyle=color; for(const p of points||[]) { const q=apply(p); ctx.fillRect(q.x-size/2,q.y-size/2,size,size); }
     }
     const roi = roiCorners(previewSettings()).map(apply);
-    poly(ctx,roi,"#56d8c1");
-    if (!$('ldCalMode').checked) {
+    if(!independent())poly(ctx,roi,"#56d8c1");
+    else for(const region of getLayout().regions||[]) {
+      if(!getLayout().displays.includes(region.display)||region.corners?.length!==4)continue;
+      const pts=region.corners.map(apply);poly(ctx,pts,region.display===regionDisplay?"#ffc46a":"#56d8c1");
+      ctx.fillStyle="#56d8c1";ctx.font="12px sans-serif";ctx.fillText(tr("Display ","จอ ")+(region.display+1),pts[0].x+3,pts[0].y-12);
+    }
+    if (!independent() && !$('ldCalMode').checked) {
       const r=scan.getBoundingClientRect(), w=8*scan.width/(r.width||scan.width), h=8*scan.height/(r.height||scan.height);
       ctx.fillStyle="#56d8c1";
       for(const q of roi) ctx.fillRect(q.x-w/2,q.y-h/2,w,h);
     }
     for(const c of state.clusters||[]) circle(ctx,apply(c.center),8,c.accepted?"#46eb6e":"#ff5067");
     circle(ctx,apply({x:0,y:0}),5,"#ffc46a",true);
-    const corners = $("ldCalMode").checked ? draft : (state.settings.corners || []);
+    const corners = $("ldCalMode").checked ? draft : (independent()?regionCorners():(state.settings.corners || []));
     poly(ctx,corners.map(apply),"#ffc46a",corners.length===4);
     corners.forEach((p,i) => {const q=apply(p);circle(ctx,q,7,"#ffc46a");ctx.fillStyle="#ffc46a";ctx.font="12px sans-serif";ctx.fillText(["TL","TR","BR","BL"][i],q.x+10,q.y-5);});
   }
   function outputRect() {
-    const s = previewSettings(), scale = Math.min(output.width / s.outputWidth, output.height / s.outputHeight);
-    const w = s.outputWidth * scale, h = s.outputHeight * scale;
-    return { x: (output.width-w)/2, y:(output.height-h)/2, w,h,scale };
+    const s=state.settings,count=getLayout().displays.length;
+    const scale=Math.min(output.width/(s.outputWidth*count),output.height/s.outputHeight);
+    const w=s.outputWidth*count*scale,h=s.outputHeight*scale;
+    return {x:(output.width-w)/2,y:(output.height-h)/2,w,h,scale,tileW:s.outputWidth*scale};
   }
   function drawOutput() {
     if(!state)return;
-    const ctx=output.getContext("2d"), r=outputRect();
+    const l=getLayout(),s=state.settings;
+    const height=Math.max(130,Math.min(720,Math.round(output.width*s.outputHeight/(s.outputWidth*l.displays.length))));
+    if(output.height!==height)output.height=height;
+    const ctx=output.getContext("2d"),r=outputRect();
     ctx.fillStyle="#0b0d10";ctx.fillRect(0,0,output.width,output.height);
-    ctx.save();ctx.translate(r.x,r.y);grid(ctx,r.w,r.h);
-    for (const t of state.touches||[]) {
-      const p={x:t.pixel.x*r.scale,y:t.pixel.y*r.scale};
+    ctx.save();ctx.translate(r.x,r.y);
+    l.displays.forEach((display,i)=>{
+      ctx.save();ctx.translate(i*r.tileW,0);grid(ctx,r.tileW,r.h);
+      ctx.strokeStyle="#66717e";ctx.strokeRect(.5,.5,r.tileW-1,r.h-1);
+      ctx.fillStyle="#aebbc8";ctx.font="12px sans-serif";ctx.fillText(tr("Display ","จอ ")+(display+1),8,18);ctx.restore();
+    });
+    for(const t of state.touches||[])for(const route of routesForTouch(t)){
+      ctx.save();ctx.translate(route.i*r.tileW,0);ctx.beginPath();ctx.rect(0,0,r.tileW,r.h);ctx.clip();
+      const p={x:route.x*r.scale,y:route.y*r.scale};
       circle(ctx,p,12,"#ff5067");circle(ctx,p,3,"#ff5067",true);
-      ctx.fillStyle="#ffd2d8";ctx.font="12px sans-serif";ctx.fillText("#"+t.id,p.x+15,p.y-6);
+      ctx.fillStyle="#ffd2d8";ctx.font="12px sans-serif";ctx.fillText("#"+t.id,p.x+15,p.y-6);ctx.restore();
     }
     ctx.restore();
   }
   function renderCorners() {
-    const values=$("ldCalMode").checked ? draft : state?.settings.corners || [];
+    const values=$("ldCalMode").checked ? draft : independent()?regionCorners():(state?.settings.corners || []);
     $("ldCorners").replaceChildren(...["TL","TR","BR","BL"].map((name,i)=>{
       const li=document.createElement("li"), p=values[i];li.textContent=name+"  "+(p?p.x.toFixed(1)+", "+p.y.toFixed(1)+" mm":"—");return li;
     }));
@@ -256,7 +333,7 @@
     if(e.button===2){
       drag={id:e.pointerId,mode:'rotate',angle:angleAt(q),rotation:s.plotRotation};
     }else{
-      if($('ldCalMode').checked)return;
+      if($('ldCalMode').checked||independent())return;
       const corner=hitCorner(q,s,transform);
       if(corner<0&&!inside(p,s))return;
       drag={id:e.pointerId,mode:corner<0?'move':'resize',s,p,transform,corner};
@@ -266,7 +343,7 @@
   scan.addEventListener('pointermove',e=>{
     if(!state)return;
     const q=eventPoint(e,scan);
-    if(!drag){const s=previewSettings(),t=plotTransform(),i=hitCorner(q,s,t);scan.style.cursor=$('ldCalMode').checked?'crosshair':i>=0?resizeCursor(i,s,t):inside(t.inverse(q),s)?'grab':'default';return;}
+    if(!drag){const s=previewSettings(),t=plotTransform(),i=hitCorner(q,s,t);scan.style.cursor=$('ldCalMode').checked?'crosshair':independent()?'default':i>=0?resizeCursor(i,s,t):inside(t.inverse(q),s)?'grab':'default';return;}
     if(e.pointerId!==drag.id)return;
     if(drag.mode==='rotate'){
       if(Math.hypot(q.x-scan.width/2,q.y-scan.height/2)<5)return;
@@ -309,7 +386,10 @@
     if(!state||!$("ldTestMode").checked||pending||state.captureRemaining>0)return;
     const p=eventPoint(e,output), r=outputRect();
     if(p.x<r.x||p.x>r.x+r.w||p.y<r.y||p.y>r.y+r.h)return;
-    command("test",{x:(p.x-r.x)/r.scale,y:(p.y-r.y)/r.scale});
+    const l=getLayout(),s=state.settings,tiles=projectionTiles(),i=Math.min(l.displays.length-1,Math.floor((p.x-r.x)/r.tileW));
+    const x=Math.max(0,Math.min(s.outputWidth,(p.x-r.x-i*r.tileW)/r.scale)),y=(p.y-r.y)/r.scale;
+    if(tiles){const t=tiles[i],u=x/s.outputWidth,v=y/s.outputHeight;command("test",{x:(t.x+(t.flipX?1-u:u)*t.w)*(state.logicalWidth||s.outputWidth),y:(t.flipY?1-v:v)*s.outputHeight});}
+    else command("test",{x:l.mode==="duplicate"?x:i*s.outputWidth+Math.min(x,s.outputWidth-.01),y});
   });
   $("ldRefresh").onclick=()=>command("ports");
   $("ldPort").oninput=()=>{portDirty=true;};
@@ -319,10 +399,18 @@
   $("ldClearBg").onclick=()=>command("clearBackground");
   $("ldUndo").onclick=()=>{draft.pop();renderCorners();drawScan();controls();};
   $("ldCalMode").onchange=()=>{if($("ldCalMode").checked)draft=[];renderCorners();drawScan();controls();};
-  $("ldCalApply").onclick=()=>command("calibrate",{corners:draft},()=>{$("ldCalMode").checked=false;draft=[];fields.find(el=>el.dataset.ldField==="useHomography").checked=true;settingsSignature="";});
-  $("ldCalReset").onclick=()=>command("resetCalibration",{},()=>{$("ldCalMode").checked=false;draft=[];fields.find(el=>el.dataset.ldField==="useHomography").checked=false;settingsSignature="";});
-  const setMarkers=()=>command("markers",{display:Number($("ldDisplay").value),enabled:$("ldMarkers").checked});
-  $("ldMarkers").onchange=setMarkers;$("ldDisplay").onchange=setMarkers;
+  const onCalibrated=()=>{$("ldCalMode").checked=false;draft=[];settingsSignature="";};
+  $("ldCalApply").onclick=()=>independent()?command("calibrateRegion",{display:regionDisplay,corners:draft},onCalibrated):command("calibrate",{corners:draft},onCalibrated);
+  $("ldCalReset").onclick=()=>independent()?command("resetRegion",{display:regionDisplay},onCalibrated):command("resetCalibration",{},onCalibrated);
+  $("ldRegionDisplay").onchange=()=>{regionDisplay=Number($("ldRegionDisplay").value);draft=[];$("ldCalMode").checked=false;render();};
+  $("ldMarkers").onchange=()=>command("markerVisibility",{enabled:$("ldMarkers").checked});
+  modes.forEach(el=>el.onchange=()=>{if(el.checked)changeLayout(el.value,getLayout().displays,false);});
+  $("ldOutputCount").onchange=()=>{
+    const n=Number($("ldOutputCount").value),l=getLayout(),ids=l.displays.slice(0,n);
+    for(let d=0;ids.length<n&&d<state.displayCount;d++)if(!ids.includes(d))ids.push(d);
+    changeLayout(l.mode,ids,false);
+  };
+  $("ldProjectionMarkers").onchange=()=>changeLayout(getLayout().mode,getLayout().displays,$("ldProjectionMarkers").checked);
   function scheduleSave() {
     dirty = true; revision++; saveDue = false; controls(); if(state){drawScan();drawOutput();}
     clearTimeout(saveTimer);

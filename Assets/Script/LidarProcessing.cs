@@ -117,7 +117,7 @@ namespace LidarA1
         static int Bin(float angle)=>Mathf.RoundToInt(angle)%360;
         public void StartCapture(Settings s){capture=new float[360];Remaining=s.captureFrames;}
         public void CancelCapture(){Remaining=0;capture=null;}
-        public void Process(Sample[] scan,Settings s)
+        public void Process(Sample[] scan,Settings s,Func<Vector2,bool> regionFilter=null)
         {
             raw.Clear();foreground.Clear();clusters.Clear();clusterInfo.Clear();
             bool recording=Remaining>0;
@@ -130,7 +130,7 @@ namespace LidarA1
                     if(capture[bin]==0||p.mm<capture[bin])capture[bin]=p.mm;
                     continue;
                 }
-                if(!s.Contains(mm))continue;
+                if(regionFilter!=null ? !regionFilter(mm) : !s.Contains(mm))continue;
                 if(s.backgroundEnabled&&s.background.Length==360)
                 {
                     float bg=0;

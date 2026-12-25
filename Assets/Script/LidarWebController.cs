@@ -15,6 +15,7 @@ namespace LidarA1
         {
             public string action, port, name;
             public MarkerSettings marker;
+            public OutputLayout layout;
             public Settings settings;
             public Vector2[] corners;
             public bool enabled;
@@ -29,6 +30,12 @@ namespace LidarA1
         [Serializable] public sealed class State
         {
             public Settings settings;
+            public OutputLayout layout;
+            public int logicalWidth, logicalHeight;
+            public bool projectionAvailable, projectionActive;
+            public string projectionMode, projectionError;
+            public int[] projectionDisplays;
+            public LidarProjectionComposer.Tile[] projectionTiles;
             public string status, error;
             public string[] ports;
             public bool supported, running, hasFrames, showMarkers, testing;
@@ -43,6 +50,7 @@ namespace LidarA1
             public Settings settings = new Settings();
             public bool showMarkers = true;
             public int display;
+            public OutputLayout outputLayout;
         }
         sealed class Job { public string id, json; }
         readonly RPLidarSerial serial = new RPLidarSerial();
@@ -56,6 +64,8 @@ namespace LidarA1
         readonly string configPath;
         Config config = new Config();
         Homography calibration;
+        LidarOutputRouter router;
+        static int AvailableDisplays => Math.Max(1, Math.Min(LidarOutputRouter.MaxDisplays, Display.displays.Length));
         string[] ports = Array.Empty<string>();
         int sequence, pending;
         bool acceptScans, hasFrames, capturingWasActive, disposed;
@@ -65,20 +75,22 @@ namespace LidarA1
         public string StateJson => stateJson;
         public IReadOnlyList<Contact> ActiveTouches => tracker.Active;
         public event Action<Contact> TouchDown, TouchMove, TouchUp;
-        public Vector2 OutputSize => new Vector2(config.settings.outputWidth, config.settings.outputHeight);
+        public Vector2 OutputSize => router.Size(config.settings);
         public bool IsTesting => testingUntil > 0;
 
         readonly LidarMarkerController marker;
         public bool TryHandleMarkerRequest(HttpListenerContext c, string path, string method) =>
             marker.Handle(c, path, method);
 
-        public LidarWebController()
+        public LidarWebController(ProjectionManager projection = null)
         {
             configPath = Path.Combine(Application.persistentDataPath, "screen-tools-lidar.json");
             tracker.Down += c => TouchDown?.Invoke(c);
             tracker.Move += c => TouchMove?.Invoke(c);
             tracker.Up += c => TouchUp?.Invoke(c);
-            marker = new LidarMarkerController();
+            marker = new LidarMarkerController(projection);
+            config.outputLayout = new OutputLayout();
+            router = new LidarOutputRouter(config.outputLayout, AvailableDisplays);
             Load();
             RefreshPorts();
             Publish();
@@ -147,6 +159,15 @@ namespace LidarA1
                 Validate(c.settings);
                 var h = Calibration(c.settings);
                 c.display = Mathf.Clamp(c.display, 0, Mathf.Max(0, Display.displays.Length - 1));
+                try {
+                    c.outputLayout = LidarOutputRouter.Recover(c.outputLayout, c.display, AvailableDisplays);
+                    router = new LidarOutputRouter(c.outputLayout, AvailableDisplays);
+                } catch (Exception ex) {
+                    error = ex.Message;
+                    c.outputLayout = LidarOutputRouter.Recover(null, c.display, AvailableDisplays);
+                    router = new LidarOutputRouter(c.outputLayout, AvailableDisplays);
+                }
+                c.display = c.outputLayout.displays[0];
                 config = c; calibration = h;
             }
             catch (Exception e) { error = e.Message; }
@@ -160,6 +181,37 @@ namespace LidarA1
                 if (File.Exists(configPath)) File.Replace(tmp, configPath, null);
                 else File.Move(tmp, configPath);
             } finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        }
+        void ApplyLayout(OutputLayout proposed, bool preserveRegions = true)
+        {
+            if (proposed == null) throw new IOException("Missing output layout");
+            if (detector.Remaining > 0) throw new IOException("Wait for background capture");
+            // Only calibration commands may change the stored quadrilaterals.
+            if (preserveRegions) proposed.regions = config.outputLayout.regions;
+            var next = new LidarOutputRouter(proposed, AvailableDisplays);
+            if (proposed.throughProjection) {
+                string problem = marker.ProjectionCompatibility(proposed);
+                if (!string.IsNullOrEmpty(problem)) throw new IOException(problem);
+            }
+            var old = config.outputLayout;
+            int oldDisplay = config.display;
+            config.outputLayout = proposed; config.display = proposed.displays[0];
+            try { Save(); } catch { config.outputLayout = old; config.display = oldDisplay; throw; }
+            router = next;
+            testingUntil = 0; tracker.Clear(); marker.ClearSlots();
+        }
+        void CalibrateRegion(int display, Vector2[] corners)
+        {
+            if (!router.Independent || Array.IndexOf(router.Layout.displays, display) < 0)
+                throw new IOException("Select an independent display first");
+            if (corners == null || (corners.Length != 0 && !Homography.TryCreate(corners, out _)))
+                throw new IOException("Invalid four corners (TL, TR, BR, BL)");
+            var next = JsonUtility.FromJson<OutputLayout>(JsonUtility.ToJson(config.outputLayout));
+            var list = new List<OutputRegion>(next.regions);
+            list.RemoveAll(r => r.display == display);
+            if (corners.Length != 0) list.Add(new OutputRegion { display=display, corners=(Vector2[])corners.Clone() });
+            next.regions = list.ToArray();
+            ApplyLayout(next, false);
         }
         void RefreshPorts() { ports = RPLidarSerial.Ports(); }
         void ClearScan()
@@ -223,13 +275,23 @@ namespace LidarA1
                     marker.Apply(c.marker); break;
                 case "markerDelete":
                     marker.DeleteModel(c.name); break;
+                case "outputLayout":
+                    ApplyLayout(c.layout); break;
+                case "calibrateRegion":
+                    CalibrateRegion(c.display, c.corners); break;
+                case "resetRegion":
+                    CalibrateRegion(c.display, Array.Empty<Vector2>()); break;
+                case "markerVisibility":
+                    config.showMarkers = c.enabled; Save(); break;
                 case "markers":
-                    if (c.display < 0 || c.display >= Display.displays.Length) throw new IOException("Invalid display");
-                    config.showMarkers = c.enabled; config.display = c.display; Save(); break;
+                    // Backward compatibility for older one-display web pages.
+                    if (c.display < 0 || c.display >= AvailableDisplays) throw new IOException("Invalid display");
+                    if (c.display != config.display) ApplyLayout(new OutputLayout { displays = new[] { c.display } });
+                    config.showMarkers = c.enabled; Save(); break;
                 case "test":
                     if (detector.Remaining > 0) throw new IOException("Background capture in progress");
                     if (float.IsNaN(c.x) || float.IsNaN(c.y) || float.IsInfinity(c.x) || float.IsInfinity(c.y) ||
-                        c.x < 0 || c.x > s.outputWidth || c.y < 0 || c.y > s.outputHeight) throw new IOException("Invalid output pixel");
+                        c.x < 0 || c.x > OutputSize.x || c.y < 0 || c.y > OutputSize.y) throw new IOException("Invalid output pixel");
                     tracker.Clear(); marker.ClearSlots(); mapped.Clear(); mapped.Add(new Vector2(c.x, c.y));
                     testingUntil = Time.unscaledTime + 1.2f; tracker.Step(mapped, s); break;
                 default: throw new IOException("Unknown LiDAR command");
@@ -255,7 +317,9 @@ namespace LidarA1
                 if (hasFrames && now > lastScan) scanHz = Mathf.Lerp(scanHz, 1 / (now - lastScan), .3f);
                 lastScan = now; hasFrames = true;
                 bool capturing = detector.Remaining > 0;
-                detector.Process(scan, s);
+                if (router.Independent)
+                    detector.Process(scan, s, p => router.TryMapIndependent(s, p, out _));
+                else detector.Process(scan, s);
                 if (capturing && detector.Remaining == 0) { try { Save(); } catch (Exception e) { error = e.Message; } }
                 if (testingUntil <= 0)
                 {
@@ -263,16 +327,7 @@ namespace LidarA1
                     if (!capturing && !capturingWasActive)
                     {
                         foreach (Vector2 candidate in detector.clusters)
-                        {
-                            if (!s.Contains(candidate)) continue;
-                            Vector2 p;
-                            if (s.useHomography && calibration != null) { if (!calibration.Map(candidate, out p)) continue; }
-                            else p = s.AutoMap(candidate);
-                            if (p.x < 0 || p.x > 1920 || p.y < 0 || p.y > 1080) continue;
-                            if (s.flipOutputX) p.x = 1920 - p.x;
-                            if (s.flipOutputY) p.y = 1080 - p.y;
-                            mapped.Add(new Vector2(p.x * s.outputWidth / 1920f, p.y * s.outputHeight / 1080f));
-                        }
+                            if (router.TryMap(s, calibration, candidate, out var p)) mapped.Add(p);
                         tracker.Step(mapped, s);
                     }
                     else tracker.Clear();
@@ -288,8 +343,7 @@ namespace LidarA1
                 if (testingUntil <= 0 && tracker.Active.Count > 0) tracker.Clear();
                 if (detector.Remaining > 0) { detector.CancelCapture(); capturingWasActive = false; }
             }
-            marker.Tick(tracker.Active, OutputSize, config.showMarkers,
-                Mathf.Clamp(config.display, 0, Mathf.Max(0, Display.displays.Length - 1)));
+            marker.Tick(tracker.Active, s, router, config.showMarkers);
             if (now >= nextPublish) { nextPublish = now + .2f; Publish(); }
         }
 
@@ -306,10 +360,14 @@ namespace LidarA1
             var roi = new[] { new Vector2(s.minX,s.minY), new Vector2(s.maxX,s.minY), new Vector2(s.maxX,s.maxY), new Vector2(s.minX,s.maxY) };
             for (int i = 0; i < roi.Length; i++) roi[i] = s.ToWorld(roi[i]);
             stateJson = JsonUtility.ToJson(new State {
-                settings = s, status = serial.Status, error = error, ports = ports, supported = WindowsSupported,
+                settings = s, layout = config.outputLayout, logicalWidth = router.Width(s), logicalHeight = s.outputHeight,
+                projectionAvailable = marker.ProjectionAvailable, projectionActive = marker.ProjectionActive,
+                projectionMode = marker.ProjectionMode, projectionDisplays = marker.ProjectionDisplays, projectionTiles = marker.ProjectionTiles,
+                projectionError = marker.ProjectionError,
+                status = serial.Status, error = error, ports = ports, supported = WindowsSupported,
                 running = serial.Running, hasFrames = hasFrames, scanHz = scanHz, rawCount = detector.raw.Count,
                 foregroundCount = detector.foreground.Count, acceptedCount = detector.clusters.Count, captureRemaining = detector.Remaining,
-                showMarkers = config.showMarkers, display = config.display, displayCount = Display.displays.Length, testing = testingUntil > 0,
+                showMarkers = config.showMarkers, display = config.display, displayCount = AvailableDisplays, testing = testingUntil > 0,
                 raw = SamplePoints(detector.raw, 2400), foreground = SamplePoints(detector.foreground, 2000),
                 clusters = SamplePoints(detector.clusterInfo, 500), roi = roi, touches = tracker.Active.ToArray()
             });

@@ -27,9 +27,16 @@ namespace LidarA1
         readonly LidarMarkerAssets assets;
         readonly string settingsPath;
         MarkerSettings config = new MarkerSettings();
-        Canvas overlay;
-        CanvasScaler scaler;
-        RectTransform root;
+        readonly Dictionary<int, DisplayOverlay> overlays = new Dictionary<int, DisplayOverlay>();
+        readonly List<LidarProjectionComposer.Visual> visuals = new List<LidarProjectionComposer.Visual>();
+        readonly LidarProjectionComposer composer;
+        internal bool ProjectionAvailable => composer.Available;
+        internal bool ProjectionActive => composer.Active;
+        internal string ProjectionMode => composer.Mode;
+        internal int[] ProjectionDisplays => composer.Displays;
+        internal LidarProjectionComposer.Tile[] ProjectionTiles => composer.Tiles;
+        internal string ProjectionError => composer.Error;
+        internal string ProjectionCompatibility(OutputLayout layout) => composer.Compatibility(layout);
         Texture2D ring, image;
         readonly List<Slot> pool = new List<Slot>();
         readonly Dictionary<int, Slot> live = new Dictionary<int, Slot>();
@@ -46,7 +53,6 @@ namespace LidarA1
 
         sealed class Slot
         {
-            internal RawImage img;
             internal int id;
             internal Vector2 point;
             internal float born, released = -1;
@@ -79,8 +85,9 @@ namespace LidarA1
 #endif
             }
         }
-        internal LidarMarkerController()
+        internal LidarMarkerController(ProjectionManager projection = null)
         {
+            composer = new LidarProjectionComposer(projection);
             string folder = Application.streamingAssetsPath;
 #if UNITY_ANDROID && !UNITY_EDITOR
             folder = Application.persistentDataPath;
@@ -159,16 +166,54 @@ namespace LidarA1
         internal bool Handle(HttpListenerContext c, string path, string method) =>
             assets.Handle(c, path, method, snapshot, previewPng);
 
-        void EnsureOverlay()
+        // Pooled UI images per actual display. A logical marker is created only
+        // once; compatible displays receive the required visible instances.
+        sealed class DisplayOverlay
         {
-            if (overlay != null) return;
-            var go = new GameObject("LiDAR Touch Overlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            overlay = go.GetComponent<Canvas>();
-            overlay.renderMode = RenderMode.ScreenSpaceOverlay;
-            overlay.sortingOrder = 1000;
-            scaler = go.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            root = go.GetComponent<RectTransform>();
+            internal readonly Canvas canvas;
+            internal readonly CanvasScaler scaler;
+            internal readonly RectTransform root;
+            internal readonly List<RawImage> images = new List<RawImage>();
+            internal int used;
+            internal DisplayOverlay(int display)
+            {
+                var go = new GameObject("LiDAR Touch Overlay " + (display + 1),
+                    typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+                canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.targetDisplay = display; canvas.sortingOrder = 1000; canvas.enabled = false;
+                scaler = go.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                root = go.GetComponent<RectTransform>();
+            }
+            internal void Draw(LidarProjectionComposer.Visual v, Vector2 local, Vector2 tileSize)
+            {
+                RawImage img;
+                if (used < images.Count) img = images[used];
+                else {
+                    var go = new GameObject("LiDAR marker", typeof(RectTransform), typeof(RawImage));
+                    go.transform.SetParent(root, false);
+                    img = go.GetComponent<RawImage>(); img.raycastTarget = false;
+                    images.Add(img);
+                }
+                used++;
+                var rt = img.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(local.x / Mathf.Max(1, tileSize.x), 1 - local.y / Mathf.Max(1, tileSize.y));
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = v.size; rt.localScale = Vector3.one;
+                rt.localRotation = Quaternion.Euler(0, 0, -v.angle);
+                img.texture = v.texture; img.color = v.color;
+                if (!img.gameObject.activeSelf) img.gameObject.SetActive(true);
+            }
+            internal void Finish()
+            {
+                for (int i = used; i < images.Count; i++)
+                    if (images[i].gameObject.activeSelf) images[i].gameObject.SetActive(false);
+                canvas.enabled = used != 0;
+            }
+        }
+        void EnsureRing()
+        {
+            if (ring != null) return;
             ring = new Texture2D(64, 64, TextureFormat.RGBA32, false);
             var pixels = new Color32[64 * 64];
             for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
@@ -181,14 +226,14 @@ namespace LidarA1
         void Hide(Slot slot)
         {
             slot.active = false;
-            if (slot.img != null) slot.img.gameObject.SetActive(false);
             if (live.TryGetValue(slot.id, out var linked) && linked == slot) live.Remove(slot.id);
         }
         internal void ClearSlots()
         {
             foreach (var slot in pool) Hide(slot);
             live.Clear(); seen.Clear(); current.Clear();
-            if (overlay != null) overlay.enabled = false;
+            foreach (var o in overlays.Values) { o.used = 0; o.Finish(); }
+            visuals.Clear(); composer.Restore();
         }
         Slot Acquire(int id, Vector2 point, float now)
         {
@@ -199,21 +244,16 @@ namespace LidarA1
                     if (slot == null || p.born < slot.born) slot = p;
                 Hide(slot);
             }
-            if (slot == null) {
-                var go = new GameObject("LiDAR marker", typeof(RectTransform), typeof(RawImage));
-                go.transform.SetParent(root, false);
-                var img = go.GetComponent<RawImage>(); img.raycastTarget = false;
-                slot = new Slot { img = img }; pool.Add(slot);
-            }
+            if (slot == null) { slot = new Slot(); pool.Add(slot); }
             slot.id = id; slot.point = point; slot.born = now; slot.released = -1;
-            slot.active = true; slot.img.gameObject.SetActive(true);
+            slot.active = true;
             live[id] = slot;
             return slot;
         }
         void ReleaseAsset()
         {
             // Unlink existing UI before releasing imported textures.
-            foreach (var p in pool) if (p.img != null) p.img.texture = ring;
+            foreach (var o in overlays.Values) foreach (var img in o.images) if (img != null) img.texture = ring;
             if (image != null) { Object.Destroy(image); image = null; }
             previewPng = null;
 #if SCREEN_TOOLS_GLTF
@@ -354,10 +394,11 @@ namespace LidarA1
             return ring;
         }
 
-        internal void Tick(IReadOnlyList<Contact> touches, Vector2 outputSize, bool show, int display)
+        internal void Tick(IReadOnlyList<Contact> touches, Settings settings, LidarOutputRouter router, bool show)
         {
             if (disposed) return;
             float now = Time.unscaledTime;
+            EnsureRing();
             RefreshAsset(now);
 #if SCREEN_TOOLS_GLTF
             CapturePreview();
@@ -367,15 +408,16 @@ namespace LidarA1
                 // Disabled means no lingering/replayed spawn effects on re-enable.
                 seen.Clear(); foreach (var t in touches) seen.Add(t.id);
                 hadVisible = false;
+                visuals.Clear(); composer.Render(router.Layout, router.Size(settings), visuals);
 #if SCREEN_TOOLS_GLTF
                 if (modelCamera != null && snapshotFrame < 0) modelCamera.enabled = false;
 #endif
                 return;
             }
             hadVisible = true;
-            EnsureOverlay();
-            overlay.targetDisplay = display;
-            scaler.referenceResolution = outputSize;
+            Vector2 tileSize = new Vector2(settings.outputWidth, settings.outputHeight);
+            visuals.Clear();
+            foreach (var o in overlays.Values) o.used = 0;
             current.Clear();
             foreach (var t in touches) {
                 current.Add(t.id);
@@ -405,18 +447,39 @@ namespace LidarA1
                 else if (config.animation == "bounce") bounce = Mathf.Abs(Mathf.Sin(age * 6)) * Mathf.Exp(-age * .7f) * 16;
                 float pixels = 48 * config.size / 100f;
                 float aspect = (float)texture.width / Mathf.Max(1, texture.height);
-                var rt = slot.img.rectTransform;
-                rt.anchorMin = rt.anchorMax = new Vector2(slot.point.x / Mathf.Max(1, outputSize.x), 1 - slot.point.y / Mathf.Max(1, outputSize.y));
-                rt.anchoredPosition = new Vector2(0, bounce);
-                rt.sizeDelta = aspect >= 1 ? new Vector2(pixels, pixels / aspect) : new Vector2(pixels * aspect, pixels);
-                rt.localScale = Vector3.one * scale;
-                rt.localRotation = Quaternion.Euler(0, 0, -angle);
-                slot.img.texture = texture;
-                var c = texture == ring ? tint : Color.white;
-                c.a = alpha;
-                slot.img.color = c; visible = true;
+                var color = texture == ring ? tint : Color.white;
+                color.a = alpha;
+                var size = (aspect >= 1 ? new Vector2(pixels, pixels / aspect) : new Vector2(pixels * aspect, pixels)) * scale;
+                var visual = new LidarProjectionComposer.Visual {
+                    point = slot.point - new Vector2(0, bounce), size = size,
+                    angle = angle, texture = texture, color = color
+                };
+                visuals.Add(visual);
+                visible = true;
             }
-            overlay.enabled = visible;
+            bool projected = composer.Render(router.Layout, router.Size(settings), visuals);
+            if (!projected)
+            {
+                for (int i=0; i<router.Count; i++)
+                {
+                    int display = router.Layout.displays[i];
+                    if (display < 0 || display >= Display.displays.Length) continue;
+                    if (display > 0 && !Display.displays[display].active) {
+                        try { Display.displays[display].Activate(); } catch (Exception e) { Debug.LogWarning(e.Message); continue; }
+                    }
+                    foreach (var visual in visuals)
+                    {
+                        // The circle radius covers the rotated bounding box too.
+                        if (!router.LocalPosition(visual.point, i, tileSize, visual.size.magnitude*.5f, out var local)) continue;
+                        if (!overlays.TryGetValue(display, out var overlay)) {
+                            overlay = new DisplayOverlay(display); overlays.Add(display, overlay);
+                        }
+                        overlay.scaler.referenceResolution = tileSize;
+                        overlay.Draw(visual, local, tileSize);
+                    }
+                }
+            }
+            foreach (var o in overlays.Values) o.Finish();
 #if SCREEN_TOOLS_GLTF
             if (modelCamera != null) modelCamera.enabled = visible || snapshotFrame >= 0;
 #endif
@@ -425,7 +488,9 @@ namespace LidarA1
         {
             disposed = true;
             ClearSlots(); ReleaseAsset();
-            if (overlay != null) Object.Destroy(overlay.gameObject);
+            composer.Dispose();
+            foreach (var o in overlays.Values) if (o.canvas != null) Object.Destroy(o.canvas.gameObject);
+            overlays.Clear();
             if (ring != null) Object.Destroy(ring);
         }
     }

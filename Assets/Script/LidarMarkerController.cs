@@ -28,15 +28,14 @@ namespace LidarA1
         readonly string settingsPath;
         MarkerSettings config = new MarkerSettings();
         readonly Dictionary<int, DisplayOverlay> overlays = new Dictionary<int, DisplayOverlay>();
-        readonly List<LidarProjectionComposer.Visual> visuals = new List<LidarProjectionComposer.Visual>();
-        readonly LidarProjectionComposer composer;
-        internal bool ProjectionAvailable => composer.Available;
-        internal bool ProjectionActive => composer.Active;
-        internal string ProjectionMode => composer.Mode;
-        internal int[] ProjectionDisplays => composer.Displays;
-        internal LidarProjectionComposer.Tile[] ProjectionTiles => composer.Tiles;
-        internal string ProjectionError => composer.Error;
-        internal string ProjectionCompatibility(OutputLayout layout) => composer.Compatibility(layout);
+        struct Visual
+        {
+            internal Vector2 point, size;
+            internal float angle;
+            internal Color color;
+            internal Texture texture;
+        }
+        readonly List<Visual> visuals = new List<Visual>();
         Texture2D ring, image;
         readonly List<Slot> pool = new List<Slot>();
         readonly Dictionary<int, Slot> live = new Dictionary<int, Slot>();
@@ -85,9 +84,8 @@ namespace LidarA1
 #endif
             }
         }
-        internal LidarMarkerController(ProjectionManager projection = null)
+        internal LidarMarkerController()
         {
-            composer = new LidarProjectionComposer(projection);
             string folder = Application.streamingAssetsPath;
 #if UNITY_ANDROID && !UNITY_EDITOR
             folder = Application.persistentDataPath;
@@ -185,7 +183,7 @@ namespace LidarA1
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 root = go.GetComponent<RectTransform>();
             }
-            internal void Draw(LidarProjectionComposer.Visual v, Vector2 local, Vector2 tileSize)
+            internal void Draw(Visual v, Vector2 local, Vector2 tileSize)
             {
                 RawImage img;
                 if (used < images.Count) img = images[used];
@@ -233,7 +231,7 @@ namespace LidarA1
             foreach (var slot in pool) Hide(slot);
             live.Clear(); seen.Clear(); current.Clear();
             foreach (var o in overlays.Values) { o.used = 0; o.Finish(); }
-            visuals.Clear(); composer.Restore();
+            visuals.Clear();
         }
         Slot Acquire(int id, Vector2 point, float now)
         {
@@ -408,7 +406,7 @@ namespace LidarA1
                 // Disabled means no lingering/replayed spawn effects on re-enable.
                 seen.Clear(); foreach (var t in touches) seen.Add(t.id);
                 hadVisible = false;
-                visuals.Clear(); composer.Render(router.Layout, router.Size(settings), visuals);
+                visuals.Clear();
 #if SCREEN_TOOLS_GLTF
                 if (modelCamera != null && snapshotFrame < 0) modelCamera.enabled = false;
 #endif
@@ -450,33 +448,29 @@ namespace LidarA1
                 var color = texture == ring ? tint : Color.white;
                 color.a = alpha;
                 var size = (aspect >= 1 ? new Vector2(pixels, pixels / aspect) : new Vector2(pixels * aspect, pixels)) * scale;
-                var visual = new LidarProjectionComposer.Visual {
+                var visual = new Visual {
                     point = slot.point - new Vector2(0, bounce), size = size,
                     angle = angle, texture = texture, color = color
                 };
                 visuals.Add(visual);
                 visible = true;
             }
-            bool projected = composer.Render(router.Layout, router.Size(settings), visuals);
-            if (!projected)
+            for (int i=0; i<router.Count; i++)
             {
-                for (int i=0; i<router.Count; i++)
+                int display = router.Layout.displays[i];
+                if (display < 0 || display >= Display.displays.Length) continue;
+                if (display > 0 && !Display.displays[display].active) {
+                    try { Display.displays[display].Activate(); } catch (Exception e) { Debug.LogWarning(e.Message); continue; }
+                }
+                foreach (var visual in visuals)
                 {
-                    int display = router.Layout.displays[i];
-                    if (display < 0 || display >= Display.displays.Length) continue;
-                    if (display > 0 && !Display.displays[display].active) {
-                        try { Display.displays[display].Activate(); } catch (Exception e) { Debug.LogWarning(e.Message); continue; }
+                    // The circle radius covers the rotated bounding box too.
+                    if (!router.LocalPosition(visual.point, i, tileSize, visual.size.magnitude*.5f, out var local)) continue;
+                    if (!overlays.TryGetValue(display, out var overlay)) {
+                        overlay = new DisplayOverlay(display); overlays.Add(display, overlay);
                     }
-                    foreach (var visual in visuals)
-                    {
-                        // The circle radius covers the rotated bounding box too.
-                        if (!router.LocalPosition(visual.point, i, tileSize, visual.size.magnitude*.5f, out var local)) continue;
-                        if (!overlays.TryGetValue(display, out var overlay)) {
-                            overlay = new DisplayOverlay(display); overlays.Add(display, overlay);
-                        }
-                        overlay.scaler.referenceResolution = tileSize;
-                        overlay.Draw(visual, local, tileSize);
-                    }
+                    overlay.scaler.referenceResolution = tileSize;
+                    overlay.Draw(visual, local, tileSize);
                 }
             }
             foreach (var o in overlays.Values) o.Finish();
@@ -488,7 +482,6 @@ namespace LidarA1
         {
             disposed = true;
             ClearSlots(); ReleaseAsset();
-            composer.Dispose();
             foreach (var o in overlays.Values) if (o.canvas != null) Object.Destroy(o.canvas.gameObject);
             overlays.Clear();
             if (ring != null) Object.Destroy(ring);

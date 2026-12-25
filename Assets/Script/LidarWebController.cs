@@ -32,10 +32,6 @@ namespace LidarA1
             public Settings settings;
             public OutputLayout layout;
             public int logicalWidth, logicalHeight;
-            public bool projectionAvailable, projectionActive;
-            public string projectionMode, projectionError;
-            public int[] projectionDisplays;
-            public LidarProjectionComposer.Tile[] projectionTiles;
             public string status, error;
             public string[] ports;
             public bool supported, running, hasFrames, showMarkers, testing;
@@ -82,13 +78,14 @@ namespace LidarA1
         public bool TryHandleMarkerRequest(HttpListenerContext c, string path, string method) =>
             marker.Handle(c, path, method);
 
-        public LidarWebController(ProjectionManager projection = null)
+        // Old server calls with a projection argument still compile; it is not used.
+        public LidarWebController(object unusedProjection = null)
         {
             configPath = Path.Combine(Application.persistentDataPath, "screen-tools-lidar.json");
             tracker.Down += c => TouchDown?.Invoke(c);
             tracker.Move += c => TouchMove?.Invoke(c);
             tracker.Up += c => TouchUp?.Invoke(c);
-            marker = new LidarMarkerController(projection);
+            marker = new LidarMarkerController();
             config.outputLayout = new OutputLayout();
             router = new LidarOutputRouter(config.outputLayout, AvailableDisplays);
             Load();
@@ -189,10 +186,6 @@ namespace LidarA1
             // Only calibration commands may change the stored quadrilaterals.
             if (preserveRegions) proposed.regions = config.outputLayout.regions;
             var next = new LidarOutputRouter(proposed, AvailableDisplays);
-            if (proposed.throughProjection) {
-                string problem = marker.ProjectionCompatibility(proposed);
-                if (!string.IsNullOrEmpty(problem)) throw new IOException(problem);
-            }
             var old = config.outputLayout;
             int oldDisplay = config.display;
             config.outputLayout = proposed; config.display = proposed.displays[0];
@@ -361,9 +354,6 @@ namespace LidarA1
             for (int i = 0; i < roi.Length; i++) roi[i] = s.ToWorld(roi[i]);
             stateJson = JsonUtility.ToJson(new State {
                 settings = s, layout = config.outputLayout, logicalWidth = router.Width(s), logicalHeight = s.outputHeight,
-                projectionAvailable = marker.ProjectionAvailable, projectionActive = marker.ProjectionActive,
-                projectionMode = marker.ProjectionMode, projectionDisplays = marker.ProjectionDisplays, projectionTiles = marker.ProjectionTiles,
-                projectionError = marker.ProjectionError,
                 status = serial.Status, error = error, ports = ports, supported = WindowsSupported,
                 running = serial.Running, hasFrames = hasFrames, scanHz = scanHz, rawCount = detector.raw.Count,
                 foregroundCount = detector.foreground.Count, acceptedCount = detector.clusters.Count, captureRemaining = detector.Remaining,

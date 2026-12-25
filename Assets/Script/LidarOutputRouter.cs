@@ -14,6 +14,7 @@ namespace LidarA1
     {
         public string mode = "extended";
         public int[] displays = new[] { 0 };
+        // Legacy JSON/old optional helper compatibility; direct output always disables this.
         public bool throughProjection;
         public OutputRegion[] regions = Array.Empty<OutputRegion>();
     }
@@ -38,8 +39,7 @@ namespace LidarA1
                 layout.displays == null || layout.displays.Length < 1 || layout.displays.Length > MaxDisplays ||
                 layout.regions == null || layout.regions.Length > MaxDisplays)
                 throw new IOException("Invalid output layout");
-            if (layout.mode == "independent" && layout.throughProjection)
-                throw new IOException("Independent ROI uses direct display output");
+            layout.throughProjection = false;
             var ids = new HashSet<int>();
             foreach (int display in layout.displays)
                 if (display < 0 || display >= available || !ids.Add(display))
@@ -77,7 +77,7 @@ namespace LidarA1
             if (valid.Count == 0) valid.Add(Mathf.Clamp(legacy, 0, available - 1));
             l.displays = valid.ToArray();
             l.regions = l.regions ?? Array.Empty<OutputRegion>();
-            if (l.mode == "independent") l.throughProjection = false;
+            l.throughProjection = false;
             return l;
         }
         static bool Unit(Vector2 p) => !float.IsNaN(p.x) && !float.IsNaN(p.y) &&
